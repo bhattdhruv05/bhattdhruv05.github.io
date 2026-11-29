@@ -7,7 +7,7 @@
   const { animate, inView } = library;
   const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Set();
-  const ease = [.19, .72, .25, 1];
+  const ease = [.23, 1, .32, 1];
 
   function reveal(element, { distance = 14, duration = .46, delay = 0, opacity = .45 } = {}) {
     if (preference.matches) return;
@@ -28,11 +28,20 @@
     intro.forEach((element, index) => reveal(element, { distance: 18, delay: index * .055 }));
   }
 
-  const sections = document.querySelectorAll('.map-heading, .content-section > *, .project-heading, .project-media, .projects-end > *');
-  if (sections.length && 'IntersectionObserver' in window) {
-    inView(sections, element => {
-      if (!element.closest(':target')) reveal(element, { distance: 12, opacity: .6 });
-    }, { amount: .18 });
+  const sections = [...document.querySelectorAll('.map-heading, .content-section > *, .project-heading, .project-media, .project-content, .projects-end > *')];
+  if (sections.length && 'IntersectionObserver' in window && !preference.matches) {
+    // Only elements that start below the fold are hidden ahead of time, so nothing visible flashes on load.
+    const pending = sections.filter(element => element.getBoundingClientRect().top > innerHeight && !element.closest(':target'));
+    pending.forEach(element => { element.style.opacity = '0'; element.style.transform = 'translateY(16px)'; });
+    const groups = new Map();
+    inView(pending, element => {
+      // Elements that enter together (heading, media, copy) get a short 60ms stagger.
+      const now = performance.now();
+      const group = groups.get('last');
+      const index = group && now - group.time < 120 ? group.index + 1 : 0;
+      groups.set('last', { time: now, index });
+      reveal(element, { distance: 16, opacity: 0, duration: .55, delay: Math.min(index, 3) * .06 });
+    }, { amount: .15 });
   }
 
   document.addEventListener('portfolio:previews', event => {
