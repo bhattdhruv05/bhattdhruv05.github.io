@@ -164,7 +164,7 @@
     const copy = document.createElement('div');
     copy.className = 'card-copy';
     const title = document.createElement('h2');
-    title.textContent = analytics ? 'Data Analytics for Robotic Arm' : data.title;
+    title.textContent = data.title;
     const description = document.createElement('p');
     description.textContent = scopes[key][id];
     const link = document.createElement('a');
@@ -175,6 +175,18 @@
     copy.append(title, description, link);
     card.append(square, copy);
     return card;
+  }
+
+  // On the stacked phone layout the previews sit below the field buttons; bring them into view after a tap.
+  const stacked = window.matchMedia('(max-width: 660px)');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function revealPreviews() {
+    if (!stacked.matches) return;
+    requestAnimationFrame(() => {
+      const rect = space.getBoundingClientRect();
+      const overflow = rect.bottom - innerHeight + 16;
+      if (overflow > 0) window.scrollBy({ top: Math.min(overflow, rect.top - 16), behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+    });
   }
 
   function select(key) {
@@ -222,7 +234,7 @@
       else keepVisible();
     });
     field.addEventListener('focus', () => { if (keyboard) { pinned = true; select(field.dataset.field); } });
-    field.addEventListener('click', () => { pinned = true; select(field.dataset.field); });
+    field.addEventListener('click', () => { pinned = true; select(field.dataset.field); revealPreviews(); });
   });
   map.addEventListener('pointerenter', () => { keepVisible(); play(); });
   map.addEventListener('pointerleave', event => {

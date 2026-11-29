@@ -178,7 +178,7 @@
     }
 
     const [textX,textY] = project([62,12,13]);
-    label(ctx, 'UNO', textX, textY+4, 15, '#fff3dd');
+    label(ctx, 'NANO', textX, textY+4, 15, '#fff3dd');
     const led = 54 + 9 * Math.sin(t * 4);
     const ledColor = `hsl(38 92% ${led}%)`;
     face([[94,12,29],[103,12,29],[103,12,38],[94,12,38]], ledColor);
@@ -209,7 +209,7 @@
     if (!compact) {
       stroke(ctx, [[sdX,sdY-5],[sdX-14,82],[sdX-59,82]], muted, 1.5);
       label(ctx, 'microSD log', sdX-101, 71, 19, muted);
-      label(ctx, 'Arduino Uno R3 setup · illustrative', 30, 248, 20, muted);
+      label(ctx, 'Arduino Nano setup · illustrative', 30, 248, 20, muted);
     }
   }
 
@@ -262,7 +262,7 @@
     }
     unoBoard(ctx, t, compact);
     ctx.restore();
-    if (compact) label(ctx, 'Arduino Uno R3', 35, 60, 36);
+    if (compact) label(ctx, 'Arduino Nano', 35, 60, 36);
     else label(ctx, 'Strain history', 30, 310, 24);
     const left = 35, right = 560;
     const top = compact ? 260 : 332;
@@ -419,7 +419,7 @@
   const descriptions = {
     assembly: 'Original CAD render of the spring insertion prototype with an animated trace for feeding, positioning, sliding and pressing.',
     copper: 'Copper alloy specimen under illustrative axial tension, with the load concentrated at its circumferential notch.',
-    fatigue: 'Animated 3D Arduino Uno R3 and microSD setup with a moving strain signal.'
+    fatigue: 'Animated 3D Arduino Nano and microSD setup with a moving strain signal.'
   };
 
   function measure(canvas) {
