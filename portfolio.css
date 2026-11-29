@@ -20,7 +20,8 @@
   --mono:ui-monospace,Consolas,monospace;
   --section:clamp(52px,8vw,110px);
   --gutter:clamp(19px,5vw,76px);
-  --ease:cubic-bezier(.2,.75,.25,1);
+  --ease-out:cubic-bezier(.23,1,.32,1);
+  --ease:var(--ease-out);
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -60,9 +61,9 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;mi
 .hero-lead{max-width:55ch;margin:0;color:var(--ink);font-size:clamp(15px,1.3vw,17px);line-height:1.6}
 .hero-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px 22px;margin-top:25px}
 .action-primary,.action-text,.contact-link{display:inline-flex;align-items:center;gap:15px;min-height:46px;font-size:14px;font-weight:700;text-decoration:none}
-.action-primary{justify-content:space-between;padding:10px 15px;background:var(--orange);color:var(--ink);border:1px solid var(--deep);box-shadow:3px 3px 0 var(--deep);transition:box-shadow .2s var(--ease),background .2s var(--ease)}
-.action-primary:hover{background:#ff9d50;box-shadow:5px 5px 0 var(--deep)}
-.action-primary:active{box-shadow:1px 1px 0 var(--deep)}
+.action-primary{justify-content:space-between;padding:10px 15px;background:var(--orange);color:var(--ink);border:1px solid var(--deep);box-shadow:3px 3px 0 var(--deep);transition:transform .16s var(--ease-out),box-shadow .16s var(--ease-out),background-color .2s ease}
+@media(hover:hover) and (pointer:fine){.action-primary:hover{background:#ff9d50;transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--deep)}}
+.action-primary:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--deep);transition-duration:.1s}
 .action-text:hover,.contact-link:hover{text-decoration:underline;text-underline-offset:5px}
 
 .hero-portrait{
@@ -102,7 +103,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;mi
 @media(hover:hover){.domain:hover{background:var(--sand)}.domain[aria-expanded="true"]:hover{background:var(--orange)}}
 .symbol{display:grid;place-items:center;flex:0 0 30px;width:30px;height:30px;border:1px solid currentColor;border-radius:50%;font-size:14px}
 .symbol svg{display:block;width:20px;height:20px}
-.map-idle{grid-column:2;grid-row:1/4;position:relative;z-index:1;pointer-events:none;justify-self:center;display:block;width:min(100%,clamp(144px,31vw,252px));height:auto;transition:opacity .16s}
+.map-idle{grid-column:2;grid-row:1/4;position:relative;z-index:1;pointer-events:none;justify-self:center;display:block;width:min(100%,clamp(144px,31vw,252px));height:auto;transition:opacity .22s var(--ease-out),filter .22s var(--ease-out)}
 .map-orbit-back,.map-orbit-front,.map-globe-mesh{fill:none}
 .map-orbit-back{stroke:#9ac1ae;stroke-width:1;opacity:.44}
 .map-orbit-front{stroke:#d0e2c9;stroke-width:1.25;opacity:.66}
@@ -193,7 +194,8 @@ header{display:flex;justify-content:space-between;align-items:center;gap:20px;mi
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important}
-  .project-space,.domain,.map-idle,.action-primary{transition:none}
+  .project-space,.domain,.map-idle,.action-primary,.motion-arrow{transition:none}
+  .action-primary:active,.domain:active{transform:none}
 }
 html[data-motion-enabled="false"] .project-space *,html[data-motion-enabled="false"] .project-media *,html[data-page-visible="false"] .project-space *,html[data-page-visible="false"] .project-media *{animation-play-state:paused!important}
 .hero-status{color:var(--deep);font-weight:700}
@@ -209,3 +211,16 @@ html[data-motion-enabled="false"] .project-space *,html[data-motion-enabled="fal
 .contact-more a{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--deep);font-size:15px;font-weight:700;text-decoration:none}
 .contact-more a:hover{text-decoration:underline;text-underline-offset:5px}
 .hero-status-sub{color:var(--muted);font-weight:500}
+
+/* Motion polish: press feedback on the map fields and small arrow nudges on links (hover-capable pointers only). */
+.domain{transition:background-color .18s ease,border-color .18s ease,transform .12s var(--ease-out)}
+.domain:active{transform:scale(.97)}
+.motion-arrow{display:inline-block;transition:transform .2s var(--ease-out)}
+@media(hover:hover) and (pointer:fine){
+  .action-primary:hover .motion-arrow,.contact-link:hover .motion-arrow,.contact-more a:hover .motion-arrow{transform:translate(2px,-2px)}
+  .contact-more a[download]:hover .motion-arrow,.action-text[download]:hover .motion-arrow{transform:translateY(2px)}
+}
+@media(prefers-reduced-motion:reduce){
+  .domain,.motion-arrow,.project-index a::after{transition:none}
+  .domain:active{transform:none}
+}
