@@ -55,3 +55,7 @@
   .project-index a{min-height:56px}
 }
 @media(prefers-reduced-motion:reduce){.project-index a{transition:none}}
+.project-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:22px 0;background:var(--cream);border:1px solid var(--rule);overflow:hidden}
+.project-results div{padding:12px 14px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);margin:0 -1px -1px 0}
+.project-results dt{color:var(--rust);font:900 clamp(24px,2.4vw,32px)/1 var(--display);letter-spacing:-.01em}
+.project-results dd{margin:6px 0 0;color:var(--ink);font-size:13px;line-height:1.4}

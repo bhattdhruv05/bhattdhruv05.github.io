@@ -1,30 +1,37 @@
 # Dhruv Bhatt — Engineering Portfolio
 
-Personal engineering portfolio with an interactive map of engineering domains and seven project case studies covering mechanical design, automation, simulation, data analysis and fatigue assessment.
+**Live site: [bhattdhruv05.github.io](https://bhattdhruv05.github.io/)**
+
+Mechanical engineer studying for an M.Sc. in Intelligent Manufacturing at TU Clausthal. The portfolio presents seven projects across mechanical design, robotics and automation, simulation, data modelling and embedded sensing.
+
+## Projects
+
+| Project | Highlights |
+| --- | --- |
+| Smart Gripper Design and Robot Cell Simulation | Three-jaw scroll gripper, ABB GoFa cell in Siemens NX MCD, XGBoost models on 12,212 production cycles |
+| Robotic Bending with FEM Springback Correction | Python tool that runs LS-DYNA remotely and predicts springback correction (grade 1.0) |
+| Automated Visual Inspection of Terminal Links | Four-camera OK / NOT OK inspection at Elmex Controls |
+| Automated Spring Insertion Prototype | Feeder, pneumatics and roller-press mechanism for terminal-link assembly |
+| CAM Process Planning for a Gearbox Housing | Four-orientation, 3-axis milling plan simulated in Siemens NX |
+| Copper Alloy Notch Support Modelling | FKM-compatible support-factor model for copper alloys (R² 0.953) |
+| Real-Time Fatigue Damage Assessment | Arduino rainflow counting within 0.2% of a Python reference |
+
+## Built with
+
+Plain HTML, CSS and JavaScript with no build step. Animations use [Motion](https://motion.dev/) 14.14.0, checked in under `assets/vendor/motion`. Fonts are self-hosted under `assets/fonts` with their OFL licences.
 
 ## Run locally
-
-This is a static website with no build step or package installation.
 
 ```sh
 python3 -m http.server 8000
 ```
 
-Open `http://localhost:8000`. The browser bundle for Motion 14.14.0 is checked in under `assets/vendor/motion` with its MIT license, so the site can serve animations without a build or a third-party script request.
+Then open `http://localhost:8000`. GitHub Pages serves the `main` branch from the repository root.
 
-## Publish with GitHub Pages
+## Tests
 
-Publish the `main` branch from the repository root (`/`). The `.nojekyll` file allows GitHub Pages to serve the static site directly.
+```sh
+node --test tests/media-playback.test.cjs
+```
 
-The homepage is `index.html`; project case studies are in `projects/index.html`. Media and scripts use relative paths so the site works under a GitHub Pages repository URL.
-
-## Interaction architecture and checks
-
-`engineering-map.js` owns field selection and dismissal. `map-data.js` holds the existing project content. `media-playback.js` handles visibility and interruption recovery; map canvas previews and the shared engineering scenes draw only when visible. Shared layout is in `portfolio.css`, with reusable animated illustrations in `visuals.css`.
-
-Run `node --test tests/media-playback.test.cjs` for playback regressions. While serving locally, open `tests/map-browser.html` for pointer, dismissal-race, layout and keyboard checks. See `AUDIT.md` for findings, verification and browser coverage limits.
-
-
-Previews autoplay without a global header control or stored Pause preference; reduced-motion styling removes entrance transitions without silently disabling the project demonstrations. Full project videos retain their original resolution. Map-only videos are encoded separately at 480px with MP4 fast-start metadata. Fonts are self-hosted under `assets/fonts` with their OFL licenses.
-
-Additional browser checks: `tests/playback-browser.html` compares video timestamps, canvas pixels and CSS transforms; `tests/reduced-motion-browser.html` checks autoplay with an obsolete saved Pause setting in a simulated reduced-motion environment.
+While the local server is running, `tests/map-browser.html`, `tests/playback-browser.html` and `tests/reduced-motion-browser.html` run the browser interaction checks.
