@@ -421,3 +421,12 @@ a{color:inherit}button{font:inherit;color:inherit}
 .id-photo img{object-position:50% 50%}
 .lanyard-zone{height:720px}
 @media (max-width:760px){.lanyard-zone{height:680px}}
+/* cursor centre: a small crosshair instead of a plain dot */
+.cursor-dot{width:13px;height:13px;margin:-6.5px 0 0 -6.5px;background:none;border-radius:0}
+.cursor-dot::before,.cursor-dot::after{content:"";position:absolute;left:50%;top:50%;background:var(--rust);border-radius:1px}
+.cursor-dot::before{width:13px;height:2px;margin:-1px 0 0 -6.5px}
+.cursor-dot::after{width:2px;height:13px;margin:-6.5px 0 0 -1px}
+.cursor.label .cursor-dot{opacity:0;transition:opacity .2s}
+/* cover: a soft square between "by" and the name */
+.s-sep{background:var(--deep);opacity:.28;border-radius:1px}
+.stage.pre>.s-sep{scale:0;opacity:0}
