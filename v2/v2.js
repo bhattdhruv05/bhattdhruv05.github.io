@@ -110,7 +110,7 @@ function buildCover() {
   row('M.Sc. intelligent manufacturing', 214, 22, 62, 2.6, 'var(--teal)', '.9');
   const big = mk('div', 's-big'); put(big, 152, 111); big.innerHTML = 'portfo<br>lio'; big.dataset.d = '.25'; big.setAttribute('aria-hidden', 'true');
   row('by', 90, 181, 20, 4.3, 'var(--ink)', '.3');
-  row('dhruv bhatt', 126, 181, 112, 4.3, 'var(--ink)', '.3', 6);
+  row('Dhruv Bhatt', 126, 181, 112, 4.3, 'var(--ink)', '.3', 6);
   const logo = mk('span', 's-logo'); logo.innerHTML = '<span class="mono">DB</span>';
   put(logo, 216, 86); logo.dataset.d = '.6'; logo.setAttribute('aria-hidden', 'true');
   [...stage.children].forEach((el, i) => el.style.setProperty('--i', i));
