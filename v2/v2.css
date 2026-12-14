@@ -395,3 +395,20 @@ a{color:inherit}button{font:inherit;color:inherit}
 .stage>.s-logo{transition:opacity .25s}
 .lanyard-zone{margin-top:-24px}
 @media (max-width:760px){.lanyard-zone{margin-top:0}}
+
+/* ID card in TU Clausthal colours: green #008048 with dark grey, a personal portfolio card, not an official ID */
+.lanyard-zone{--uni:#008048;--uni-d:#00613a;--uni-g:#313131}
+.strap path{stroke:var(--uni)}.strap path+path{stroke:var(--uni-g)}
+.id-front{padding:0 0 14px;overflow:hidden}
+.id-front>*{margin-left:16px;margin-right:16px}
+.id-front .id-top{margin:0 0 12px;padding:12px 16px 10px;background:var(--uni);color:#fff}
+.id-front .id-top .mono{background:#fff;color:var(--uni)}
+.id-front .id-slot{background:rgba(255,255,255,.35)}
+.id-front .id-photo{background:repeating-linear-gradient(-45deg,#eaebec 0 10px,#f4f5f5 10px 20px)}
+.id-front .id-name{color:var(--uni-g)}
+.id-front .id-role b{color:var(--uni);font-weight:700}
+.id-front .id-rows b{color:var(--uni-g)}
+.id-front .id-foot{border-top-color:#e3e4e5}
+.id-back{background:var(--uni-d)}
+.id-cv{background:#fff;color:var(--uni-d)}
+.idcard:focus-visible .id-in{box-shadow:0 0 0 3px var(--uni)}
