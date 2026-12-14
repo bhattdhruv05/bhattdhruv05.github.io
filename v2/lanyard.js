@@ -50,9 +50,17 @@ if (!reduce) {
   y = -760; render();
   new IntersectionObserver(([e], o) => {
     if (!e.isIntersecting || dropped) return;
-    dropped = true; o.disconnect(); vth = .9; wake();
+    dropped = true; o.disconnect(); vth = 1.15; wake();
   }, { threshold: .25 }).observe(zone);
 }
+
+// scrolling the page sways it, the way a badge swings when you walk
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  const d = scrollY - lastY; lastY = scrollY;
+  if (!dropped || reduce || !visible) return;
+  vth += Math.max(-.5, Math.min(.5, d * .006)); vph += Math.max(-.8, Math.min(.8, d * .014)); wake();
+}, { passive: true });
 
 // pointer passing over the card gives it a nudge, like brushing past a badge
 zone.addEventListener('pointermove', e => {
@@ -79,7 +87,7 @@ card.addEventListener('pointermove', e => {
   drag.moved = true;
   const p = pivot(), a = Math.atan2(e.clientX - p.x, e.clientY - p.y), d = Math.hypot(e.clientX - p.x, e.clientY - p.y);
   const now = performance.now(), dt = Math.max(.008, (now - drag.lt) / 1000);
-  const nth = Math.max(-.9, Math.min(.9, drag.th0 - (a - drag.a0) * .7));
+  const nth = Math.max(-1.1, Math.min(1.1, -Math.atan2(e.clientX - p.x, Math.max(40, e.clientY - p.y))));
   const nv = (nth - drag.lth) / dt;
   drag.acc = Math.max(-25, Math.min(25, (nv - vth) / dt)); vth = nv; th = nth; drag.lth = nth; drag.lt = now;
   // the strap stretches a little when pulled, never more than a few centimetres
