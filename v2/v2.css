@@ -412,3 +412,5 @@ a{color:inherit}button{font:inherit;color:inherit}
 .id-back{background:var(--uni-d)}
 .id-cv{background:#fff;color:var(--uni-d)}
 .idcard:focus-visible .id-in{box-shadow:0 0 0 3px var(--uni)}
+.id-photo{overflow:hidden;position:relative}
+.id-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%;pointer-events:none}
