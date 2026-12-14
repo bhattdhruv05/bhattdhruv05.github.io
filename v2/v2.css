@@ -434,3 +434,8 @@ img.id-uni{width:26px;height:26px;border-radius:3px;box-shadow:0 0 0 1.5px rgba(
 .id-front .id-top{padding-top:9px;padding-bottom:8px}
 img.id-uni{width:36px;height:36px;border-radius:4px;box-shadow:0 0 0 2px #fff;image-rendering:auto}
 .id-front .id-top{padding-top:8px;padding-bottom:8px}
+/* header monogram larger and crisper */
+.bar .mono-sm{font-size:16px;letter-spacing:.02em}
+/* nav numbers carry each chapter's colour */
+.nav a i{font-weight:700;font-size:11.5px}
+.nav a:nth-child(1) i{color:var(--rust)}.nav a:nth-child(2) i{color:var(--teal)}.nav a:nth-child(3) i{color:var(--orange)}
