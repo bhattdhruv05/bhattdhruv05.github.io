@@ -9,7 +9,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // state: th = strap angle (rad), ph = card angle relative to the strap, y = drop offset (px); v* = velocities.
 // The straps hang from two fixed points at the top and bend toward the clip; the clip and card hang from them.
 let th = 0, vth = 0, ph = 0, vph = 0, y = 0, vy = 0;
-const K = 22, C = .55, K2 = 85, C2 = 3.2, KY = 70, CY = 9, L = 196, PX = 125;
+const K = 22, C = .38, K2 = 85, C2 = 2.2, KY = 140, CY = 3.6, L = 196, PX = 125;
 let drag = null, raf = 0, last = 0, dropped = false, visible = false, t0 = performance.now();
 const clipEl = zone.querySelector('.clip'), paths = zone.querySelectorAll('.strap path');
 
@@ -59,7 +59,7 @@ let lastY = scrollY;
 addEventListener('scroll', () => {
   const d = scrollY - lastY; lastY = scrollY;
   if (!dropped || reduce || !visible) return;
-  vth += Math.max(-.5, Math.min(.5, d * .006)); vph += Math.max(-.8, Math.min(.8, d * .014)); wake();
+  vth += Math.max(-.5, Math.min(.5, d * .006)); vph += Math.max(-.8, Math.min(.8, d * .014)); vy += Math.max(-160, Math.min(160, d * 2.2)); wake();
 }, { passive: true });
 
 // pointer passing over the card gives it a nudge, like brushing past a badge
@@ -91,7 +91,7 @@ card.addEventListener('pointermove', e => {
   const nv = (nth - drag.lth) / dt;
   drag.acc = Math.max(-25, Math.min(25, (nv - vth) / dt)); vth = nv; th = nth; drag.lth = nth; drag.lt = now;
   // the strap stretches a little when pulled, never more than a few centimetres
-  y = Math.max(-40, Math.min(70, drag.y0 + (d - drag.d0) * .35)); vy = 0;
+  y = Math.max(-30, Math.min(110, drag.y0 + (d - drag.d0) * .6)); vy = 0;
   if (reduce) render();
 });
 const release = e => {

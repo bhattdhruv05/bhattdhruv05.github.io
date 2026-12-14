@@ -109,7 +109,7 @@ function buildCover() {
   row('simulation · data · manufacturing', 154, 152.5, 112, 4, 'var(--grey)', '.45');
   row('M.Sc. intelligent manufacturing', 214, 22, 62, 2.6, 'var(--teal)', '.9');
   const big = mk('div', 's-big'); put(big, 152, 111); big.innerHTML = 'portfo<br>lio'; big.dataset.d = '.25'; big.setAttribute('aria-hidden', 'true');
-  row('by', 90, 181, 20, 4.3, 'var(--ink)', '.3');
+  row('by', 103.5, 181, 6.4, 4.3, 'var(--ink)', '.3');
   const sep = mk('div', 's-sep'); put(sep, 115.4, 181.2, 4.2, 4.2); sep.dataset.d = '.3'; sep.setAttribute('aria-hidden', 'true');
   row('Dhruv Bhatt', 126, 181, 112, 4.3, 'var(--ink)', '.3', 6);
   const logo = mk('span', 's-logo'); logo.innerHTML = '<span class="mono">DB</span>';
@@ -177,18 +177,16 @@ $$('.s-block.go', stage).forEach(b => b.addEventListener('click', e => {
 const cur = $('.cursor'); cur.classList.add('gone');
 const dot = $('.cursor-dot'), ring = $('.cursor-ring'), curText = $('.cursor em');
 if (fine) {
-  // the crosshair rides a soft spring, so it overshoots and wiggles a touch; the ring trails further behind
-  let mx = -100, my = -100, rx = mx, ry = my, dx = mx, dy = my, vx = 0, vy = 0, raf = 0;
+  // the dot sits right on the pointer and stretches a little with speed; the ring trails behind and catches up
+  let mx = -100, my = -100, px = mx, py = my, rx = mx, ry = my, sp = 0, raf = 0;
   const follow = () => {
-    if (reduce) { dx = rx = mx; dy = ry = my; vx = vy = 0; }
-    else {
-      vx = (vx + (mx - dx) * .3) * .6; vy = (vy + (my - dy) * .3) * .6; dx += vx; dy += vy;
-      rx += (mx - rx) * .16; ry += (my - ry) * .16;
-    }
-    const tilt = Math.max(-35, Math.min(35, vx * 2.2));
-    dot.style.transform = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) rotate(${tilt.toFixed(1)}deg)`;
+    const vx = mx - px, vy = my - py; px = mx; py = my;
+    sp += (Math.min(1, Math.hypot(vx, vy) / 40) - sp) * .3;
+    const ang = Math.atan2(vy, vx) * 180 / Math.PI;
+    if (reduce) { rx = mx; ry = my; sp = 0; } else { rx += (mx - rx) * .12; ry += (my - ry) * .12; }
+    dot.style.transform = `translate3d(${mx}px,${my}px,0) rotate(${ang.toFixed(1)}deg) scale(${(1 + sp * .9).toFixed(3)},${(1 - sp * .35).toFixed(3)})`;
     ring.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`;
-    raf = Math.abs(mx - rx) + Math.abs(my - ry) + Math.abs(vx) + Math.abs(vy) > .15 ? requestAnimationFrame(follow) : 0;
+    raf = Math.abs(mx - rx) + Math.abs(my - ry) + sp > .2 ? requestAnimationFrame(follow) : 0;
   };
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;

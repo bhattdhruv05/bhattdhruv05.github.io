@@ -439,3 +439,6 @@ img.id-uni{width:36px;height:36px;border-radius:4px;box-shadow:0 0 0 2px #fff;im
 /* nav numbers carry each chapter's colour */
 .nav a i{font-weight:700;font-size:11.5px}
 .nav a:nth-child(1) i{color:var(--rust)}.nav a:nth-child(2) i{color:var(--teal)}.nav a:nth-child(3) i{color:var(--orange)}
+/* cursor: back to a plain dot (no crosshair); it stretches with speed while the ring trails */
+.cursor-dot{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--rust);border-radius:50%}
+.cursor-dot::before,.cursor-dot::after{content:none}
