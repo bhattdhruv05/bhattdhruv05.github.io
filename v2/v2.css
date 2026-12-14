@@ -430,3 +430,5 @@ a{color:inherit}button{font:inherit;color:inherit}
 /* cover: a soft square between "by" and the name */
 .s-sep{background:var(--deep);opacity:.28;border-radius:1px}
 .stage.pre>.s-sep{scale:0;opacity:0}
+img.id-uni{width:26px;height:26px;border-radius:3px;box-shadow:0 0 0 1.5px rgba(255,255,255,.85);pointer-events:none}
+.id-front .id-top{padding-top:9px;padding-bottom:8px}
