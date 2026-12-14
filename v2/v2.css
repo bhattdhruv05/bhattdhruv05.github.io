@@ -447,7 +447,7 @@ img.id-uni{width:36px;height:36px;border-radius:4px;box-shadow:0 0 0 2px #fff;im
 /* plain dot, no stretch */
 .cursor-dot{width:7px;height:7px;margin:-3.5px 0 0 -3.5px}
 /* grid with a small dot at every crossing */
-body,.ov{background-image:radial-gradient(circle,#cdbda4 1.6px,transparent 2.1px),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+body,.ov{background-image:radial-gradient(circle,#e0d4c2 1.1px,transparent 1.6px),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
   background-size:52px 52px;background-position:-25.5px -25.5px,0 0,0 0}
-.intro::before{background-image:radial-gradient(circle,#cdbda4 1.6px,transparent 2.1px),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+.intro::before{background-image:radial-gradient(circle,#e0d4c2 1.1px,transparent 1.6px),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
   background-size:52px 52px;background-position:-25.5px -25.5px,0 0,0 0}
