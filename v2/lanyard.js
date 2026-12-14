@@ -1,71 +1,83 @@
-/* ID card on an elastic lanyard. When the profile scrolls into view the card drops softly into place, as if
-   just hung round the neck, bounces on the strap and settles. Pull it down and let go to make it spring; tap to flip. */
+/* ID card on a lanyard, moving like a real badge: when the profile scrolls into view it drops onto the strap,
+   bounces as if cushioned by a spring, swings a little and settles. Grab it to swing it; tap to flip it. */
 (() => {
 'use strict';
 const zone = document.getElementById('lanyard'); if (!zone) return;
-const strap = zone.querySelector('.strap'), clip = zone.querySelector('.clip'), card = zone.querySelector('.idcard');
+const rig = zone.querySelector('.lanyard'), card = zone.querySelector('.idcard');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// y: how far the strap is stretched (+) or shortened (-) from rest, in px; vy its speed
-let y = reduce ? 0 : -120, vy = 0;
-const KY = 90, CY = 6.5, REST = 214;
+// th: lanyard angle about the top anchor; ph: card angle about its clip; y: drop offset (px) on a cushioning spring
+let th = 0, vth = 0, ph = 0, vph = 0, y = reduce ? 0 : -220, vy = 0;
+const K = 22, C = 1.2, K2 = 60, C2 = 3.6, KY = 75, CY = 7;
 let raf = 0, last = 0, dropped = reduce, drag = null, visible = false;
 
 function draw() {
-  // the strap is fixed at the top and stretches; the clip and card ride on its end
-  strap.style.transform = `scaleY(${Math.max(.05, (REST + y) / REST).toFixed(4)})`;
-  clip.style.transform = card.style.transform = `translate3d(0,${y.toFixed(1)}px,0)`;
+  rig.style.transform = `translate3d(0,${y.toFixed(1)}px,0) rotate(${th.toFixed(4)}rad)`;
+  card.style.transform = `rotate(${ph.toFixed(4)}rad)`;
 }
 function step(dt) {
-  // a pure vertical spring: no swing, just stretch and bounce
-  if (dropped && !drag) { vy += (-KY * y - CY * vy) * dt; y += vy * dt; }
+  let ath = 0;
+  if (!drag) { ath = -K * Math.sin(th) - C * vth; vth += ath * dt; th += vth * dt; }
+  // the card hangs on its own hinge: it lags the strap, then catches up
+  const aph = -K2 * Math.sin(ph) - C2 * vph - ath * .35;
+  vph += aph * dt; ph += vph * dt;
+  if (dropped) { const ay = -KY * y - CY * vy; vy += ay * dt; y += vy * dt; vph -= ay * dt * .0015; }
 }
 function loop(now) {
   let dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
   while (dt > 0) { const h = Math.min(dt, 1 / 240); step(h); dt -= h; }
   draw();
-  const calm = Math.abs(y) + Math.abs(vy) < .3;
-  if (calm && !drag) { y = vy = 0; draw(); raf = 0; return; }
+  const calm = Math.abs(th) + Math.abs(vth) + Math.abs(ph) + Math.abs(vph) < .0008 && Math.abs(y) + Math.abs(vy) < .3;
+  if (calm && !drag) { th = vth = ph = vph = y = vy = 0; draw(); raf = 0; return; }
   raf = requestAnimationFrame(loop);
 }
 const wake = () => { if (reduce) { draw(); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
 draw();
 
-// first time the profile comes into view: a soft drop and a gentle drift before it settles
+// first time the profile is on screen: drop, cushion, a small swing, then still
 new IntersectionObserver(([e], o) => {
   if (!e.isIntersecting) return;
-  o.disconnect(); dropped = true; vy = 0; wake();
-}, { threshold: .3 }).observe(zone);
+  o.disconnect(); dropped = true; vy = 0; vth = .7; wake();
+}, { threshold: .25 }).observe(zone);
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(zone);
 
-// scrolling past makes it bob on the strap
+// scrolling past sways it, like walking with a badge on
 let lastY = scrollY;
 addEventListener('scroll', () => {
   const d = scrollY - lastY; lastY = scrollY;
   if (!dropped || reduce || !visible || drag) return;
-  vy += Math.max(-90, Math.min(90, d * 1.2)); wake();
+  vph += Math.max(-.6, Math.min(.6, d * .012)); vth += Math.max(-.15, Math.min(.15, d * .002)); wake();
 }, { passive: true });
 
-// grab and pull: the strap stretches with the hand; let go and it springs back
+// brushing past with the mouse nudges it
+let mx = null;
+zone.addEventListener('pointermove', e => {
+  if (drag || reduce || e.pointerType !== 'mouse') return;
+  if (mx != null) { vth += Math.max(-.2, Math.min(.2, (e.clientX - mx) * .004)); wake(); }
+  mx = e.clientX;
+});
+zone.addEventListener('pointerleave', () => { mx = null; });
+
+// grab and swing: the strap points at the hand; let go and it swings back and settles
+const anchor = () => { const r = zone.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top }; };
 card.addEventListener('pointerdown', e => {
   if (e.button !== 0 || e.target.closest('a')) return;
-  drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, y0: y, ly: y, lt: performance.now() };
+  drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, la: th, lt: performance.now() };
   card.setPointerCapture(e.pointerId); wake();
 });
 card.addEventListener('pointermove', e => {
   if (!drag || e.pointerId !== drag.id) return;
   if (!drag.moved && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) < 6) return;
   drag.moved = true; card.classList.add('grab');
-  // elastic: it gives easily at first and stiffens as it stretches
-  const pull = e.clientY - drag.sy, ny = pull > 0 ? 150 * Math.tanh(pull / 220) : -40 * Math.tanh(-pull / 120);
+  const A = anchor(), a = Math.max(-1, Math.min(1, -Math.atan2(e.clientX - A.x, Math.max(60, e.clientY - A.y))));
   const now = performance.now();
-  vy = (ny - drag.ly) / Math.max(.008, (now - drag.lt) / 1000); drag.ly = ny; drag.lt = now; y = drag.y0 + ny; draw();
+  vth = (a - drag.la) / Math.max(.008, (now - drag.lt) / 1000); drag.la = a; drag.lt = now; th = a;
   if (reduce) draw();
 });
 const end = e => {
   if (!drag || e.pointerId !== drag.id) return;
   const tap = !drag.moved; drag = null; card.classList.remove('grab');
-  vy = Math.max(-600, Math.min(600, vy));
+  vth = Math.max(-3, Math.min(3, vth));
   if (tap && e.type === 'pointerup') flip();
   wake();
 };
@@ -73,11 +85,11 @@ card.addEventListener('pointerup', end);
 card.addEventListener('pointercancel', end);
 card.addEventListener('keydown', e => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); flip(); } });
 
-// flip: the card turns over in 3D (CSS) and the lanyard swings a little from the push
+// flip: the card turns over in 3D and the push makes the lanyard swing and bob a little
 function flip() {
   const on = !card.classList.contains('flipped');
   card.classList.toggle('flipped', on); card.setAttribute('aria-pressed', on);
-  if (!reduce) { vy += 140; wake(); }
+  if (!reduce) { vth += on ? .4 : -.4; vph += on ? -1.4 : 1.4; vy += 60; wake(); }
 }
-card.dataset.cursor = 'pull · flip';
+card.dataset.cursor = 'drag · flip';
 })();

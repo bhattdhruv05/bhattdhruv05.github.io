@@ -442,9 +442,12 @@ img.id-uni{width:36px;height:36px;border-radius:4px;box-shadow:0 0 0 2px #fff;im
 /* cursor: back to a plain dot (no crosshair); it stretches with speed while the ring trails */
 .cursor-dot{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--rust);border-radius:50%}
 .cursor-dot::before,.cursor-dot::after{content:none}
-/* native pointer stays visible; the dot chases it and the ring chases the dot */
-@media (hover:hover) and (pointer:fine){body{cursor:auto}a,button,[role=button]{cursor:pointer}.idcard{cursor:grab}.idcard.grab{cursor:grabbing}}
 /* flip: a small wind-up, then the card turns and overshoots a touch before settling */
 .id-in{transition:transform 1.05s cubic-bezier(.45,-.35,.25,1.35)}
-.strap{transform-origin:50% 0}
-.lanyard{transform:none!important}
+/* plain dot, no stretch */
+.cursor-dot{width:7px;height:7px;margin:-3.5px 0 0 -3.5px}
+/* grid with a small dot at every crossing */
+body,.ov{background-image:radial-gradient(circle,#cdbda4 1.6px,transparent 2.1px),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:52px 52px;background-position:-25.5px -25.5px,0 0,0 0}
+.intro::before{background-image:radial-gradient(circle,#cdbda4 1.6px,transparent 2.1px),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:52px 52px;background-position:-25.5px -25.5px,0 0,0 0}

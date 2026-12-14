@@ -177,18 +177,18 @@ $$('.s-block.go', stage).forEach(b => b.addEventListener('click', e => {
 const cur = $('.cursor'); cur.classList.add('gone');
 const dot = $('.cursor-dot'), ring = $('.cursor-ring'), curText = $('.cursor em');
 if (fine) {
-  // a chain: the real pointer moves first, the dot chases it, and the ring chases the dot
-  let mx = -100, my = -100, dx = mx, dy = my, rx = mx, ry = my, raf = 0;
+  // the dot sits exactly on the pointer; the ring eases after it, so the dot moves about inside the ring
+  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, raf = 0;
   const follow = () => {
-    if (reduce) { dx = rx = mx; dy = ry = my; }
-    else { dx += (mx - dx) * .3; dy += (my - dy) * .3; rx += (dx - rx) * .14; ry += (dy - ry) * .14; }
-    dot.style.transform = `translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0)`;
+    const f = reduce ? 1 : .18;
+    rx += (mx - rx) * f; ry += (my - ry) * f;
     ring.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`;
-    raf = Math.abs(mx - rx) + Math.abs(my - ry) > .2 ? requestAnimationFrame(follow) : 0;
+    raf = Math.abs(mx - rx) + Math.abs(my - ry) > .1 ? requestAnimationFrame(follow) : 0;
   };
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') return;
     mx = e.clientX; my = e.clientY; cur.classList.remove('gone');
+    dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
     if (!raf) raf = requestAnimationFrame(follow);
   }, { passive: true });
   document.addEventListener('pointerover', e => {
