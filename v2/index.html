@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhruv Bhatt · Mechanical engineering portfolio (draft v2)</title>
+<meta name="robots" content="noindex">
+<meta name="description" content="Draft of Dhruv Bhatt's new portfolio. Not published.">
+<link rel="preload" href="../assets/fonts/barlow-condensed-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="v2.css">
+<script>
+// decide before first paint whether the opening plays: once per visit, never on a deep link or with reduced motion
+(function(d){d.classList.replace('no-js','js');try{
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash&&!sessionStorage.getItem('v2-intro'))d.classList.add('intro-on')
+}catch(e){}})(document.documentElement)
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- opening splash: monogram and name, then the monogram flies into the cover -->
+<div class="intro" id="intro" aria-hidden="true">
+  <div class="intro-in">
+    <span class="intro-logo"><span class="mono">DB</span></span>
+    <p class="intro-name"><span>dhruv</span> <b>bhatt</b></p>
+  </div>
+</div>
+
+<span class="cursor" aria-hidden="true"><em></em></span>
+
+<header class="bar">
+  <a href="#top" class="brand" aria-label="Dhruv Bhatt, back to top"><span class="mono mono-sm" aria-hidden="true">DB</span><span class="brand-name">dhruv<b>bhatt</b></span></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#about"><i>01</i>about</a>
+    <a href="#work"><i>02</i>works</a>
+    <a href="#contact"><i>03</i>contact</a>
+  </nav>
+  <span class="progress" aria-hidden="true"></span>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO: the portfolio cover ============ -->
+<section id="top" class="hero" aria-labelledby="cover-title">
+  <h1 id="cover-title" class="sr-only">Dhruv Bhatt, mechanical engineering portfolio</h1>
+  <div class="stage" id="stage" aria-label="Portfolio cover. Each block links to a part of the portfolio."></div>
+  <p class="hint"><span class="h-desk">move your cursor · click a block</span><span class="h-touch">tap a block to explore</span></p>
+</section>
+
+<!-- ============ 01 ABOUT (placeholder) ============ -->
+<section id="about" class="sec">
+  <div class="sec-head reveal"><span class="secnum">01</span><span class="seclabel">profile and resume</span></div>
+  <div class="about">
+    <div class="ph ph-card-id reveal"><span>[ID card on a lanyard: photo, role, based in, open to. Back: contact and CV]</span></div>
+    <div class="about-mid">
+      <div class="ph ph-hello reveal"><span>[Greeting line and one-line intro]</span></div>
+      <div class="ph ph-text reveal"><span>[My profile: three short paragraphs]</span></div>
+      <div class="ph ph-cv reveal"><span>[Education · Experience · Projects · Languages]</span></div>
+    </div>
+    <div class="ph ph-tools reveal"><span>[Tools grouped: CAD · Simulation · Programming · Automation]</span></div>
+  </div>
+</section>
+
+<!-- ============ 02 WORKS (placeholder) ============ -->
+<section id="work" class="sec">
+  <div class="sec-head reveal"><span class="secnum">02</span><span class="seclabel">my works</span></div>
+  <h2 class="spaced-title reveal" data-spaced>I build things that work.</h2>
+  <p class="ask reveal">what would you like to see?</p>
+  <div class="pick reveal" role="group" aria-label="Choose which works to see">
+    <button class="pk on" type="button"><i>✳</i>everything</button>
+    <button class="pk" type="button"><i>2.1</i>[design]</button>
+    <button class="pk" type="button"><i>2.2</i>[automation]</button>
+    <button class="pk" type="button"><i>2.3</i>[simulation]</button>
+    <button class="pk" type="button"><i>2.4</i>[data]</button>
+  </div>
+  <div class="ph ph-desk reveal"><span>[Interactive workbench scene: point at objects to open each field]</span></div>
+  <ul class="wall" role="list">
+    <li class="ph ph-print reveal"><span>[Project 1]</span></li>
+    <li class="ph ph-print reveal"><span>[Project 2]</span></li>
+    <li class="ph ph-print reveal"><span>[Project 3]</span></li>
+    <li class="ph ph-print reveal"><span>[Project 4]</span></li>
+    <li class="ph ph-print reveal"><span>[Project 5]</span></li>
+    <li class="ph ph-print reveal"><span>[Project 6]</span></li>
+  </ul>
+</section>
+
+<!-- ============ 03 CONTACT ============ -->
+<section id="contact" class="sec contact">
+  <div class="sec-head reveal"><span class="secnum">03</span><span class="seclabel">contact</span></div>
+  <div class="contact-in reveal">
+    <h2 class="talk"><span>let's</span> <span>talk</span></h2>
+    <p class="lead ph-inline">[Which roles, where, and from when: 1 January 2027]</p>
+    <div class="links">
+      <a class="btn mag" href="#contact">[email]</a>
+      <a class="btn mag" href="#contact">[Download CV]</a>
+      <a class="btn ghost mag" href="#contact">[LinkedIn]</a>
+      <a class="btn ghost mag" href="#contact">[GitHub]</a>
+    </div>
+  </div>
+  <footer class="foot"><p>© 2026 Dhruv Bhatt · Hannover · draft v2, not published</p></footer>
+</section>
+
+</main>
+
+<script src="v2.js" defer></script>
+</body>
+</html>
