@@ -9,99 +9,165 @@
 <link rel="preload" href="../assets/fonts/barlow-condensed-900.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="v2.css">
 <script>
-// decide before first paint whether the opening plays: once per visit, never on a deep link or with reduced motion
 (function(d){d.classList.replace('no-js','js');try{
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash&&!sessionStorage.getItem('v2-intro'))d.classList.add('intro-on')
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash&&scrollY<40)d.classList.add('intro-on')
 }catch(e){}})(document.documentElement)
 </script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 
-<!-- opening splash: monogram and name, then the monogram flies into the cover -->
-<div class="intro" id="intro" aria-hidden="true">
-  <div class="intro-in">
-    <span class="intro-logo"><span class="mono">DB</span></span>
-    <p class="intro-name"><span>dhruv</span> <b>bhatt</b></p>
-  </div>
-</div>
-
-<span class="cursor" aria-hidden="true"><em></em></span>
+<div class="intro" id="intro" aria-hidden="true"><div class="intro-in"><span class="intro-logo"><span class="mono">DB</span></span><p class="intro-name"><span>dhruv</span><b>bhatt</b></p></div></div>
+<div class="progress" aria-hidden="true"><i></i></div>
+<div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"><em></em></span></div>
 
 <header class="bar">
-  <a href="#top" class="brand" aria-label="Dhruv Bhatt, back to top"><span class="mono mono-sm" aria-hidden="true">DB</span><span class="brand-name">dhruv<b>bhatt</b></span></a>
+  <a href="#top" class="brand" aria-label="Back to top"><span class="mono mono-sm" aria-hidden="true">DB</span><span class="brand-name">dhruv<b>bhatt</b></span></a>
   <nav class="nav" aria-label="Sections">
     <a href="#about"><i>01</i>about</a>
     <a href="#work"><i>02</i>works</a>
     <a href="#contact"><i>03</i>contact</a>
   </nav>
-  <span class="progress" aria-hidden="true"></span>
 </header>
 
 <main id="main">
 
-<!-- ============ HERO: the portfolio cover ============ -->
-<section id="top" class="hero" aria-labelledby="cover-title">
-  <h1 id="cover-title" class="sr-only">Dhruv Bhatt, mechanical engineering portfolio</h1>
-  <div class="stage" id="stage" aria-label="Portfolio cover. Each block links to a part of the portfolio."></div>
+<!-- ============ HERO: the portfolio cover, alive ============ -->
+<section id="top" class="hero">
+  <h1 class="sr-only">Dhruv Bhatt, mechanical engineering portfolio</h1>
+  <div class="stage" id="stage" aria-label="Portfolio cover"></div>
   <p class="hint"><span class="h-desk">move your cursor · click a block</span><span class="h-touch">tap a block to explore</span></p>
 </section>
 
-<!-- ============ 01 ABOUT (placeholder) ============ -->
+<!-- ============ 01 PROFILE ============ -->
 <section id="about" class="sec">
-  <div class="sec-head reveal"><span class="secnum">01</span><span class="seclabel">profile and resume</span></div>
+  <div class="sec-head reveal"><span class="secnum">01</span><span class="seclabel">engineer profile and resume</span></div>
   <div class="about">
-    <div class="ph ph-card-id reveal"><span>[ID card on a lanyard: photo, role, based in, open to. Back: contact and CV]</span></div>
-    <div class="about-mid">
-      <div class="ph ph-hello reveal"><span>[Greeting line and one-line intro]</span></div>
-      <div class="ph ph-text reveal"><span>[My profile: three short paragraphs]</span></div>
-      <div class="ph ph-cv reveal"><span>[Education · Experience · Projects · Languages]</span></div>
+    <div class="badge-col">
+      <div class="lanyard-zone" id="lanyard">
+        <div class="lanyard">
+          <svg class="strap" viewBox="0 0 100 200" preserveAspectRatio="none" aria-hidden="true"><path d="M8 0 L44 196"/><path d="M92 0 L56 196"/></svg>
+          <span class="clip" aria-hidden="true"></span>
+          <div class="idcard" role="button" tabindex="0" aria-pressed="false" aria-label="My ID card. Press to flip it over for my contact details.">
+            <div class="id-in">
+              <div class="id-front">
+                <div class="id-top"><span class="id-slot"></span><span class="mono mono-xs" aria-hidden="true">DB</span><span class="id-brand">dhruv<b>bhatt</b></span></div>
+                <div class="id-photo"><span>[portrait]</span></div>
+                <p class="id-name">DHRUV BHATT</p>
+                <p class="id-role">mechanical engineer<br>M.Sc. intelligent manufacturing</p>
+                <div class="id-rows"><span>based in</span><b>Hannover, DE</b><span>available</span><b>01 Jan 2027</b></div>
+                <div class="id-foot"><i class="id-bars"></i><span>ID · 2026</span><em>tap to flip ↻</em></div>
+              </div>
+              <div class="id-back">
+                <div class="id-top"><span class="id-slot"></span><span class="id-brand">say <b>hello</b></span></div>
+                <ul class="id-contact">
+                  <li><span>email</span><b>[email]</b></li>
+                  <li><span>linkedin</span><b>[linkedin]</b></li>
+                  <li><span>github</span><b>[github]</b></li>
+                  <li><span>location</span><b>Hannover, DE</b></li>
+                </ul>
+                <a class="id-cv" href="#contact">Download CV ↓</a>
+                <div class="id-foot"><i class="id-bars"></i><span>let's talk</span><em>flip back ↺</em></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="id-hint">drag to swing · tap to flip</p>
     </div>
-    <div class="ph ph-tools reveal"><span>[Tools grouped: CAD · Simulation · Programming · Automation]</span></div>
+
+    <div class="about-mid">
+      <div class="about-left reveal">
+        <div class="just hello" role="img" aria-label="hallo!"><span>h</span><span>a</span><span>l</span><span>l</span><span>o</span><span>!</span></div>
+        <p class="hello-sub">If you have a moment, may I introduce myself?</p>
+      </div>
+      <div class="about-intro reveal">
+        <h3 class="h-intro">my profile</h3>
+        <p class="ph-line">[Placeholder paragraph 1: who you are and what you study.]</p>
+        <p class="ph-line">[Placeholder paragraph 2: what you have built and learned.]</p>
+        <p class="ph-line">[Placeholder paragraph 3: the work you want next.]</p>
+      </div>
+      <div class="cv reveal">
+        <div class="cv-col">
+          <h4>Education</h4>
+          <p>[M.Sc. degree]<br><span>[University · years]</span></p>
+          <p>[B.Tech degree]<br><span>[University · years · grade]</span></p>
+          <h4>Languages</h4>
+          <p>[languages]</p>
+        </div>
+        <div class="cv-col">
+          <h4>Experience</h4>
+          <p>[Internship 1]<br><span>[Company · place · dates]</span></p>
+          <p>[Internship 2]<br><span>[Company · place · dates]</span></p>
+          <p>[Internship 3]<br><span>[Company · place · dates]</span></p>
+          <h4>Projects</h4>
+          <p>[University projects]<br><span>[TU Clausthal · 2025–2026]</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="tools-col reveal">
+      <h4>CAD and design</h4><div class="logos" data-g="cad"></div>
+      <h4>Simulation</h4><div class="logos" data-g="sim"></div>
+      <h4>Programming and data</h4><div class="logos" data-g="code"></div>
+      <h4>Automation</h4><div class="logos" data-g="auto"></div>
+      <ul class="tags"><li>[skill]</li><li>[skill]</li><li>[skill]</li><li>[skill]</li><li>[skill]</li></ul>
+    </div>
   </div>
 </section>
 
-<!-- ============ 02 WORKS (placeholder) ============ -->
+<!-- ============ 02 WORKS ============ -->
 <section id="work" class="sec">
   <div class="sec-head reveal"><span class="secnum">02</span><span class="seclabel">my works</span></div>
-  <h2 class="spaced-title reveal" data-spaced>I build things that work.</h2>
-  <p class="ask reveal">what would you like to see?</p>
-  <div class="pick reveal" role="group" aria-label="Choose which works to see">
-    <button class="pk on" type="button"><i>✳</i>everything</button>
-    <button class="pk" type="button"><i>2.1</i>[design]</button>
-    <button class="pk" type="button"><i>2.2</i>[automation]</button>
-    <button class="pk" type="button"><i>2.3</i>[simulation]</button>
-    <button class="pk" type="button"><i>2.4</i>[data]</button>
+  <div class="work-top reveal">
+    <h2 class="spaced-title" data-letters>I build things that work.</h2>
+    <p class="ask">what would you like to see?</p>
+    <div class="pick" role="tablist" aria-label="Choose which works to see"></div>
   </div>
-  <div class="ph ph-desk reveal"><span>[Interactive workbench scene: point at objects to open each field]</span></div>
-  <ul class="wall" role="list">
-    <li class="ph ph-print reveal"><span>[Project 1]</span></li>
-    <li class="ph ph-print reveal"><span>[Project 2]</span></li>
-    <li class="ph ph-print reveal"><span>[Project 3]</span></li>
-    <li class="ph ph-print reveal"><span>[Project 4]</span></li>
-    <li class="ph ph-print reveal"><span>[Project 5]</span></li>
-    <li class="ph ph-print reveal"><span>[Project 6]</span></li>
-  </ul>
+
+  <div class="desk-wrap reveal">
+    <p class="desk-ask"><i>✦</i> point at the things on my bench to take a peek <span>(5 things to find)</span></p>
+    <div class="desk" id="desk"></div>
+    <div class="desk-legend" aria-label="Or pick from the list"></div>
+    <button class="desk-all" type="button">otherwise, <u>view all at once</u> <em></em> ↓</button>
+  </div>
+
+  <div class="wall-head" id="wallHead"><span class="gn">2.0</span><div><h3 class="gt" data-letters>all works</h3><p class="gsub">pick a category above to narrow it down · drag the prints around</p></div><button class="shuffle" type="button">tidy up</button></div>
+  <div class="stats reveal" id="stats">
+    <div><b data-count="7">0</b><span>[projects]</span></div>
+    <div><b data-count="3">0</b><span>[internships]</span></div>
+    <div><b data-count="12">0</b><span>[tools]</span></div>
+    <div><b data-count="2">0</b><span>[degrees]</span></div>
+  </div>
+  <div class="wall" id="wall" aria-live="polite"></div>
 </section>
 
 <!-- ============ 03 CONTACT ============ -->
 <section id="contact" class="sec contact">
   <div class="sec-head reveal"><span class="secnum">03</span><span class="seclabel">contact</span></div>
   <div class="contact-in reveal">
+    <div class="stickers" id="stickers" aria-hidden="true"></div>
     <h2 class="talk"><span>let's</span> <span>talk</span></h2>
-    <p class="lead ph-inline">[Which roles, where, and from when: 1 January 2027]</p>
+    <p class="lead">[Placeholder: which roles, where, and from when. Available from 1 January 2027.]</p>
     <div class="links">
-      <a class="btn mag" href="#contact">[email]</a>
-      <a class="btn mag" href="#contact">[Download CV]</a>
-      <a class="btn ghost mag" href="#contact">[LinkedIn]</a>
-      <a class="btn ghost mag" href="#contact">[GitHub]</a>
+      <a class="mag btn" href="#contact">[email]</a>
+      <a class="mag btn" href="#contact">Download CV</a>
+      <a class="mag btn ghost" href="#contact">LinkedIn</a>
+      <a class="mag btn ghost" href="#contact">GitHub</a>
     </div>
   </div>
-  <footer class="foot"><p>© 2026 Dhruv Bhatt · Hannover · draft v2, not published</p></footer>
+  <footer class="foot"><p>© 2026 Dhruv Bhatt · Hannover · draft v2</p></footer>
 </section>
-
 </main>
 
+<!-- project overlay -->
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Project">
+  <button class="ov-x" type="button" aria-label="Close">close <b>×</b></button>
+  <div class="ov-in" id="ovIn"></div>
+</div>
+
 <script src="v2.js" defer></script>
+<script src="lanyard.js" defer></script>
+<script src="works.js" defer></script>
 </body>
 </html>

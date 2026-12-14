@@ -52,7 +52,7 @@ const FIG = {
 /* ---------- the cover, in A4-landscape units (297 x 210) ---------- */
 const stage = $('#stage');
 const BLOCKS = [
-  // k, class, x, y, w, h, parallax depth, link, label
+  // k, class, x, y, w, h, parallax depth, link, cursor label
   ['A', 'blur', 34, 18, 26, 26, 1.6],
   ['B', 'r', 60, 58, 100, 26, .9],
   ['C', 't go', 60, 84, 26, 26, .7, '#work', 'works'],
@@ -74,165 +74,231 @@ const FIGS = [
   ['I', 'gear', 'var(--cream)', 245, 113, 16, 16],
 ];
 const U = n => `calc(var(--u) * ${n})`;
+const mk = (tag, cls, parent = stage) => { const e = document.createElement(tag); if (cls) e.className = cls; parent.appendChild(e); return e; };
 function put(el, x, y, w, h) {
   el.style.left = U(x); el.style.top = U(y);
   if (w != null) el.style.width = U(w);
   if (h != null) el.style.height = U(h);
 }
-function row(text, x, y, w, size, color, d, weight) {
-  const e = document.createElement('div');
-  e.className = 's-row'; put(e, x, y); e.dataset.w = w; e.dataset.d = d || '.5';
-  e.style.fontSize = U(size); e.style.color = color; if (weight) e.style.fontWeight = weight;
-  e.innerHTML = text; stage.appendChild(e); return e;
+// a spaced row: one span per letter, spread edge to edge by flex, like a set-out title on a drawing
+function row(text, x, y, w, size, color, d, boldFrom = 99) {
+  const e = mk('div', 's-row'); put(e, x, y, w); e.dataset.d = d; e.setAttribute('aria-hidden', 'true');
+  e.style.fontSize = U(size); e.style.color = color;
+  e.innerHTML = [...text].map((c, i) => `<span${i >= boldFrom ? ' style="font-weight:700"' : ''}>${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+  return e;
 }
 function buildCover() {
-  const disc = (x, y, s, d, c) => { const e = document.createElement('div'); e.className = 's-disc' + (c ? ' c' : ''); put(e, x, y, s, s); e.dataset.d = d; stage.appendChild(e); };
+  const disc = (x, y, s, d, c) => { const e = mk('div', 's-disc' + (c ? ' c' : '')); put(e, x, y, s, s); e.dataset.d = d; };
   disc(84, 8, 34, 1.8); disc(240, 150, 38, 1.4, 1);
   const byK = {};
   for (const [k, cls, x, y, w, h, d, href, lab] of BLOCKS) {
-    const e = document.createElement(href ? 'a' : 'div');
-    e.className = 's-block ' + cls; put(e, x, y, w, h); e.dataset.d = d;
+    const e = mk(href ? 'a' : 'div', 's-block ' + cls); put(e, x, y, w, h); e.dataset.d = d;
     if (href) { e.href = href; e.dataset.cursor = lab; e.setAttribute('aria-label', `Go to ${lab}`); e.innerHTML = `<span class="lab" aria-hidden="true">${lab}</span>`; }
     else e.setAttribute('aria-hidden', 'true');
-    stage.appendChild(e); byK[k] = { el: e, x, y };
+    byK[k] = { el: e, x, y };
   }
-  const yr = document.createElement('div'); yr.className = 's-year'; yr.setAttribute('aria-hidden', 'true');
-  yr.innerHTML = '2025–<br>2027'; byK.B.el.appendChild(yr);
+  const yr = mk('div', 's-year', byK.B.el); yr.setAttribute('aria-hidden', 'true'); yr.innerHTML = '2025–<br>2027';
   FIGS.forEach(([k, f, c, x, y, w, h], i) => {
     const { el, x: bx, y: by } = byK[k];
-    const fig = document.createElement('div'); fig.className = 's-fig' + (reduce ? '' : ' idle'); fig.setAttribute('aria-hidden', 'true');
-    put(fig, x - bx, y - by, w, h); fig.style.color = c; fig.style.setProperty('--bd', `${(i * .31).toFixed(2)}s`);
-    fig.innerHTML = FIG[f]; el.appendChild(fig);
+    const fig = mk('div', 's-fig' + (reduce ? '' : ' idle'), el); fig.setAttribute('aria-hidden', 'true');
+    put(fig, x - bx, y - by, w, h); fig.style.color = c;
+    fig.innerHTML = `<i style="animation-delay:${(i * .31).toFixed(2)}s">${FIG[f]}</i>`;
   });
-  row('mechanical engineering', 34, 47.5, 230, 5.2, 'var(--rust)', '.7', 400).setAttribute('aria-hidden', 'true');
-  row('design · automation', 90, 101, 90, 4, 'var(--muted)', '.45').setAttribute('aria-hidden', 'true');
-  row('simulation · data · manufacturing', 154, 152.5, 112, 4, 'var(--muted)', '.45').setAttribute('aria-hidden', 'true');
-  row('M.Sc. Intelligent Manufacturing', 214, 22, 62, 2.6, 'var(--teal)', '.9').setAttribute('aria-hidden', 'true');
-  const big = document.createElement('div'); big.className = 's-big'; put(big, 152, 106); big.innerHTML = 'portfo<br>lio'; big.dataset.d = '.25'; big.setAttribute('aria-hidden', 'true'); stage.appendChild(big);
-  row('b&nbsp;y', 90, 181, 20, 4.3, 'var(--ink)', '.3').setAttribute('aria-hidden', 'true');
-  row('dhruv<b> bhatt</b>', 126, 181, 112, 4.3, 'var(--ink)', '.3').setAttribute('aria-hidden', 'true');
-  const logo = document.createElement('span'); logo.className = 's-logo'; logo.innerHTML = '<span class="mono">DB</span>';
-  put(logo, 216, 86); logo.dataset.d = '.6'; logo.setAttribute('aria-hidden', 'true'); stage.appendChild(logo);
+  row('mechanical engineering', 34, 47.5, 230, 5.2, 'var(--rust)', '.7');
+  row('design · automation', 90, 101, 90, 4, 'var(--grey)', '.45');
+  row('simulation · data · manufacturing', 154, 152.5, 112, 4, 'var(--grey)', '.45');
+  row('M.Sc. intelligent manufacturing', 214, 22, 62, 2.6, 'var(--teal)', '.9');
+  const big = mk('div', 's-big'); put(big, 152, 111); big.innerHTML = 'portfo<br>lio'; big.dataset.d = '.25'; big.setAttribute('aria-hidden', 'true');
+  row('by', 90, 181, 20, 4.3, 'var(--ink)', '.3');
+  row('dhruv bhatt', 126, 181, 112, 4.3, 'var(--ink)', '.3', 6);
+  const logo = mk('span', 's-logo'); logo.innerHTML = '<span class="mono">DB</span>';
+  put(logo, 216, 86); logo.dataset.d = '.6'; logo.setAttribute('aria-hidden', 'true');
   [...stage.children].forEach((el, i) => el.style.setProperty('--i', i));
 }
 buildCover();
+const setU = () => stage.style.setProperty('--u', stage.clientWidth / 297 + 'px');
+setU(); addEventListener('resize', setU);
 
-// stretch each spaced row to its width by letter spacing, so the text stays one readable string
-function fitRows() {
-  const u = stage.clientWidth / 297;
-  stage.style.setProperty('--u', u + 'px');
-  $$('.s-row', stage).forEach(r => {
-    r.style.letterSpacing = '0px';
-    const n = r.textContent.length, natural = r.scrollWidth, target = +r.dataset.w * u;
-    r.style.letterSpacing = Math.max(0, (target - natural) / Math.max(1, n - 1)) + 'px';
-  });
-}
-fitRows();
-addEventListener('resize', fitRows);
-document.fonts && document.fonts.ready.then(fitRows);
-
-/* ---------- opening: monogram and name, then the monogram flies into the cover ---------- */
+/* ---------- opening: monogram and name, then the monogram flies into the cover and the cover builds itself ---------- */
 const intro = $('#intro'), coverLogo = $('.s-logo', stage);
+const build = () => stage.classList.remove('pre');
+stage.classList.add('pre');
 function endIntro() {
-  if (!root.classList.contains('intro-on')) return;
-  root.classList.remove('intro-on'); stage.classList.remove('pre'); coverLogo.classList.remove('hold');
-  try { sessionStorage.setItem('v2-intro', '1'); } catch (e) {}
+  root.classList.remove('intro-on'); build(); coverLogo.classList.remove('hold');
 }
 if (root.classList.contains('intro-on')) {
-  stage.classList.add('pre'); coverLogo.classList.add('hold');
+  coverLogo.classList.add('hold');
   requestAnimationFrame(() => requestAnimationFrame(() => intro.classList.add('show')));
-  const t = setTimeout(() => {
+  const timers = [];
+  timers.push(setTimeout(() => {
     const L = $('.intro-logo', intro), a = L.getBoundingClientRect(), b = coverLogo.getBoundingClientRect();
     const s = b.height / a.height, dx = b.left + b.width / 2 - (a.left + a.width / 2), dy = b.top + b.height / 2 - (a.top + a.height / 2);
-    L.style.transform = `translate(${dx}px,${dy}px) scale(${s})`; intro.classList.add('fly');
-    setTimeout(() => stage.classList.remove('pre'), 250);
-    setTimeout(() => { coverLogo.classList.remove('hold'); intro.classList.add('gone'); }, 1000);
-    setTimeout(endIntro, 1500);
-  }, 1500);
-  // any input skips the opening
-  const skip = () => { if (intro.classList.contains('fly')) return; clearTimeout(t); intro.classList.add('gone'); endIntro(); };
+    intro.classList.add('fly'); L.style.transform = `translate(${dx}px,${dy}px) scale(${s})`;
+    timers.push(setTimeout(build, 300));
+    timers.push(setTimeout(() => { coverLogo.classList.remove('hold'); intro.classList.add('gone'); }, 1000));
+    timers.push(setTimeout(endIntro, 1500));
+  }, 1700));
+  // any input skips the opening straight to the cover
+  const skip = () => {
+    if (!root.classList.contains('intro-on')) return;
+    timers.forEach(clearTimeout); intro.classList.add('gone'); endIntro();
+  };
   ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, skip, { once: true, passive: true }));
-}
+} else requestAnimationFrame(() => requestAnimationFrame(build));
 
-/* ---------- cover parallax: every [data-d] drifts with the pointer (or phone tilt); loop stops when settled ---------- */
+/* ---------- cover parallax: continuous, eased toward the pointer (or phone tilt); sleeps off screen ---------- */
+const par = $$('[data-d]', stage);
+let heroOn = true;
 if (!reduce) {
-  const par = $$('[data-d]', stage);
-  let tx = 0, ty = 0, cx = 0, cy = 0, running = false;
+  let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
   const loop = () => {
     cx += (tx - cx) * .07; cy += (ty - cy) * .07;
     const k = Math.min(stage.clientWidth, 1400) / 38;
-    par.forEach(el => { const d = +el.dataset.d; el.style.transform = `translate3d(${(cx * d * k).toFixed(2)}px,${(cy * d * k).toFixed(2)}px,0)`; });
-    if (Math.abs(tx - cx) > .0005 || Math.abs(ty - cy) > .0005) requestAnimationFrame(loop); else running = false;
+    for (const el of par) { const d = +el.dataset.d; el.style.transform = `translate3d(${(cx * d * k).toFixed(2)}px,${(cy * d * k).toFixed(2)}px,0)`; }
+    raf = heroOn ? requestAnimationFrame(loop) : 0;
   };
-  const kick = () => { if (!running) { running = true; requestAnimationFrame(loop); } };
-  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; kick(); }, { passive: true });
-  addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = Math.max(-.5, Math.min(.5, e.gamma / 60)); ty = Math.max(-.5, Math.min(.5, (e.beta - 40) / 60)); kick(); });
-  // pause the idle loops when the cover is off screen
-  new IntersectionObserver(([e]) => stage.classList.toggle('paused', !e.isIntersecting)).observe(stage);
+  const wake = () => { if (!raf && heroOn) raf = requestAnimationFrame(loop); };
+  addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, { passive: true });
+  addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = Math.max(-.5, Math.min(.5, e.gamma / 60)); ty = Math.max(-.5, Math.min(.5, (e.beta - 40) / 60)); });
+  new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; stage.classList.toggle('paused', !heroOn); wake(); }).observe(stage);
+  wake();
 }
-// blocks: the figures hop, then the link scrolls on
-$$('.s-block.go', stage).forEach(b => b.addEventListener('click', () => {
+// a block answers a click: it presses in, its figure hops, then the page glides to the chapter
+$$('.s-block.go', stage).forEach(b => b.addEventListener('click', e => {
+  const target = $(b.getAttribute('href')); if (!target) return;
+  e.preventDefault();
   $$('.s-fig', b).forEach(f => { f.classList.remove('jump'); void f.offsetWidth; f.classList.add('jump'); });
+  if (!reduce) b.animate([{ scale: 1 }, { scale: .93, offset: .35 }, { scale: 1.03, offset: .7 }, { scale: 1 }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
+  setTimeout(() => { target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); history.replaceState(null, '', b.getAttribute('href')); }, reduce ? 0 : 380);
 }));
 
-/* ---------- cursor ring with labels; the native cursor stays ---------- */
-const cur = $('.cursor'), curText = $('.cursor em');
-if (fine && !reduce) {
-  let mx = -100, my = -100, rx = mx, ry = my, moving = false;
+/* ---------- cursor: a dot that sits on the pointer and a ring that trails it, growing into labels ---------- */
+const cur = $('.cursor'); cur.classList.add('gone');
+const dot = $('.cursor-dot'), ring = $('.cursor-ring'), curText = $('.cursor em');
+if (fine) {
+  let mx = -100, my = -100, rx = mx, ry = my, raf = 0;
   const follow = () => {
-    rx += (mx - rx) * .2; ry += (my - ry) * .2;
-    cur.style.transform = `translate(${rx}px,${ry}px)`;
-    if (Math.abs(mx - rx) > .1 || Math.abs(my - ry) > .1) requestAnimationFrame(follow); else moving = false;
+    const f = reduce ? 1 : .18;
+    rx += (mx - rx) * f; ry += (my - ry) * f;
+    ring.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`;
+    raf = Math.abs(mx - rx) + Math.abs(my - ry) > .2 ? requestAnimationFrame(follow) : 0;
   };
-  addEventListener('pointermove', e => { mx = e.clientX; my = e.clientY; cur.classList.add('on'); if (!moving) { moving = true; requestAnimationFrame(follow); } }, { passive: true });
+  addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    mx = e.clientX; my = e.clientY; cur.classList.remove('gone');
+    dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
+    if (!raf) raf = requestAnimationFrame(follow);
+  }, { passive: true });
   document.addEventListener('pointerover', e => {
-    const t = e.target.closest('a,button,[data-cursor]');
-    cur.classList.toggle('hover', !!t);
+    const t = e.target.closest('a,button,[role=button],[data-cursor],.lg');
     const lab = t && t.dataset.cursor || '';
-    cur.classList.toggle('label', !!lab); curText.textContent = lab;
+    cur.classList.toggle('hover', !!t && !lab);
+    cur.classList.toggle('label', !!lab);
+    if (lab) curText.textContent = lab;
   });
-  document.addEventListener('pointerleave', () => cur.classList.remove('on'));
+  addEventListener('pointerdown', () => cur.classList.add('down'));
+  addEventListener('pointerup', () => cur.classList.remove('down'));
+  document.documentElement.addEventListener('pointerleave', () => cur.classList.add('gone'));
+  addEventListener('blur', () => cur.classList.add('gone'));
 }
 
-/* ---------- magnetic buttons ---------- */
+/* ---------- magnetic buttons: they lean toward the pointer and spring back ---------- */
 if (fine && !reduce) $$('.mag').forEach(b => {
-  b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .22}px,${(e.clientY - r.top - r.height / 2) * .3}px)`; });
+  b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * .25).toFixed(1)}px,${((e.clientY - r.top - r.height / 2) * .35).toFixed(1)}px)`; });
   b.addEventListener('pointerleave', () => { b.style.transform = ''; });
 });
 
-/* ---------- section numbers split for a digit-by-digit arrival ---------- */
+/* ---------- text splitting: section numbers digit by digit, titles letter by letter ---------- */
 $$('.secnum').forEach(n => { n.setAttribute('aria-hidden', 'true'); n.innerHTML = [...n.textContent].map((c, i) => `<span style="--k:${i}">${c}</span>`).join(''); });
-// spaced titles arrive letter by letter; the heading keeps its plain text for screen readers
-$$('[data-spaced]').forEach(h => {
+$$('[data-letters]').forEach(h => {
   const t = h.textContent.trim(); let i = 0;
   h.setAttribute('aria-label', t);
-  h.innerHTML = t.split(' ').map(w => `<span class="w" aria-hidden="true">${[...w].map(c => `<span style="transition-delay:${(i++) * 30}ms">${c}</span>`).join('')}</span>`).join(' ');
+  h.innerHTML = t.split(' ').map(w => `<span class="w" aria-hidden="true">${[...w].map(c => `<span style="transition-delay:${(i++) * 28}ms">${c}</span>`).join('')}</span>`).join(' ');
 });
+
+/* ---------- tool tiles (placeholders until the real list is in) ---------- */
+const TOOLS = {
+  cad: [['C1', '#c8102e'], ['C2', '#1f4e79'], ['C3', '#f26b1d']],
+  sim: [['S1', '#ffb71b'], ['S2', '#2f6db5'], ['S3', '#5b8c3a']],
+  code: [['P1', '#3776ab'], ['P2', '#e16737'], ['P3', '#217346']],
+  auto: [['A1', '#009999'], ['A2', '#6d4c9f'], ['A3', '#455a64']],
+};
+$$('.logos').forEach(box => {
+  (TOOLS[box.dataset.g] || []).forEach(([t, c], i) => {
+    const e = mk('span', 'lg', box); e.tabIndex = 0; e.style.background = c;
+    e.innerHTML = `${t}<span class="lg-t">[tool name ${i + 1}]</span>`; e.setAttribute('aria-label', `[tool name ${i + 1}]`);
+  });
+});
+
+/* ---------- contact stickers: small engineering doodles that float ---------- */
+const DOODLE = {
+  gear: `<path fill="var(--rust)" d="${gearPath(20, 20, 17, 10, 3.2)}"/><circle cx="20" cy="20" r="5" fill="#fff"/>`,
+  bolt: `<path fill="var(--deep)" d="M12 6h16l4 6-4 6H12l-4-6z"/><rect x="16" y="17" width="8" height="19" rx="1" fill="var(--steel)"/><path stroke="#fff" stroke-width="1.4" d="M16 22l8-2M16 26l8-2M16 30l8-2M16 34l8-2"/>`,
+  wrench: `<path fill="var(--teal)" d="M27 4a8 8 0 0 0-7.6 10.4L5 28.8a3 3 0 0 0 4.2 4.2l14.4-14.4A8 8 0 0 0 34 11l-5 3-4-1-1-4 5-3a8 8 0 0 0-2-2z"/>`,
+  nut: `<path fill="var(--orange)" d="M20 3l14.7 8.5v17L20 37 5.3 28.5v-17z"/><circle cx="20" cy="20" r="7" fill="#fff"/>`,
+  ruler: `<rect x="3" y="14" width="34" height="12" rx="1.5" fill="var(--gold)"/><path stroke="var(--deep)" stroke-width="1.3" d="M8 14v5M13 14v3M18 14v5M23 14v3M28 14v5M33 14v3"/>`,
+  spring: `<path fill="none" stroke="var(--deep)" stroke-width="2.6" stroke-linecap="round" d="M12 4h16M12 8l16 4-16 4 16 4-16 4 16 4-16 4M12 36h16"/>`,
+  bulb: `<path fill="var(--gold)" d="M20 4a11 11 0 0 0-6 20v5h12v-5a11 11 0 0 0-6-20z"/><rect x="15" y="30" width="10" height="5" rx="1.5" fill="var(--steel)"/>`,
+  hi: `<path fill="var(--deep)" d="M4 6h32v20H18l-8 8v-8H4z"/><text x="20" y="20.5" text-anchor="middle" font-size="11" font-weight="800" font-style="italic" fill="#fff" font-family="Inter,sans-serif">hi!</text>`,
+};
+const STK = [ // doodle, left %, top %, float seconds
+  ['gear', 8, 12, 6.4], ['bolt', 20, 64, 7.2], ['wrench', 86, 16, 6.8], ['nut', 78, 70, 5.8],
+  ['ruler', 4, 44, 7.6], ['spring', 92, 46, 6.2], ['bulb', 30, 6, 7], ['hi', 66, 4, 6.6],
+];
+const sb = $('#stickers');
+if (sb) STK.forEach(([d, x, y, t], n) => {
+  const s = mk('span', 'stk', sb); s.style.cssText = `left:${x}%;top:${y}%;--t:${t}s;--dl:${(-n * .7).toFixed(1)}s;--n:${n}`;
+  s.innerHTML = `<svg viewBox="0 0 40 40">${DOODLE[d]}</svg>`;
+});
+
+/* ---------- count-up figures ---------- */
+function countUp(box) {
+  $$('[data-count]', box).forEach(b => {
+    const to = +b.dataset.count;
+    if (reduce) { b.textContent = to; return; }
+    const t0 = performance.now();
+    const step = t => { const p = Math.min(1, (t - t0) / 1600), e = 1 - Math.pow(1 - p, 3); b.textContent = Math.round(to * e); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  });
+}
 
 /* ---------- reveals and the active chapter ---------- */
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in'); io.unobserve(e.target);
+  if (e.target.id === 'stats') countUp(e.target);
+}), { threshold: .15, rootMargin: '0px 0px -6% 0px' });
 $$('.reveal').forEach(el => {
-  // siblings entering together get a short, shrinking stagger
   const sib = [...el.parentElement.children].filter(c => c.classList.contains('reveal')), k = sib.indexOf(el);
-  el.style.transitionDelay = `${Math.round(60 * Math.sqrt(k))}ms`;
+  if (k > 0) el.style.transitionDelay = `${Math.round(90 * Math.sqrt(k))}ms`;
   io.observe(el);
 });
+$$('.sec-head,[data-letters]').forEach(el => io.observe(el));
 const links = $$('.nav a');
-const navIO = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id)); }), { rootMargin: '-45% 0px -50% 0px' });
+const navIO = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
 $$('main > section').forEach(s => navIO.observe(s));
 
-/* ---------- scroll layer: progress line and drifting section numbers; runs only while the page moves ---------- */
-const bar = $('.progress'), nums = $$('.secnum');
-let ticking = false;
-function onScroll() {
+/* ---------- scroll layer: progress line, drifting section numbers, and a skew that follows scroll speed ---------- */
+const bar = $('.progress i'), nums = $$('.secnum'), skewers = $$('#wall');
+let lastY = scrollY, vel = 0, skew = 0, sraf = 0;
+function scrollFrame() {
   const max = root.scrollHeight - innerHeight, p = max > 0 ? scrollY / max : 0;
-  bar.style.transform = `scaleX(${p})`;
+  bar.style.transform = `scaleX(${p.toFixed(4)})`;
   if (!reduce) {
     const vh = innerHeight;
-    nums.forEach(n => { const r = n.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return; n.style.transform = `translateY(${((r.top - vh / 2) * .1).toFixed(1)}px)`; });
+    for (const n of nums) { const r = n.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) continue; n.style.transform = `translateY(${((r.top - vh / 2) * .12).toFixed(1)}px)`; }
+    vel = scrollY - lastY; lastY = scrollY;
+    skew += (Math.max(-5, Math.min(5, vel * .12)) - skew) * .14;
+    const s = Math.abs(skew) < .02 ? 0 : skew;
+    for (const el of skewers) el.style.transform = s ? `skewY(${s.toFixed(2)}deg)` : '';
+    if (s) { sraf = requestAnimationFrame(scrollFrame); return; }
   }
-  ticking = false;
+  sraf = 0;
 }
-addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
-onScroll();
+addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(scrollFrame); }, { passive: true });
+scrollFrame();
+
+window.V2 = { reduce, fine, gearPath };
 })();
