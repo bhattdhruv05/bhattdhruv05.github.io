@@ -25,7 +25,7 @@ const gearPath = (cx, cy, r, teeth, depth) => {
 };
 const FIG = {
   // pointing at a board that shows a gear
-  present: P(`<path stroke="none" d="M2 6h22v15H2z" opacity=".95"/><path fill="none" stroke-width="1.4" d="M6 21l-3 21M20 21l3 21M13 21v21"/>
+  present: P(`<path stroke="none" d="M2 6h22v15H2z" opacity=".95"/><path fill="none" stroke-width="1.4" d="M6 21l-3.6 37M20 21l3.6 37M13 21v30M8 44h10"/>
     <path stroke="none" fill="var(--paper)" d="${gearPath(13, 13.5, 5.2, 8, 1.4)}"/><circle cx="13" cy="13.5" r="1.6" stroke="none"/>
     ${person('M15 18l-6 8M25.4 18l4 13', 14)}`, '0 0 56 60'),
   // two people looking at a drawing together
