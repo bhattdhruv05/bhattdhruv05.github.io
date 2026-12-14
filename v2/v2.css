@@ -442,3 +442,9 @@ img.id-uni{width:36px;height:36px;border-radius:4px;box-shadow:0 0 0 2px #fff;im
 /* cursor: back to a plain dot (no crosshair); it stretches with speed while the ring trails */
 .cursor-dot{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--rust);border-radius:50%}
 .cursor-dot::before,.cursor-dot::after{content:none}
+/* native pointer stays visible; the dot chases it and the ring chases the dot */
+@media (hover:hover) and (pointer:fine){body{cursor:auto}a,button,[role=button]{cursor:pointer}.idcard{cursor:grab}.idcard.grab{cursor:grabbing}}
+/* flip: a small wind-up, then the card turns and overshoots a touch before settling */
+.id-in{transition:transform 1.05s cubic-bezier(.45,-.35,.25,1.35)}
+.strap{transform-origin:50% 0}
+.lanyard{transform:none!important}
