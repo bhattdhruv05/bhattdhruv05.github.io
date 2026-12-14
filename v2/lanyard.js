@@ -7,13 +7,16 @@ const rig = zone.querySelector('.lanyard'), card = zone.querySelector('.idcard')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // th: lanyard angle about the top anchor; ph: card angle about its clip; y: drop offset (px) on a cushioning spring
-let th = 0, vth = 0, ph = 0, vph = 0, y = reduce ? 0 : -220, vy = 0;
-const K = 22, C = 1.2, K2 = 60, C2 = 3.6, KY = 75, CY = 7;
+// ps: the card's twist on its ring (it turns a little edge-on as it swings, like a real badge)
+let th = 0, vth = 0, ph = 0, vph = 0, ps = 0, vps = 0, y = reduce ? 0 : -150, vy = 0;
+const K = 22, C = 1.3, K2 = 60, C2 = 3.6, K3 = 26, C3 = 2.2, KY = 70, CY = 8.5;
 let raf = 0, last = 0, dropped = reduce, drag = null, visible = false;
 
 function draw() {
   rig.style.transform = `translate3d(0,${y.toFixed(1)}px,0) rotate(${th.toFixed(4)}rad)`;
-  card.style.transform = `rotate(${ph.toFixed(4)}rad)`;
+  card.style.transform = `perspective(1100px) rotate(${ph.toFixed(4)}rad) rotateY(${ps.toFixed(4)}rad)`;
+  // light slides across the laminate as it tilts
+  card.style.setProperty('--sh', `${(50 + (ph + th) * 160 + ps * 120).toFixed(1)}%`);
 }
 function step(dt) {
   let ath = 0;
@@ -21,14 +24,16 @@ function step(dt) {
   // the card hangs on its own hinge: it lags the strap, then catches up
   const aph = -K2 * Math.sin(ph) - C2 * vph - ath * .35;
   vph += aph * dt; ph += vph * dt;
-  if (dropped) { const ay = -KY * y - CY * vy; vy += ay * dt; y += vy * dt; vph -= ay * dt * .0015; }
+  const aps = -K3 * ps - C3 * vps + (vth + vph) * 2.2;
+  vps += aps * dt; ps += vps * dt;
+  if (dropped) { const ay = -KY * y - CY * vy; vy += ay * dt; y += vy * dt; vph -= ay * dt * .0008; }
 }
 function loop(now) {
   let dt = Math.min(.05, (now - last) / 1000 || .016); last = now;
   while (dt > 0) { const h = Math.min(dt, 1 / 240); step(h); dt -= h; }
   draw();
-  const calm = Math.abs(th) + Math.abs(vth) + Math.abs(ph) + Math.abs(vph) < .0008 && Math.abs(y) + Math.abs(vy) < .3;
-  if (calm && !drag) { th = vth = ph = vph = y = vy = 0; draw(); raf = 0; return; }
+  const calm = Math.abs(th) + Math.abs(vth) + Math.abs(ph) + Math.abs(vph) + Math.abs(ps) + Math.abs(vps) < .0008 && Math.abs(y) + Math.abs(vy) < .3;
+  if (calm && !drag) { th = vth = ph = vph = ps = vps = y = vy = 0; draw(); raf = 0; return; }
   raf = requestAnimationFrame(loop);
 }
 const wake = () => { if (reduce) { draw(); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
@@ -37,7 +42,7 @@ draw();
 // first time the profile is on screen: drop, cushion, a small swing, then still
 new IntersectionObserver(([e], o) => {
   if (!e.isIntersecting) return;
-  o.disconnect(); dropped = true; vy = 0; vth = .7; wake();
+  o.disconnect(); dropped = true; vy = 0; vth = .45; wake();
 }, { threshold: .25 }).observe(zone);
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(zone);
 

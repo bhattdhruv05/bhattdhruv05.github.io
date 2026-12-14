@@ -204,7 +204,7 @@ function showPeek(h) {
 }
 const hidePeek = () => peek.classList.remove('show');
 hots.forEach(h => {
-  h.addEventListener('pointerenter', () => { poke(); if (fine) showPeek(h); });
+  h.addEventListener('pointerenter', e => { poke(); if (e.pointerType === 'mouse') showPeek(h); });
   h.addEventListener('pointerleave', hidePeek);
   h.addEventListener('focus', () => { poke(); showPeek(h); });
   h.addEventListener('blur', hidePeek);
@@ -222,7 +222,7 @@ $$('button', pick).forEach(b => b.addEventListener('click', () => choose(b.datas
 $$('button', legend).forEach(b => {
   b.addEventListener('click', () => choose(b.dataset.cat, true));
   const h = hots.find(x => x.dataset.cat === b.dataset.cat);
-  b.addEventListener('pointerenter', () => { poke(); h.classList.add('hl'); if (fine) showPeek(h); });
+  b.addEventListener('pointerenter', e => { poke(); h.classList.add('hl'); if (e.pointerType === 'mouse') showPeek(h); });
   b.addEventListener('pointerleave', () => { h.classList.remove('hl'); hidePeek(); });
 });
 allBtn.addEventListener('click', () => choose('all', true));

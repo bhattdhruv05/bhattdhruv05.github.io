@@ -176,7 +176,9 @@ $$('.s-block.go', stage).forEach(b => b.addEventListener('click', e => {
 /* ---------- cursor: a dot that sits on the pointer and a ring that trails it, growing into labels ---------- */
 const cur = $('.cursor'); cur.classList.add('gone');
 const dot = $('.cursor-dot'), ring = $('.cursor-ring'), curText = $('.cursor em');
-if (fine) {
+// switched on by the first real mouse move, not by media queries: touch laptops and embedded viewers often report
+// "no hover" even with a mouse plugged in, which used to leave the custom cursor off
+{
   // the dot sits exactly on the pointer; the ring eases after it, so the dot moves about inside the ring
   let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, raf = 0;
   const follow = () => {
@@ -186,7 +188,8 @@ if (fine) {
     raf = Math.abs(mx - rx) + Math.abs(my - ry) > .1 ? requestAnimationFrame(follow) : 0;
   };
   addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') return;
+    if (e.pointerType !== 'mouse') { cur.classList.add('gone'); return; }
+    if (!document.documentElement.classList.contains('mouse')) document.documentElement.classList.add('mouse');
     mx = e.clientX; my = e.clientY; cur.classList.remove('gone');
     dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
     if (!raf) raf = requestAnimationFrame(follow);
@@ -205,8 +208,8 @@ if (fine) {
 }
 
 /* ---------- magnetic buttons: they lean toward the pointer and spring back ---------- */
-if (fine && !reduce) $$('.mag').forEach(b => {
-  b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * .25).toFixed(1)}px,${((e.clientY - r.top - r.height / 2) * .35).toFixed(1)}px)`; });
+if (!reduce) $$('.mag').forEach(b => {
+  b.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = b.getBoundingClientRect(); b.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * .25).toFixed(1)}px,${((e.clientY - r.top - r.height / 2) * .35).toFixed(1)}px)`; });
   b.addEventListener('pointerleave', () => { b.style.transform = ''; });
 });
 
