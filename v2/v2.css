@@ -100,7 +100,7 @@ html.mouse .cursor{display:block}
 .s-disc{border-radius:50%;background:radial-gradient(circle at 40% 40%,#f3f6f6 0%,rgba(250,134,43,.42) 45%,rgba(250,134,43,0) 72%);filter:blur(3px);will-change:transform}
 .s-disc.c{background:radial-gradient(circle at 40% 40%,#eef7f6 0%,var(--sky) 45%,rgba(211,230,228,0) 72%)}
 .s-row{display:flex;justify-content:space-between;white-space:nowrap;line-height:1;font-weight:400}
-.s-big{font-weight:700;color:var(--rust);line-height:.82;letter-spacing:-.03em;font-size:calc(var(--u) * 22)}
+.s-big{font-weight:700;color:var(--rust);line-height:.82;letter-spacing:-.03em;font-size:calc(var(--u) * 20);white-space:nowrap}
 .s-year{position:absolute;left:calc(var(--u) * 3.4);top:calc(var(--u) * .9);color:#fff;font-size:calc(var(--u) * 8.2);font-weight:500;letter-spacing:.34em;line-height:1.06}
 .s-logo{z-index:4;font-size:calc(var(--u) * 7.4);transition:opacity .2s}
 .s-logo.hold{opacity:0}

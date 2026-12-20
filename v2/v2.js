@@ -106,9 +106,9 @@ function buildCover() {
   });
   row('mechanical engineering', 34, 47.5, 230, 5.2, 'var(--rust)', '.7');
   row('design · automation', 90, 101, 90, 4, 'var(--grey)', '.45');
-  row('simulation · data · manufacturing', 154, 152.5, 112, 4, 'var(--grey)', '.45');
+  row('simulation · data · manufacturing', 154, 134, 112, 4, 'var(--grey)', '.45');
   row('M.Sc. intelligent manufacturing', 214, 22, 62, 2.6, 'var(--teal)', '.9');
-  const big = mk('div', 's-big'); put(big, 152, 111); big.innerHTML = 'portfo<br>lio'; big.dataset.d = '.25'; big.setAttribute('aria-hidden', 'true');
+  const big = mk('div', 's-big'); put(big, 152, 111); big.innerHTML = 'portfolio'; big.dataset.d = '.25'; big.setAttribute('aria-hidden', 'true');
   row('by', 103.5, 181, 6.4, 4.3, 'var(--ink)', '.3');
   const sep = mk('div', 's-sep'); put(sep, 115.4, 181.2, 4.2, 4.2); sep.dataset.d = '.3'; sep.setAttribute('aria-hidden', 'true');
   row('Dhruv Bhatt', 126, 181, 112, 4.3, 'var(--ink)', '.3', 6);
