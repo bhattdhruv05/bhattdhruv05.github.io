@@ -81,7 +81,7 @@ const COVER = {
     <path d="M104 38v10M98 48h12M98 48v8M110 48v8" stroke="#193c41" stroke-width="3" fill="none"/><rect x="96" y="80" width="20" height="16" fill="#fa862b"/></svg>`,
   simulation: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="fea" x1="0" x2="1">
     <stop offset="0" stop-color="#193c41"/><stop offset=".3" stop-color="#315d64"/><stop offset=".55" stop-color="#d9a441"/><stop offset=".8" stop-color="#fa862b"/><stop offset="1" stop-color="#aa4211"/></linearGradient></defs>
-    <rect width="160" height="120" fill="#f6f7f7"/><path d="M16 78C40 78 52 40 80 40s40 38 64 38v14H16z" fill="url(#fea)"/>
+    <rect width="160" height="120" fill="#ffffff"/><path d="M16 78C40 78 52 40 80 40s40 38 64 38v14H16z" fill="url(#fea)"/>
     <path d="M16 78C40 78 52 40 80 40s40 38 64 38" fill="none" stroke="#193c41" stroke-width="1"/>
     <path d="M28 92V72M44 92V60M60 92V47M76 92V41M92 92V43M108 92V55M124 92V69M140 92V78" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
     <path d="M16 100h128" stroke="#193c41" stroke-width="2"/><path d="M80 18v16M74 28l6 6 6-6" stroke="#aa4211" stroke-width="2" fill="none"/></svg>`,
@@ -174,7 +174,7 @@ ${hot('design', 'The screen: see my design works', [228, 170, 272, 232], `
   <rect class="d-flash" x="246" y="188" width="236" height="140" rx="3" fill="#fff" opacity="0"/>`, 488, 182)}
 ${hot('programming', 'The laptop: see my programming works', [508, 262, 196, 140], `
   <rect x="534" y="272" width="148" height="104" rx="7" fill="var(--deep)"/>
-  <rect x="543" y="281" width="130" height="86" rx="2" fill="#f6f7f7"/>
+  <rect x="543" y="281" width="130" height="86" rx="2" fill="#ffffff"/>
   <path d="M552 356h112M552 356v-66" stroke="var(--deep)" stroke-width="1.2"/>
   <g fill="var(--teal)"><rect x="560" y="334" width="12" height="22"/><rect x="578" y="322" width="12" height="34"/><rect x="596" y="328" width="12" height="28"/><rect x="614" y="310" width="12" height="46"/><rect x="632" y="300" width="12" height="56"/></g>
   <path d="M556 340l20-10 20 4 18-18 20-6 18-12" fill="none" stroke="var(--rust)" stroke-width="2.4" stroke-linejoin="round"/>

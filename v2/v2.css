@@ -5,10 +5,10 @@
 @font-face{font-family:Inter;font-weight:600 800;font-display:swap;src:url("../assets/fonts/inter-700.woff") format("woff")}
 
 :root{
-  --bg:#f6f7f7; --paper:#fff; --cream:#fbfcfc; --sand:#e9edec;
+  --bg:#ffffff; --paper:#fff; --cream:#fbfcfc; --sand:#e9edec;
   --deep:#193c41; --teal:#315d64; --slate:#4f6f70; --rust:#aa4211; --orange:#fa862b; --gold:#d9a441;
   --sky:#d3e6e4; --steel:#5f7f80; --label:#7fa0a0; --ink:#1d2726; --grey:#5c6866;
-  --line:#e4e8e7;
+  --line:#eef0f0;
   --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
   --body:Inter,system-ui,sans-serif;
   --gut:clamp(18px,4vw,56px);
@@ -56,7 +56,7 @@ html.mouse,html.mouse *{cursor:none!important}
 .progress{position:fixed;left:0;right:0;top:0;height:3px;z-index:60;pointer-events:none}
 .progress i{position:absolute;inset:0;background:var(--rust);transform-origin:left;transform:scaleX(0)}
 .bar{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;justify-content:space-between;align-items:center;padding:12px var(--gut);
-  background:rgba(246,247,247,.76);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(25,60,65,.07)}
+  background:rgba(255,255,255,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(25,60,65,.07)}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--deep)}
 .brand-name{font-weight:300;letter-spacing:.3em;font-size:13.5px}.brand-name b{font-weight:700}
 .nav{display:flex;gap:clamp(14px,2.4vw,34px)}
@@ -447,9 +447,9 @@ img.id-uni{width:36px;height:36px;border-radius:4px;box-shadow:0 0 0 2px #fff;im
 /* plain dot, no stretch */
 .cursor-dot{width:7px;height:7px;margin:-3.5px 0 0 -3.5px}
 /* grid with a small dot at every crossing */
-body,.ov{background-image:radial-gradient(circle,var(--bg) 1.5px,#cbd3d2 1.8px,#cbd3d2 2.4px,transparent 2.8px),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+body,.ov{background-image:radial-gradient(circle,var(--bg) 1.5px,#dde2e2 1.8px,#dde2e2 2.4px,transparent 2.8px),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
   background-size:52px 52px;background-position:-25.5px -25.5px,0 0,0 0}
-.intro::before{background-image:radial-gradient(circle,var(--bg) 1.5px,#cbd3d2 1.8px,#cbd3d2 2.4px,transparent 2.8px),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+.intro::before{background-image:radial-gradient(circle,var(--bg) 1.5px,#dde2e2 1.8px,#dde2e2 2.4px,transparent 2.8px),linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
   background-size:52px 52px;background-position:-25.5px -25.5px,0 0,0 0}
 
 /* badge hardware: the card pivots on the clip's ring, which passes through a punched slot; a sheen slides over the laminate */
