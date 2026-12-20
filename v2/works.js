@@ -112,9 +112,9 @@ desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineer
   <linearGradient id="benchTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a6a70"/><stop offset="1" stop-color="#193c41"/></linearGradient>
 </defs>
 <!-- wall decor -->
-<rect x="20" y="18" width="1160" height="382" rx="18" fill="#f3ebde" opacity=".55"/>
+<rect x="20" y="18" width="1160" height="382" rx="18" fill="#eef1f1" opacity=".55"/>
 <g>
-  <rect x="62" y="52" width="118" height="128" rx="6" fill="#fff" stroke="#e2d6c2"/>
+  <rect x="62" y="52" width="118" height="128" rx="6" fill="#fff" stroke="#dde3e2"/>
   <rect x="62" y="52" width="118" height="30" rx="6" fill="var(--deep)"/><rect x="62" y="74" width="118" height="8" fill="var(--deep)"/>
   <text x="121" y="72" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif" letter-spacing="3">${month} ${today.getFullYear()}</text>
   <circle cx="84" cy="52" r="3.5" fill="#c6ccd0"/><circle cx="158" cy="52" r="3.5" fill="#c6ccd0"/>
@@ -122,7 +122,7 @@ desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineer
 </g>
 <g transform="translate(530 52)">
   <rect width="190" height="150" rx="6" fill="#e9edec"/>
-  <g fill="#d8c9b2">${Array.from({ length: 48 }, (_, i) => `<circle cx="${16 + (i % 8) * 23}" cy="${16 + Math.floor(i / 8) * 23}" r="2.6"/>`).join('')}</g>
+  <g fill="#c9d2d1">${Array.from({ length: 48 }, (_, i) => `<circle cx="${16 + (i % 8) * 23}" cy="${16 + Math.floor(i / 8) * 23}" r="2.6"/>`).join('')}</g>
   <path d="M38 34c-8 0-12 8-8 14l-10 46a5 5 0 0 0 10 2l10-46c7-1 11-8 8-14l-6 4-4-2v-6z" fill="var(--teal)"/>
   <rect x="70" y="30" width="16" height="96" rx="2" fill="var(--gold)"/><path d="M70 42h7M70 54h5M70 66h7M70 78h5M70 90h7M70 102h5M70 114h7" stroke="var(--deep)" stroke-width="1.4"/>
   <path d="M112 30h30v10h-10v70h-10v-70h-10z" fill="var(--deep)"/>
