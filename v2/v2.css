@@ -459,7 +459,6 @@ body,.ov{background-image:radial-gradient(circle,var(--bg) 1.5px,#ddd0bb 1.8px,#
 .id-hole{position:absolute;left:50%;top:4px;width:30px;height:7px;margin-left:-15px;border-radius:4px;background:rgba(0,0,0,.28);box-shadow:inset 0 1px 2px rgba(0,0,0,.35);pointer-events:none;z-index:2}
 .idcard::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;z-index:1;mix-blend-mode:soft-light;
   background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 46%,rgba(255,255,255,.1) 54%,transparent 68%) var(--sh,50%) 0/260% 100% no-repeat}
-@media (prefers-reduced-motion:reduce){.idcard::after{display:none}}
 .idcard{transform-origin:50% 2px}
 .clip::after{bottom:-12px}
 .id-hole{top:2px}

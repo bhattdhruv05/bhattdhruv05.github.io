@@ -4,7 +4,8 @@
 'use strict';
 const zone = document.getElementById('lanyard'); if (!zone) return;
 const rig = zone.querySelector('.lanyard'), card = zone.querySelector('.idcard');
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// the badge always moves, as on the reference site: a small, slow sway that settles on its own
+const reduce = false;
 
 // th: lanyard angle about the top anchor; ph: card angle about its clip; y: drop offset (px) on a cushioning spring
 // ps: the card's twist on its ring (it turns a little edge-on as it swings, like a real badge)

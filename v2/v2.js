@@ -185,7 +185,7 @@ const dot = $('.cursor-dot'), ring = $('.cursor-ring'), curText = $('.cursor em'
   let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, raf = 0, lt = 0;
   const follow = now => {
     const dt = Math.min(.05, lt ? (now - lt) / 1000 : .016); lt = now;
-    const f = reduce ? 1 : 1 - Math.pow(1 - .12, dt * 60);
+    const f = 1 - Math.pow(1 - .12, dt * 60); // like the reference site, the trail stays on even with reduced motion
     rx += (mx - rx) * f; ry += (my - ry) * f;
     const room = Math.max(4, ring.offsetWidth / 2 - 6), dx = mx - rx, dy = my - ry, d = Math.hypot(dx, dy);
     if (d > room) { rx = mx - dx / d * room; ry = my - dy / d * room; }
