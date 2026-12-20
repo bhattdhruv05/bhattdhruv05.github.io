@@ -180,12 +180,17 @@ const dot = $('.cursor-dot'), ring = $('.cursor-ring'), curText = $('.cursor em'
 // "no hover" even with a mouse plugged in, which used to leave the custom cursor off
 {
   // the dot sits exactly on the pointer; the ring eases after it, so the dot moves about inside the ring
-  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, raf = 0;
-  const follow = () => {
-    const f = reduce ? 1 : .18;
+  // the ring eases after the dot at the same speed on any screen refresh rate, and is held so the dot
+  // always stays inside it: moving, the dot drifts toward the rim; stopping, the ring glides back over it
+  let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, raf = 0, lt = 0;
+  const follow = now => {
+    const dt = Math.min(.05, lt ? (now - lt) / 1000 : .016); lt = now;
+    const f = reduce ? 1 : 1 - Math.pow(1 - .12, dt * 60);
     rx += (mx - rx) * f; ry += (my - ry) * f;
+    const room = Math.max(4, ring.offsetWidth / 2 - 6), dx = mx - rx, dy = my - ry, d = Math.hypot(dx, dy);
+    if (d > room) { rx = mx - dx / d * room; ry = my - dy / d * room; }
     ring.style.transform = `translate3d(${rx.toFixed(1)}px,${ry.toFixed(1)}px,0)`;
-    raf = Math.abs(mx - rx) + Math.abs(my - ry) > .1 ? requestAnimationFrame(follow) : 0;
+    if (Math.abs(mx - rx) + Math.abs(my - ry) > .1) raf = requestAnimationFrame(follow); else { raf = 0; lt = 0; }
   };
   addEventListener('pointermove', e => {
     if (e.pointerType !== 'mouse') { cur.classList.add('gone'); return; }
@@ -223,15 +228,16 @@ $$('[data-letters]').forEach(h => {
 
 /* ---------- tool tiles (placeholders until the real list is in) ---------- */
 const TOOLS = {
-  cad: [['C1', '#c8102e'], ['C2', '#1f4e79'], ['C3', '#f26b1d']],
-  sim: [['S1', '#ffb71b'], ['S2', '#2f6db5'], ['S3', '#5b8c3a']],
-  code: [['P1', '#3776ab'], ['P2', '#e16737'], ['P3', '#217346']],
-  auto: [['A1', '#009999'], ['A2', '#6d4c9f'], ['A3', '#455a64']],
+  cad: [['NX', '#009999', 'Siemens NX'], ['SE', '#f26b1d', 'Solid Edge'], ['SW', '#c8102e', 'SolidWorks'], ['CA', '#1f4e79', 'CATIA'], ['F360', '#e8862a', 'Fusion 360'], ['AC', '#b3262c', 'AutoCAD']],
+  sim: [['MCD', '#00787a', 'NX MCD, virtual commissioning'], ['CAM', '#315d64', 'NX CAM and SolidCAM, 3-axis milling'], ['LS', '#2f6db5', 'LS-DYNA'], ['AN', '#d9a441', 'ANSYS Workbench, Fluent'], ['FEA', '#aa4211', 'Finite-element analysis']],
+  code: [['Py', '#3776ab', 'Python'], ['XG', '#189fdd', 'XGBoost'], ['SK', '#e16737', 'scikit-learn'], ['C++', '#00599c', 'Arduino, embedded C++']],
+  auto: [['ABB', '#e2001a', 'ABB GoFa robot cell'], ['PN', '#455a64', 'Hydraulics and pneumatics'], ['PLC', '#6d4c9f', 'PLC basics'], ['MV', '#193c41', 'Machine-vision inspection'], ['SN', '#5b8c3a', 'Sensors']],
 };
 $$('.logos').forEach(box => {
-  (TOOLS[box.dataset.g] || []).forEach(([t, c], i) => {
+  (TOOLS[box.dataset.g] || []).forEach(([t, c, name]) => {
     const e = mk('span', 'lg', box); e.tabIndex = 0; e.style.background = c;
-    e.innerHTML = `${t}<span class="lg-t">[tool name ${i + 1}]</span>`; e.setAttribute('aria-label', `[tool name ${i + 1}]`);
+    if (t.length > 2) e.style.fontSize = t.length > 3 ? '11px' : '13px';
+    e.innerHTML = `${t}<span class="lg-t">${name}</span>`; e.setAttribute('aria-label', name);
   });
 });
 

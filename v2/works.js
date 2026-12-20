@@ -1,5 +1,5 @@
 /* 02 works: an engineering bench to explore, category picks, a wall of draggable prints, and a project sheet.
-   All projects are placeholders until the real ones are written in. */
+   Projects are Dhruv's own; figures come from the project reports. */
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -8,21 +8,62 @@ const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const gearPath = (window.V2 && V2.gearPath) || (() => '');
 
 const CATS = {
-  design: { name: 'design', thing: 'the screen', note: 'CAD models, drawings and mechanisms' },
-  automation: { name: 'automation', thing: 'the robot arm', note: 'robots, grippers and assembly cells' },
-  data: { name: 'data', thing: 'the laptop', note: 'measurement, analysis and code' },
+  design: { name: 'design', thing: 'the screen', note: 'CAD models, mechanisms and CAM' },
+  automation: { name: 'automation', thing: 'the robot arm', note: 'robot cells, grippers and inspection' },
+  programming: { name: 'programming', thing: 'the laptop', note: 'code, sensing and embedded devices' },
   simulation: { name: 'simulation', thing: 'the test rig', note: 'FEA, forming and fatigue' },
   contact: { name: 'contact', thing: 'the phone', note: 'say hello, I reply fast' },
 };
-const ORDER = ['design', 'automation', 'data', 'simulation', 'contact'];
+const ORDER = ['design', 'automation', 'programming', 'simulation', 'contact'];
+// img: a still for the print and sheet; video: plays on the sheet when there is one
+const M = '../assets/high-res/';
 const PROJECTS = [
-  { cat: 'design', title: '[Project 01]', year: '[year]' },
-  { cat: 'automation', title: '[Project 02]', year: '[year]' },
-  { cat: 'simulation', title: '[Project 03]', year: '[year]' },
-  { cat: 'design', title: '[Project 04]', year: '[year]' },
-  { cat: 'data', title: '[Project 05]', year: '[year]' },
-  { cat: 'automation', title: '[Project 06]', year: '[year]' },
-  { cat: 'simulation', title: '[Project 07]', year: '[year]' },
+  { cat: 'automation', title: 'Smart gripper and robot cell simulation', year: '2026', where: 'TU Clausthal · Design for Industry 4.0',
+    tools: 'Siemens NX, NX MCD, ABB GoFa, Python, XGBoost', result: '12,212 production cycles analysed',
+    img: M + 'gripper-cell.webp', video: M + 'gripper-cell.mp4', more: [M + 'gripper-mechanism.webp'],
+    sum: 'A motor-driven three-jaw scroll gripper for cylindrical parts, taken from concept evaluation and CAD assembly through virtual commissioning of a robot cell and analysis of its production data.',
+    how: 'The scroll and radial guides move the three jaws together so the part is always centred. In Siemens NX MCD I built an ABB GoFa pick-and-place cell with part detection, conveyor stop logic and condition-based gripping, transfer and placement. Models trained on a supplied dataset of 12,212 cycles then predicted energy use and warned of slowdowns, and were checked on random and on later, unseen cycles.',
+    learned: 'A gripper is part of a whole system: jaws, robot motion, sensors and sequence logic all have to agree before the cell handles parts reliably.',
+    stats: [['12,212', 'production cycles analysed'], ['0.92', 'energy-model R², random split'], ['0.50', 'energy-model R², later unseen cycles'], ['0.71', 'slowdown-warning F1']] },
+  { cat: 'design', title: 'Automated spring insertion prototype', year: '2024', where: 'Elmex Controls · B.Tech project',
+    tools: 'Solid Edge, pneumatics, guide rails', result: 'Roller-press concept for automatic insertion',
+    img: M + 'spring-insertion.webp',
+    sum: 'Mechanisms to automate spring insertion in electrical terminal links, refined from a punch-and-die approach to a guided roller press.',
+    how: 'The final concept combines a spring feeder, pneumatic movement and guide rails that present the spring and position the terminal link. The link then travels beneath a roller that presses the spring into place. Treating the sequence as connected mechanisms made orientation, alignment and controlled movement the centre of the design.',
+    learned: 'Breaking a short manual task into feed, align, move and seat showed that guidance and clearance matter as much as pressing force.',
+    stats: [['2', 'pressing concepts compared'], ['4', 'sequence steps: feed, align, move, seat']] },
+  { cat: 'simulation', title: 'Robotic bending with FEM springback correction', year: '2025', where: 'TU Clausthal · Intelligent Forming Systems',
+    tools: 'Python, LS-DYNA, FEM', result: 'Graded 1.0 (6 ECTS)',
+    sum: 'A Python tool that plans robotic sheet-metal bending and corrects for springback, with every predicted correction checked in a fresh FEM run.',
+    how: 'The tool runs LS-DYNA simulations remotely, extracts the deformed sheet-edge geometry and measures how far it sits from the target. Inverse, forward and sensitivity models trained on the results predict a Z-axis correction, which a new simulation verifies and can refine. A graphical interface brings case selection, simulation, correction and result review into one workflow.',
+    learned: 'A commanded bend position is not the final geometry after unloading, and a data-driven estimate is worth most when physics checks it.',
+    stats: [['1.0', 'final grade, 6 ECTS'], ['3', 'models: inverse, forward, sensitivity'], ['FEM', 're-run to verify each correction']] },
+  { cat: 'design', title: 'CAM process planning for a gearbox housing', year: '2025/26', where: 'TU Clausthal · Lab Digital Production',
+    tools: 'Siemens NX CAM, Sinumerik, 3-axis milling', result: 'Graded 1.3',
+    img: M + 'gearbox-cam.webp', video: M + 'gearbox-cam.mp4',
+    sum: 'Milling toolpaths for a gearbox housing, planned and simulated on a three-axis vertical milling machine from an aluminium billet.',
+    how: 'I reviewed the part for manufacturability first and adapted bores, mounting features and edges. Four workpiece orientations gave access to the different faces, and operations such as adaptive milling and floor facing were ordered into one practical process sequence and simulated in Siemens NX.',
+    learned: 'Three-axis machining depends on access and setups: which faces can be reached decides the operations and their order.',
+    stats: [['4', 'workpiece orientations'], ['207 × 205 × 191', 'mm aluminium billet'], ['1.3', 'grade']] },
+  { cat: 'programming', title: 'Real-time fatigue damage assessment', year: '2025', where: 'TU Clausthal · Interdisciplinary Engineering Project',
+    tools: 'Arduino Nano, embedded C++, Python', result: 'Within 0.2% of a Python reference',
+    sum: 'An Arduino device that assesses fatigue damage while strain data arrives, so the analysis runs during a test instead of after it.',
+    how: 'The device filters small signal fluctuations, finds turning points and applies rainflow counting to extract load cycles. With only 2 KB of RAM, the counting uses a bounded 60-entry stack instead of storing the signal. Counted cycles feed an S–N curve and Miner’s rule for accumulated damage, and results are logged to an SD card and compared with a Python reference.',
+    learned: 'On a small device, signal handling and storage matter as much as the damage calculation, and every step needs checking before the final number is trusted.',
+    stats: [['< 0.2%', 'cycle-count deviation from Python'], ['500 Hz', 'strain sampling rate'], ['2 KB', 'RAM, handled with a 60-entry stack']] },
+  { cat: 'automation', title: 'Automated visual inspection of terminal links', year: '2024', where: 'Elmex Controls · Vadodara',
+    tools: 'Machine vision, four cameras, acceptance ranges', result: 'Automatic OK / NOT OK on the line',
+    img: M + 'inspection-bed-teal.webp',
+    sum: 'A multi-camera inspection for electrical terminal links in an assembly environment that sorts each link as OK or NOT OK for separation on the line.',
+    how: 'I configured reference images and feature checks across top, rear, left and right views to catch missing or misoriented components, bent current bars and moulding defects. Setting acceptance ranges and reviewing repeated runs separated real defects from normal variation between parts.',
+    learned: 'Detecting a feature is only half of inspection: it also has to accept good parts, and production evidence is what tunes the checks.',
+    stats: [['4', 'camera views'], ['OK / NOT OK', 'automatic classification']] },
+  { cat: 'simulation', title: 'Copper alloy notch support modelling', year: '2026', where: 'TU Clausthal · Interdisciplinary Research Project',
+    tools: 'FEA, DIN 50100, FKM guideline', result: 'Model R² 0.953, graded 1.0',
+    sum: 'An FKM-compatible model that estimates how much notch support copper alloys give under cyclic loading, turned into a design chart and spreadsheet.',
+    how: 'Fatigue tests on smooth and notched specimens were evaluated with the DIN 50100 staircase method, fatigue notch factors calculated, and stress concentrations checked with finite-element analysis. The model links notch support to tensile strength and the stress gradient at the notch, and the calibrated relationship became a chart for estimating the support factor from alloy strength and geometry.',
+    learned: 'Peak elastic stress at a notch does not describe fatigue strength on its own; test data and FEA have to agree before a model can be calibrated.',
+    stats: [['0.953', 'model R² (RMSE 0.033)'], ['4', 'copper-alloy groups, Rm 300–675 MPa'], ['0.104 / 864', 'calibrated aG / bG (MPa)']] },
 ];
 const count = c => c === 'all' ? PROJECTS.length : PROJECTS.filter(p => p.cat === c).length;
 const pad = n => String(n).padStart(2, '0');
@@ -32,7 +73,7 @@ const COVER = {
   design: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#1f4a50"/>
     <path d="M0 0H160M0 12H160M0 24H160M0 36H160M0 48H160M0 60H160M0 72H160M0 84H160M0 96H160M0 108H160M12 0V120M24 0V120M36 0V120M48 0V120M60 0V120M72 0V120M84 0V120M96 0V120M108 0V120M120 0V120M132 0V120M144 0V120" stroke="#2f646b" stroke-width=".6"/>
     <g fill="none" stroke="#d3e6e4" stroke-width="1.4"><path d="M46 78l34-18 34 18-34 18z"/><path d="M46 78v-24l34-18 34 18v24"/><path d="M46 54l34 18 34-18M80 72v24"/><ellipse cx="80" cy="45" rx="10" ry="5"/></g>
-    <path d="M40 104h80M40 100v8M120 100v8" stroke="#fa862b" stroke-width="1"/><text x="80" y="101" fill="#fa862b" font-size="6" text-anchor="middle" font-family="monospace">[ dim ]</text></svg>`,
+    <path d="M40 104h80M40 100v8M120 100v8" stroke="#fa862b" stroke-width="1"/><text x="80" y="101" fill="#fa862b" font-size="6" text-anchor="middle" font-family="monospace">207 mm</text></svg>`,
   automation: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#efe4d2"/>
     <rect x="0" y="96" width="160" height="24" fill="#e2d4bd"/><rect x="50" y="88" width="40" height="10" rx="2" fill="#193c41"/>
     <path d="M70 88L58 52L104 34" fill="none" stroke="#315d64" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
@@ -44,7 +85,7 @@ const COVER = {
     <path d="M16 78C40 78 52 40 80 40s40 38 64 38" fill="none" stroke="#193c41" stroke-width="1"/>
     <path d="M28 92V72M44 92V60M60 92V47M76 92V41M92 92V43M108 92V55M124 92V69M140 92V78" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
     <path d="M16 100h128" stroke="#193c41" stroke-width="2"/><path d="M80 18v16M74 28l6 6 6-6" stroke="#aa4211" stroke-width="2" fill="none"/></svg>`,
-  data: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#d3e6e4"/>
+  programming: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#d3e6e4"/>
     <path d="M24 96H140M24 96V20" stroke="#193c41" stroke-width="1.4"/>
     <g fill="#315d64"><rect x="34" y="66" width="12" height="30"/><rect x="54" y="52" width="12" height="44"/><rect x="74" y="58" width="12" height="38"/><rect x="94" y="38" width="12" height="58"/><rect x="114" y="30" width="12" height="66"/></g>
     <path d="M30 80L50 70L70 74L90 50L110 44L132 26" fill="none" stroke="#aa4211" stroke-width="2.4" stroke-linejoin="round"/><circle cx="132" cy="26" r="3.4" fill="#aa4211"/></svg>`,
@@ -131,7 +172,7 @@ ${hot('design', 'The screen: see my design works', [228, 170, 272, 232], `
   <rect x="252" y="194" width="40" height="6" rx="2" fill="var(--deep)" opacity=".55"/><rect x="452" y="194" width="22" height="6" rx="2" fill="var(--rust)" opacity=".7"/>
   <rect class="scr-dim" x="246" y="188" width="236" height="140" rx="3" fill="var(--deep)" opacity=".18"/>
   <rect class="d-flash" x="246" y="188" width="236" height="140" rx="3" fill="#fff" opacity="0"/>`, 488, 182)}
-${hot('data', 'The laptop: see my data works', [508, 262, 196, 140], `
+${hot('programming', 'The laptop: see my programming works', [508, 262, 196, 140], `
   <rect x="534" y="272" width="148" height="104" rx="7" fill="var(--deep)"/>
   <rect x="543" y="281" width="130" height="86" rx="2" fill="#fbf7f0"/>
   <path d="M552 356h112M552 356v-66" stroke="var(--deep)" stroke-width="1.2"/>
@@ -214,7 +255,7 @@ hots.forEach(h => {
 
 /* ---------- picks: the pill row above, and the numbered list under the bench ---------- */
 const pick = $('.pick'), legend = $('.desk-legend'), allBtn = $('.desk-all');
-pick.innerHTML = ['all', 'design', 'automation', 'simulation', 'data'].map(c =>
+pick.innerHTML = ['all', 'design', 'simulation', 'programming', 'automation'].map(c =>
   `<button class="pk${c === 'all' ? ' on' : ''}" type="button" role="tab" aria-selected="${c === 'all'}" data-cat="${c}"><i>${pad(count(c))}</i>${c === 'all' ? 'all works' : c}</button>`).join('');
 legend.innerHTML = ORDER.map((c, i) => `<button type="button" data-cat="${c}"><i>${i + 1}</i>${CATS[c].thing} · ${c}</button>`).join('');
 $('em', allBtn).textContent = `(${PROJECTS.length})`;
@@ -251,7 +292,7 @@ const items = PROJECTS.map((p, i) => {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'print pre'; b.dataset.cat = p.cat; b.dataset.cursor = 'open';
   b.setAttribute('aria-label', `${p.title}, ${p.cat}. Open project`);
-  b.innerHTML = `<span class="p-in"><span class="pin"></span><span class="p-img"><i>${COVER[p.cat]}</i></span><span class="p-cap">${p.title}<em>${p.cat} · ${p.year}</em></span></span>`;
+  b.innerHTML = `<span class="p-in"><span class="pin"></span><span class="p-img"><i>${p.img ? `<img src="${p.img}" alt="" loading="lazy" draggable="false">` : COVER[p.cat]}</i></span><span class="p-cap">${p.title}<em>${p.cat} · ${p.year}</em></span></span>`;
   wall.appendChild(b);
   return { p, i, el: b, jx: rnd() * 2 - 1, jy: rnd() * 2 - 1, r: (rnd() * 2 - 1) * 5 };
 });
@@ -326,12 +367,19 @@ function fill(i) {
       <span class="secnum" aria-hidden="true">${pad(i + 1)}</span>
       <p class="lbl">${p.cat}</p>
       <h2 id="ovTitle">${p.title}</h2>
-      <p class="ph-line">[Placeholder: the problem, what was built, and what came out of it, in two or three short sentences.]</p>
-      <div class="meta"><span>year</span><b>${p.year}</b><span>where</span><b>[place]</b><span>tools</span><b>[tools]</b><span>result</span><b>[result]</b></div>
-      <p class="ph-line">[Placeholder: one paragraph on the approach.]</p>
+      <p class="ov-sum">${p.sum}</p>
+      <div class="meta"><span>year</span><b>${p.year}</b><span>where</span><b>${p.where}</b><span>tools</span><b>${p.tools}</b><span>result</span><b>${p.result}</b></div>
+      <p>${p.how}</p>
+      <p class="ov-learn"><span>what I learned</span>${p.learned}</p>
       <button class="btn ghost ov-next" type="button">next project →</button>
     </div>
-    <div class="ov-gal"><i>[hero image]</i><i>[image 2]</i><i>[image 3]</i><i>[image 4]</i><i>[image 5]</i></div>`;
+    <div class="ov-gal">
+      <figure class="ov-hero">${p.video ? `<video src="${p.video}" poster="${p.img}" muted loop playsinline autoplay preload="metadata"></video>`
+        : p.img ? `<img src="${p.img}" alt="${p.title}">` : `<i>${COVER[p.cat]}</i>`}</figure>
+      <div class="ov-stats">${p.stats.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      ${(p.more || []).map(m => `<figure class="ov-more"><img src="${m}" alt="" loading="lazy"></figure>`).join('')}
+    </div>`;
+  if (reduce) $$('video', ovIn).forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
   ov.setAttribute('aria-labelledby', 'ovTitle'); ov.removeAttribute('aria-label');
   $('.ov-next', ovIn).addEventListener('click', () => {
     ov.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
@@ -348,6 +396,7 @@ function open(i, from) {
 function close() {
   if (!ov.classList.contains('open')) return;
   ov.classList.remove('open'); ov.setAttribute('aria-hidden', 'true');
+  $$('video', ovIn).forEach(v => v.pause());
   document.documentElement.style.overflow = '';
   if (opener) opener.focus({ preventScroll: true });
 }
