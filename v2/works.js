@@ -74,14 +74,14 @@ const COVER = {
     <path d="M0 0H160M0 12H160M0 24H160M0 36H160M0 48H160M0 60H160M0 72H160M0 84H160M0 96H160M0 108H160M12 0V120M24 0V120M36 0V120M48 0V120M60 0V120M72 0V120M84 0V120M96 0V120M108 0V120M120 0V120M132 0V120M144 0V120" stroke="#2f646b" stroke-width=".6"/>
     <g fill="none" stroke="#d3e6e4" stroke-width="1.4"><path d="M46 78l34-18 34 18-34 18z"/><path d="M46 78v-24l34-18 34 18v24"/><path d="M46 54l34 18 34-18M80 72v24"/><ellipse cx="80" cy="45" rx="10" ry="5"/></g>
     <path d="M40 104h80M40 100v8M120 100v8" stroke="#fa862b" stroke-width="1"/><text x="80" y="101" fill="#fa862b" font-size="6" text-anchor="middle" font-family="monospace">207 mm</text></svg>`,
-  automation: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#efe4d2"/>
-    <rect x="0" y="96" width="160" height="24" fill="#e2d4bd"/><rect x="50" y="88" width="40" height="10" rx="2" fill="#193c41"/>
+  automation: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#e9edec"/>
+    <rect x="0" y="96" width="160" height="24" fill="#dbe1e0"/><rect x="50" y="88" width="40" height="10" rx="2" fill="#193c41"/>
     <path d="M70 88L58 52L104 34" fill="none" stroke="#315d64" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="70" cy="88" r="7" fill="#193c41"/><circle cx="58" cy="52" r="6" fill="#193c41"/><circle cx="104" cy="34" r="5" fill="#193c41"/>
     <path d="M104 38v10M98 48h12M98 48v8M110 48v8" stroke="#193c41" stroke-width="3" fill="none"/><rect x="96" y="80" width="20" height="16" fill="#fa862b"/></svg>`,
   simulation: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="fea" x1="0" x2="1">
     <stop offset="0" stop-color="#193c41"/><stop offset=".3" stop-color="#315d64"/><stop offset=".55" stop-color="#d9a441"/><stop offset=".8" stop-color="#fa862b"/><stop offset="1" stop-color="#aa4211"/></linearGradient></defs>
-    <rect width="160" height="120" fill="#fbf7f0"/><path d="M16 78C40 78 52 40 80 40s40 38 64 38v14H16z" fill="url(#fea)"/>
+    <rect width="160" height="120" fill="#f6f7f7"/><path d="M16 78C40 78 52 40 80 40s40 38 64 38v14H16z" fill="url(#fea)"/>
     <path d="M16 78C40 78 52 40 80 40s40 38 64 38" fill="none" stroke="#193c41" stroke-width="1"/>
     <path d="M28 92V72M44 92V60M60 92V47M76 92V41M92 92V43M108 92V55M124 92V69M140 92V78" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
     <path d="M16 100h128" stroke="#193c41" stroke-width="2"/><path d="M80 18v16M74 28l6 6 6-6" stroke="#aa4211" stroke-width="2" fill="none"/></svg>`,
@@ -104,7 +104,7 @@ let cal = '';
 for (let i = 0; i < 35; i++) {
   const day = i - ((first + 6) % 7) + 1, x = 72 + (i % 7) * 15, y = 96 + Math.floor(i / 7) * 14;
   const isToday = day === today.getDate();
-  cal += `<rect x="${x}" y="${y}" width="11" height="10" rx="1.5" fill="${isToday ? 'var(--rust)' : day > 0 && day <= new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() ? '#efe4d2' : 'transparent'}" ${isToday ? 'class="d-today"' : ''}/>`;
+  cal += `<rect x="${x}" y="${y}" width="11" height="10" rx="1.5" fill="${isToday ? 'var(--rust)' : day > 0 && day <= new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() ? '#e9edec' : 'transparent'}" ${isToday ? 'class="d-today"' : ''}/>`;
 }
 desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineering bench. Five things on it open my works.">
 <defs>
@@ -121,7 +121,7 @@ desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineer
   <g opacity=".95">${cal}</g>
 </g>
 <g transform="translate(530 52)">
-  <rect width="190" height="150" rx="6" fill="#efe4d2"/>
+  <rect width="190" height="150" rx="6" fill="#e9edec"/>
   <g fill="#d8c9b2">${Array.from({ length: 48 }, (_, i) => `<circle cx="${16 + (i % 8) * 23}" cy="${16 + Math.floor(i / 8) * 23}" r="2.6"/>`).join('')}</g>
   <path d="M38 34c-8 0-12 8-8 14l-10 46a5 5 0 0 0 10 2l10-46c7-1 11-8 8-14l-6 4-4-2v-6z" fill="var(--teal)"/>
   <rect x="70" y="30" width="16" height="96" rx="2" fill="var(--gold)"/><path d="M70 42h7M70 54h5M70 66h7M70 78h5M70 90h7M70 102h5M70 114h7" stroke="var(--deep)" stroke-width="1.4"/>
@@ -174,7 +174,7 @@ ${hot('design', 'The screen: see my design works', [228, 170, 272, 232], `
   <rect class="d-flash" x="246" y="188" width="236" height="140" rx="3" fill="#fff" opacity="0"/>`, 488, 182)}
 ${hot('programming', 'The laptop: see my programming works', [508, 262, 196, 140], `
   <rect x="534" y="272" width="148" height="104" rx="7" fill="var(--deep)"/>
-  <rect x="543" y="281" width="130" height="86" rx="2" fill="#fbf7f0"/>
+  <rect x="543" y="281" width="130" height="86" rx="2" fill="#f6f7f7"/>
   <path d="M552 356h112M552 356v-66" stroke="var(--deep)" stroke-width="1.2"/>
   <g fill="var(--teal)"><rect x="560" y="334" width="12" height="22"/><rect x="578" y="322" width="12" height="34"/><rect x="596" y="328" width="12" height="28"/><rect x="614" y="310" width="12" height="46"/><rect x="632" y="300" width="12" height="56"/></g>
   <path d="M556 340l20-10 20 4 18-18 20-6 18-12" fill="none" stroke="var(--rust)" stroke-width="2.4" stroke-linejoin="round"/>

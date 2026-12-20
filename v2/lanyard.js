@@ -10,7 +10,7 @@ const reduce = false;
 // th: lanyard angle about the top anchor; ph: card angle about its clip; y: drop offset (px) on a cushioning spring
 // ps: the card's twist on its ring (it turns a little edge-on as it swings, like a real badge)
 let th = 0, vth = 0, ph = 0, vph = 0, ps = 0, vps = 0, y = reduce ? 0 : -150, vy = 0;
-const K = 22, C = 1.3, K2 = 60, C2 = 3.6, K3 = 26, C3 = 2.2, KY = 70, CY = 8.5;
+const K = 22, C = 1.6, K2 = 60, C2 = 4.2, K3 = 26, C3 = 2.2, KY = 70, CY = 8.5;
 let raf = 0, last = 0, dropped = reduce, drag = null, visible = false;
 
 function draw() {
@@ -43,7 +43,7 @@ draw();
 // first time the profile is on screen: drop, cushion, a small swing, then still
 new IntersectionObserver(([e], o) => {
   if (!e.isIntersecting) return;
-  o.disconnect(); dropped = true; vy = 0; vth = .45; wake();
+  o.disconnect(); dropped = true; vy = 0; vth = .34; wake();
 }, { threshold: .25 }).observe(zone);
 new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(zone);
 
@@ -52,7 +52,7 @@ let lastY = scrollY;
 addEventListener('scroll', () => {
   const d = scrollY - lastY; lastY = scrollY;
   if (!dropped || reduce || !visible || drag) return;
-  vph += Math.max(-.6, Math.min(.6, d * .012)); vth += Math.max(-.15, Math.min(.15, d * .002)); wake();
+  vph += Math.max(-.45, Math.min(.45, d * .009)); vth += Math.max(-.11, Math.min(.11, d * .0015)); wake();
 }, { passive: true });
 
 // brushing past with the mouse nudges it
@@ -83,7 +83,7 @@ card.addEventListener('pointermove', e => {
 const end = e => {
   if (!drag || e.pointerId !== drag.id) return;
   const tap = !drag.moved; drag = null; card.classList.remove('grab');
-  vth = Math.max(-3, Math.min(3, vth));
+  vth = Math.max(-2.4, Math.min(2.4, vth));
   if (tap && e.type === 'pointerup') flip();
   wake();
 };
