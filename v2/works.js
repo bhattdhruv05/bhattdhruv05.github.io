@@ -231,11 +231,14 @@ new IntersectionObserver(([e]) => {
   }, 1400);
 }, { threshold: .2 }).observe(desk);
 
+// the peek card shows the real projects of that category: photo if there is one, else its drawing
+const thumbs = c => PROJECTS.filter(p => p.cat === c).slice(0, 3)
+  .map(p => `<i>${p.img ? `<img src="${p.img}" alt="">` : COVER[p.cat]}</i>`).join('');
 function showPeek(h) {
   const c = h.dataset.cat, info = CATS[c], n = count(c);
   peek.innerHTML = c === 'contact'
     ? `<b>${info.name}</b><span>${info.note}</span><span class="go">click to say hello →</span>`
-    : `<b>${info.name}</b><span>${n} ${n === 1 ? 'project' : 'projects'} · ${info.note}</span><span class="pk-th"><i></i><i></i><i></i></span><span class="go">click to see them ↓</span>`;
+    : `<b>${info.name}</b><span>${n} ${n === 1 ? 'project' : 'projects'} · ${info.note}</span><span class="pk-th">${thumbs(c)}</span><span class="pk-list">${PROJECTS.filter(p => p.cat === c).map(p => `<em>${p.title}</em>`).join('')}</span><span class="go">click to see them ↓</span>`;
   const dr = desk.getBoundingClientRect(), r = h.getBoundingClientRect(), pw = peek.offsetWidth, ph = peek.offsetHeight;
   let x = r.left - dr.left + r.width / 2 - pw / 2, y = r.top - dr.top - ph - 14;
   x = Math.max(0, Math.min(dr.width - pw, x));

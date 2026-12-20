@@ -82,10 +82,10 @@ html.mouse .cursor{display:block}
 .cursor.gone{opacity:0}
 
 /* ---------- hero cover ---------- */
-.hero{position:relative;min-height:100vh;display:grid;place-items:center;padding:72px var(--gut) 44px}
-.stage{position:relative;width:min(100%,calc((100vh - 120px) * 297 / 210));aspect-ratio:297/210;--u:calc(100% / 297)}
+.hero{position:relative;min-height:100vh;display:grid;place-items:center;padding:60px clamp(12px,2vw,28px) 40px}
+.stage{position:relative;width:min(100%,calc((100vh - 96px) * 297 / 210));aspect-ratio:297/210;--u:calc(100% / 297)}
 .stage>*{position:absolute}
-.hint{position:absolute;bottom:18px;left:0;right:0;margin:0;text-align:center;font-size:11px;letter-spacing:.4em;color:var(--steel);animation:fade 2.4s ease-in-out infinite}
+.hint{position:absolute;bottom:18px;left:0;right:0;margin:0;text-align:center;font-size:12.5px;letter-spacing:.4em;color:var(--deep);animation:fade 2.4s ease-in-out infinite}
 .h-touch{display:none}
 @media (hover:none){.h-desk{display:none}.h-touch{display:inline}}
 @keyframes fade{0%,100%{opacity:.45}50%{opacity:1}}
@@ -485,3 +485,38 @@ body,.ov{background-image:radial-gradient(circle,var(--bg) 1.5px,#c3ceda 1.8px,#
 @keyframes ovPop{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.ov.open .ov-stats div{animation:none}}
 .about-intro p{font-size:14.5px;line-height:1.7;margin:0 0 12px}
+
+/* nav numbers: strong colours so all three read on the blue-grey */
+.nav a{opacity:1;font-size:14px}
+.nav a i{font-size:12.5px}
+.nav a:nth-child(2) i{color:#0b7a80}
+.s-row{font-weight:500}
+
+/* profile: a short lead and a scannable list instead of paragraphs */
+.pf-lead{font-size:clamp(17px,1.5vw,21px);line-height:1.4;margin:0 0 14px;color:var(--ink)}
+.pf-lead b{color:var(--rust);font-weight:700}
+.pf{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0;font-size:14px;line-height:1.45}
+.pf dt{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--steel);padding-top:3px;font-weight:600}
+.pf dd{margin:0;color:var(--ink)}
+/* tools: four cards, two by two */
+.tool-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.tool-card{padding:14px 14px 4px;border-radius:12px;background:rgba(255,255,255,.7);box-shadow:var(--shadow-s)}
+.tool-card .logos{margin-bottom:10px;gap:8px}
+.tool-card .lg{width:44px;height:44px;border-radius:10px}
+/* methods: coloured tags */
+.tags li{border:none;color:#fff;font-weight:600}
+.tags li:nth-child(6n+1){background:var(--rust)}.tags li:nth-child(6n+2){background:var(--teal)}
+.tags li:nth-child(6n+3){background:var(--orange);color:var(--deep)}.tags li:nth-child(6n+4){background:var(--deep)}
+.tags li:nth-child(6n+5){background:var(--gold);color:var(--deep)}.tags li:nth-child(6n+6){background:#008048}
+@media (min-width:1101px){.about{grid-template-columns:minmax(230px,.8fr) minmax(0,1.45fr) minmax(330px,1.3fr)}}
+
+/* peek card: real thumbnails and titles */
+.peek .pk-th{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.peek .pk-th i{aspect-ratio:4/3}
+.peek .pk-th i{position:relative;overflow:hidden;background:var(--sand)}
+.peek .pk-th i img,.peek .pk-th i svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.peek .pk-list{display:grid;gap:2px;margin-top:8px}
+.peek .pk-list em{font-style:normal;font-size:12px;color:var(--ink);line-height:1.35}
+.peek .pk-list em::before{content:"→ ";color:var(--rust)}
+.about-intro .pf-lead{text-align:left;color:var(--ink);font-size:clamp(17px,1.5vw,21px);line-height:1.4}
+.cv p span{white-space:normal}
