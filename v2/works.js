@@ -68,6 +68,25 @@ const pad = n => String(n).padStart(2, '0');
 $$('[data-count-of=projects]').forEach(b => { b.dataset.count = PROJECTS.length; });
 $$('[data-count-of=tuc]').forEach(b => { b.textContent = PROJECTS.filter(p => p.where.startsWith('TU Clausthal')).length; });
 
+/* a small code editor, drawn once and used on the laptop and on prints: real lines from the rainflow idea, coloured like an editor */
+const CODE = [
+  [['kw', 'import'], ['', ' numpy '], ['kw', 'as'], ['', ' np']],
+  [['kw', 'def'], ['fn', ' rainflow'], ['', '(x):']],
+  [['', '  '], ['kw', 'for'], ['', ' p '], ['kw', 'in'], ['fn', ' peaks'], ['', '(x):']],
+  [['', '    stack.'], ['fn', 'append'], ['', '(p)']],
+  [['', '  '], ['kw', 'return'], ['st', ' damage']],
+];
+const INK = { kw: '#fa862b', fn: '#7fd1c7', st: '#e8c36a', '': '#e6eeee' };
+const editor = (x, y, w, h, fs) => {
+  const top = fs * 1.5, lh = (h - top) / 5.7;
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#10282c"/><rect x="${x}" y="${y}" width="${w}" height="${top}" rx="2" fill="#24494e"/>
+  ${['#aa4211', '#d9a441', '#56a08f'].map((c, i) => `<circle cx="${x + fs * (.8 + i * .75)}" cy="${y + top / 2}" r="${fs * .24}" fill="${c}"/>`).join('')}
+  <text x="${x + w / 2}" y="${y + top * .7}" fill="#c9d8d8" font-size="${fs * .8}" text-anchor="middle" font-family="ui-monospace,Consolas,monospace">fatigue.py</text>
+  <g font-family="ui-monospace,Consolas,Menlo,monospace" font-size="${fs}" font-weight="600">${CODE.map((l, i) => { const ly = y + top + lh * (i + 1);
+    return `<text x="${x + fs * .55}" y="${ly}" fill="#5f8586">${i + 1}</text><text class="code-ln" style="--l:${i}" x="${x + fs * 1.7}" y="${ly}" xml:space="preserve">${l.map(([k, t]) => `<tspan fill="${INK[k]}">${t}</tspan>`).join('')}</text>`; }).join('')}</g>
+  <rect class="code-cur" x="${x + fs * 11.2}" y="${y + top + lh * 5 - fs * .85}" width="${fs * .55}" height="${fs}" fill="#fa862b"/>`;
+};
+
 /* ---------- covers: a small drawing per category, for projects without a photo ---------- */
 const COVER = {
   design: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#1f4a50"/>
@@ -85,10 +104,7 @@ const COVER = {
     <path d="M16 78C40 78 52 40 80 40s40 38 64 38" fill="none" stroke="#193c41" stroke-width="1"/>
     <path d="M28 92V72M44 92V60M60 92V47M76 92V41M92 92V43M108 92V55M124 92V69M140 92V78" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
     <path d="M16 100h128" stroke="#193c41" stroke-width="2"/><path d="M80 18v16M74 28l6 6 6-6" stroke="#aa4211" stroke-width="2" fill="none"/></svg>`,
-  programming: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#d3e6e4"/>
-    <path d="M24 96H140M24 96V20" stroke="#193c41" stroke-width="1.4"/>
-    <g fill="#315d64"><rect x="34" y="66" width="12" height="30"/><rect x="54" y="52" width="12" height="44"/><rect x="74" y="58" width="12" height="38"/><rect x="94" y="38" width="12" height="58"/><rect x="114" y="30" width="12" height="66"/></g>
-    <path d="M30 80L50 70L70 74L90 50L110 44L132 26" fill="none" stroke="#aa4211" stroke-width="2.4" stroke-linejoin="round"/><circle cx="132" cy="26" r="3.4" fill="#aa4211"/></svg>`,
+  programming: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#d3e6e4"/>${editor(12, 14, 136, 92, 8.6)}</svg>`,
 };
 
 /* ---------- the bench: drawn as one SVG; five things on it are doors into the works ---------- */
@@ -178,10 +194,7 @@ ${hot('design', 'The screen: see my design works', [228, 170, 272, 232], `
   <rect class="d-flash" x="246" y="188" width="236" height="140" rx="3" fill="#fff" opacity="0"/>`, 488, 182)}
 ${hot('programming', 'The laptop: see my programming works', [508, 262, 196, 140], `
   <rect x="534" y="272" width="148" height="104" rx="7" fill="var(--deep)"/>
-  <rect x="543" y="281" width="130" height="86" rx="2" fill="#ffffff"/>
-  <path d="M552 356h112M552 356v-66" stroke="var(--deep)" stroke-width="1.2"/>
-  <g fill="var(--teal)"><rect x="560" y="334" width="12" height="22"/><rect x="578" y="322" width="12" height="34"/><rect x="596" y="328" width="12" height="28"/><rect x="614" y="310" width="12" height="46"/><rect x="632" y="300" width="12" height="56"/></g>
-  <path d="M556 340l20-10 20 4 18-18 20-6 18-12" fill="none" stroke="var(--rust)" stroke-width="2.4" stroke-linejoin="round"/>
+  ${editor(543, 281, 130, 86, 8.3)}
   <path d="M514 376h188l-12 24H526z" fill="#2a5258"/><rect x="584" y="386" width="48" height="5" rx="2.5" fill="#193c41"/>
   <rect class="d-flash" x="543" y="281" width="130" height="86" rx="2" fill="#fff" opacity="0"/>`, 680, 276)}
 ${hot('automation', 'The robot arm: see my automation works', [730, 222, 172, 180], `
