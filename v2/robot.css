@@ -5,4 +5,4 @@
 /* the title row sits over the robot's track: let clicks through to it, and let its letters move */
 .s-row.dodge{pointer-events:none}
 .s-row.dodge span{display:inline-block}
-@media (max-width:760px){.pivot{--size:23}}
+@media (max-width:760px){.pivot{--size:19}}
