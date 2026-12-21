@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="v2.css">
 <script>
 (function(d){d.classList.replace('no-js','js');try{
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!location.hash&&scrollY<40)d.classList.add('intro-on')
+  if(!location.hash&&scrollY<40)d.classList.add('intro-on')
 }catch(e){}})(document.documentElement)
 </script>
 </head>
@@ -48,7 +48,7 @@
         <div class="lanyard">
           <svg class="strap" viewBox="0 0 250 214" aria-hidden="true"><path d="M-28 -400 L110 196"/><path d="M278 -400 L140 196"/></svg>
           <span class="clip" aria-hidden="true"></span>
-          <div class="idcard" role="button" tabindex="0" aria-pressed="false" aria-label="My ID card. Press to flip it over for my contact details.">
+          <div class="idcard" role="group" aria-label="My ID card">
             <div class="id-in">
               <div class="id-front">
                 <div class="id-top"><img class="id-uni" src="../assets/tuc-logo.png" alt="TU Clausthal" width="36" height="36" draggable="false"><span class="mono mono-xs" aria-hidden="true">DB</span><span class="id-brand">Dhruv&nbsp;<b>Bhatt</b></span></div>
@@ -56,9 +56,9 @@
                 <p class="id-name">DHRUV BHATT</p>
                 <p class="id-role">M.Sc. Intelligent Manufacturing<br><b>TU Clausthal</b></p>
                 <div class="id-rows"><span>field</span><b>Mechanical engineering</b><span>based in</span><b>Hannover, DE</b><span>start</span><b>flexible, from Jan 2027</b></div>
-                <div class="id-foot"><i class="id-bars"></i><span>portfolio card</span><em>tap to flip ↻</em></div>
+                <div class="id-foot"><i class="id-bars"></i><span>portfolio card</span><button class="id-flip" type="button" aria-pressed="false" aria-label="Flip the card to see my contact details">tap to flip ↻</button></div>
               </div>
-              <div class="id-back">
+              <div class="id-back" inert>
                 <div class="id-top"><span class="id-slot"></span><span class="id-brand">say <b>hello</b></span></div>
                 <ul class="id-contact">
                   <li><span>email</span><b>bhattdhruv.de@gmail.com</b></li>
@@ -67,7 +67,7 @@
                   <li><span>location</span><b>Hannover, DE</b></li>
                 </ul>
                 <a class="id-cv" href="../assets/Dhruv_Bhatt_CV.pdf" download>Download CV ↓</a>
-                <div class="id-foot"><i class="id-bars"></i><span>let's talk</span><em>flip back ↺</em></div>
+                <div class="id-foot"><i class="id-bars"></i><span>let's talk</span><button class="id-flip" type="button" aria-pressed="false" aria-label="Flip the card back">flip back ↺</button></div>
               </div>
             </div>
             <span class="id-hole" aria-hidden="true"></span>
@@ -105,9 +105,9 @@
           <h4>Experience</h4>
           <p>Mechanical engineering intern<br><span>Elmex Controls · Vadodara · 12/2023–04/2024</span></p>
           <p>Industrial training<br><span>Machining Corporation · Anand · 05–06/2023</span></p>
-          <p>Mechanical engineering intern<br><span>TechnoCraft Industries · Vadodara · 06/2022</span></p>
+          <p>Mechanical engineering intern<br><span>TechnoCraft Industries · Vadodara · 08/2023–09/2023</span></p>
           <h4>Projects</h4>
-          <p>Five engineering projects<br><span>TU Clausthal · 2025–2026</span></p>
+          <p><b data-count-of="tuc" style="font-weight:inherit">5</b> engineering projects<br><span>TU Clausthal · 2025–2026</span></p>
         </div>
       </div>
     </div>
@@ -135,7 +135,7 @@
   </div>
 
   <div class="desk-wrap reveal">
-    <p class="desk-ask"><i>✦</i> point at the things on my bench to take a peek <span>(5 things to find)</span></p>
+    <p class="desk-ask"><i>✦</i> <b>point at the things on my bench to take a peek</b> <span>(5 things to find)</span></p>
     <div class="desk" id="desk"></div>
     <div class="desk-legend" aria-label="Or pick from the list"></div>
     <button class="desk-all" type="button">otherwise, <u>view all at once</u> <em></em> ↓</button>
@@ -143,9 +143,9 @@
 
   <div class="wall-head" id="wallHead"><span class="gn">2.0</span><div><h3 class="gt" data-letters>all works</h3><p class="gsub">pick a category above to narrow it down · drag the prints around</p></div><button class="shuffle" type="button">tidy up</button></div>
   <div class="stats reveal" id="stats">
-    <div><b data-count="7">0</b><span>projects</span></div>
+    <div><b data-count="7" data-count-of="projects">0</b><span>projects</span></div>
     <div><b data-count="3">0</b><span>internships and training</span></div>
-    <div><b data-count="20">0</b><span>tools used on projects</span></div>
+    <div><b data-count="20" data-count-of="tools">0</b><span>tools used on projects</span></div>
     <div><b data-count="2">0</b><span>degrees</span></div>
   </div>
   <div class="wall" id="wall" aria-live="polite"></div>

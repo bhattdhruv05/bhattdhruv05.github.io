@@ -4,14 +4,12 @@
 'use strict';
 const zone = document.getElementById('lanyard'); if (!zone) return;
 const rig = zone.querySelector('.lanyard'), card = zone.querySelector('.idcard');
-// the badge always moves, as on the reference site: a small, slow sway that settles on its own
-const reduce = false;
 
 // th: lanyard angle about the top anchor; ph: card angle about its clip; y: drop offset (px) on a cushioning spring
 // ps: the card's twist on its ring (it turns a little edge-on as it swings, like a real badge)
-let th = 0, vth = 0, ph = 0, vph = 0, ps = 0, vps = 0, y = reduce ? 0 : -150, vy = 0;
+let th = 0, vth = 0, ph = 0, vph = 0, ps = 0, vps = 0, y = -150, vy = 0;
 const K = 22, C = 1.6, K2 = 60, C2 = 4.2, K3 = 26, C3 = 2.2, KY = 70, CY = 8.5;
-let raf = 0, last = 0, dropped = reduce, drag = null, visible = false;
+let raf = 0, last = 0, dropped = false, drag = null, visible = false;
 
 function draw() {
   rig.style.transform = `translate3d(0,${y.toFixed(1)}px,0) rotate(${th.toFixed(4)}rad)`;
@@ -37,7 +35,7 @@ function loop(now) {
   if (calm && !drag) { th = vth = ph = vph = ps = vps = y = vy = 0; draw(); raf = 0; return; }
   raf = requestAnimationFrame(loop);
 }
-const wake = () => { if (reduce) { draw(); return; } if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
 draw();
 
 // first time the profile is on screen: drop, cushion, a small swing, then still
@@ -51,14 +49,14 @@ new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(zone)
 let lastY = scrollY;
 addEventListener('scroll', () => {
   const d = scrollY - lastY; lastY = scrollY;
-  if (!dropped || reduce || !visible || drag) return;
+  if (!dropped || !visible || drag) return;
   vph += Math.max(-.45, Math.min(.45, d * .009)); vth += Math.max(-.11, Math.min(.11, d * .0015)); wake();
 }, { passive: true });
 
 // brushing past with the mouse nudges it
 let mx = null;
 zone.addEventListener('pointermove', e => {
-  if (drag || reduce || e.pointerType !== 'mouse') return;
+  if (drag || e.pointerType !== 'mouse') return;
   if (mx != null) { vth += Math.max(-.2, Math.min(.2, (e.clientX - mx) * .004)); wake(); }
   mx = e.clientX;
 });
@@ -67,7 +65,7 @@ zone.addEventListener('pointerleave', () => { mx = null; });
 // grab and swing: the strap points at the hand; let go and it swings back and settles
 const anchor = () => { const r = zone.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top }; };
 card.addEventListener('pointerdown', e => {
-  if (e.button !== 0 || e.target.closest('a')) return;
+  if (e.button !== 0 || e.target.closest('a,button')) return;
   drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, la: th, lt: performance.now() };
   card.setPointerCapture(e.pointerId); wake();
 });
@@ -78,7 +76,6 @@ card.addEventListener('pointermove', e => {
   const A = anchor(), a = Math.max(-1, Math.min(1, -Math.atan2(e.clientX - A.x, Math.max(60, e.clientY - A.y))));
   const now = performance.now();
   vth = (a - drag.la) / Math.max(.008, (now - drag.lt) / 1000); drag.la = a; drag.lt = now; th = a;
-  if (reduce) draw();
 });
 const end = e => {
   if (!drag || e.pointerId !== drag.id) return;
@@ -89,13 +86,16 @@ const end = e => {
 };
 card.addEventListener('pointerup', end);
 card.addEventListener('pointercancel', end);
-card.addEventListener('keydown', e => { if (e.target === card && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); flip(); } });
+const flipBtns = zone.querySelectorAll('.id-flip');
+flipBtns.forEach(b => b.addEventListener('click', e => { e.stopPropagation(); flip(); }));
 
 // flip: the card turns over in 3D and the push makes the lanyard swing and bob a little
 function flip() {
   const on = !card.classList.contains('flipped');
-  card.classList.toggle('flipped', on); card.setAttribute('aria-pressed', on);
-  if (!reduce) { vth += on ? .4 : -.4; vph += on ? -1.4 : 1.4; vy += 60; wake(); }
+  card.classList.toggle('flipped', on);
+  zone.querySelector('.id-front').inert = on; zone.querySelector('.id-back').inert = !on;
+  flipBtns.forEach(b => b.setAttribute('aria-pressed', on));
+  vth += on ? .4 : -.4; vph += on ? -1.4 : 1.4; vy += 60; wake();
 }
 card.dataset.cursor = 'drag · flip';
 })();

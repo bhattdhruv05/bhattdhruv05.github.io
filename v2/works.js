@@ -3,8 +3,6 @@
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const gearPath = (window.V2 && V2.gearPath) || (() => '');
 
 const CATS = {
@@ -67,8 +65,10 @@ const PROJECTS = [
 ];
 const count = c => c === 'all' ? PROJECTS.length : PROJECTS.filter(p => p.cat === c).length;
 const pad = n => String(n).padStart(2, '0');
+$$('[data-count-of=projects]').forEach(b => { b.dataset.count = PROJECTS.length; });
+$$('[data-count-of=tuc]').forEach(b => { b.textContent = PROJECTS.filter(p => p.where.startsWith('TU Clausthal')).length; });
 
-/* ---------- covers: a small drawing per category, until real photos are in ---------- */
+/* ---------- covers: a small drawing per category, for projects without a photo ---------- */
 const COVER = {
   design: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#1f4a50"/>
     <path d="M0 0H160M0 12H160M0 24H160M0 36H160M0 48H160M0 60H160M0 72H160M0 84H160M0 96H160M0 108H160M12 0V120M24 0V120M36 0V120M48 0V120M60 0V120M72 0V120M84 0V120M96 0V120M108 0V120M120 0V120M132 0V120M144 0V120" stroke="#2f646b" stroke-width=".6"/>
@@ -93,7 +93,11 @@ const COVER = {
 
 /* ---------- the bench: drawn as one SVG; five things on it are doors into the works ---------- */
 const desk = $('#desk'), deskWrap = $('.desk-wrap');
-if (!fine) { const a = $('.desk-ask', deskWrap); a.childNodes[1].textContent = ' tap the things on my bench to take a peek '; }
+// touch wording on screens without hover, mouse wording again from the first real mouse move
+// (embedded viewers and touch laptops report no hover even with a mouse)
+{ const t = $('.desk-ask b', deskWrap), mouse = t.textContent;
+  if (!matchMedia('(hover: hover)').matches) t.textContent = 'tap the things on my bench to take a peek';
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') t.textContent = mouse; }, { passive: true }); }
 const ping = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="var(--rust)" opacity=".35" class="d-ping"/><circle cx="${x}" cy="${y}" r="5" fill="var(--rust)"/>`;
 const hot = (cat, label, hit, body, px, py) =>
   `<g class="hot" data-cat="${cat}" tabindex="0" role="button" aria-label="${label}" data-cursor="${cat === 'contact' ? 'say hi' : 'peek'}">
@@ -225,7 +229,7 @@ new IntersectionObserver(([e]) => {
   if (!e.isIntersecting) return;
   clock = setInterval(tick, 1000); tick();
   // until someone touches the bench, each thing on it gives a little wiggle in turn
-  if (!reduce && !desk.classList.contains('poked')) nudger = setInterval(() => {
+  if (!desk.classList.contains('poked')) nudger = setInterval(() => {
     const h = hots[nudgeI++ % hots.length]; h.classList.remove('nudge'); void h.getBoundingClientRect(); h.classList.add('nudge');
     setTimeout(() => h.classList.remove('nudge'), 750);
   }, 1400);
@@ -276,7 +280,7 @@ function choose(cat, scroll) {
   poke(); hidePeek();
   if (cat === 'contact') {
     const ph = hots.find(h => h.dataset.cat === 'contact'); ph.classList.add('on'); setTimeout(() => ph.classList.remove('on'), 1100);
-    setTimeout(() => $('#contact').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }), reduce ? 0 : 450);
+    setTimeout(() => $('#contact').scrollIntoView({ behavior: 'smooth' }), 450);
     return;
   }
   current = cat;
@@ -285,7 +289,7 @@ function choose(cat, scroll) {
   $$('button', pick).forEach(b => { const on = b.dataset.cat === cat; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
   $('.gt').setAttribute('aria-label', cat === 'all' ? 'all works' : cat + ' works');
   filter();
-  if (scroll) setTimeout(() => $('#wallHead').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' }), reduce ? 0 : 380);
+  if (scroll) setTimeout(() => $('#wallHead').scrollIntoView({ behavior: 'smooth', block: 'start' }), 380);
 }
 
 /* ---------- the wall: pinned prints, scattered like on a studio board; drag them, tidy them, open them ---------- */
@@ -328,7 +332,6 @@ new IntersectionObserver(([e], o) => {
   if (!e.isIntersecting) return; o.disconnect();
   items.forEach(it => it.el.classList.remove('pre'));
 }, { threshold: .12 }).observe(wall);
-if (reduce) items.forEach(it => it.el.classList.remove('pre'));
 
 const shuffle = $('.shuffle');
 shuffle.addEventListener('click', () => {
@@ -346,6 +349,7 @@ items.forEach(it => {
     if (e.pointerType === 'touch' || e.button !== 0) return;
     const sx = e.clientX, sy = e.clientY, x0 = parseFloat(el.style.getPropertyValue('--x')), y0 = parseFloat(el.style.getPropertyValue('--y'));
     let moved = false;
+    el.setPointerCapture(e.pointerId);
     const mv = ev => {
       const dx = ev.clientX - sx, dy = ev.clientY - sy;
       if (!moved && Math.hypot(dx, dy) < 6) return;
@@ -353,10 +357,10 @@ items.forEach(it => {
       el.style.setProperty('--x', (x0 + dx) + 'px'); el.style.setProperty('--y', (y0 + dy) + 'px');
     };
     const up = () => {
-      removeEventListener('pointermove', mv); removeEventListener('pointerup', up);
+      el.removeEventListener('pointermove', mv); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
       if (moved) { el.classList.remove('drag'); dragged = true; setTimeout(() => dragged = false, 0); }
     };
-    addEventListener('pointermove', mv); addEventListener('pointerup', up);
+    el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   });
   el.addEventListener('click', () => { if (!dragged) open(it.i, el); });
 });
@@ -382,11 +386,10 @@ function fill(i) {
       <div class="ov-stats">${p.stats.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
       ${(p.more || []).map(m => `<figure class="ov-more"><img src="${m}" alt="" loading="lazy"></figure>`).join('')}
     </div>`;
-  if (reduce) $$('video', ovIn).forEach(v => { v.removeAttribute('autoplay'); v.pause(); });
   ov.setAttribute('aria-labelledby', 'ovTitle'); ov.removeAttribute('aria-label');
   $('.ov-next', ovIn).addEventListener('click', () => {
-    ov.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
-    $$('.ov-in>*', ov).forEach(el => el.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: reduce ? 1 : 700, easing: 'cubic-bezier(.16,1,.3,1)' }));
+    ov.scrollTo({ top: 0, behavior: 'smooth' });
+    $$('.ov-in>*', ov).forEach(el => el.animate([{ opacity: 0, transform: 'translateY(24px)' }, { opacity: 1, transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.16,1,.3,1)' }));
     fill(n);
   });
 }
@@ -394,7 +397,7 @@ function open(i, from) {
   opener = from; fill(i);
   ov.setAttribute('aria-hidden', 'false'); ov.classList.add('open'); ov.scrollTop = 0;
   document.documentElement.style.overflow = 'hidden';
-  setTimeout(() => ovX.focus({ preventScroll: true }), reduce ? 0 : 400);
+  setTimeout(() => ovX.focus({ preventScroll: true }), 400);
 }
 function close() {
   if (!ov.classList.contains('open')) return;

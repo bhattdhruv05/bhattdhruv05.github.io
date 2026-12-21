@@ -1,11 +1,9 @@
 /* Portfolio v2, draft: cover, opening, cursor, parallax, scroll layer, reveals.
-   One rule set for all motion: --ease for arrivals, 45 ms stagger unit, everything off under reduced motion. */
+   One rule set for all motion: --ease for arrivals, 45 ms stagger unit, motion stays on for everyone, as on the reference site. */
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const root = document.documentElement;
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
 /* ---------- drawings (original, white or deep silhouettes; viewBox units) ---------- */
 const P = (body, vb = '0 0 40 60') => `<svg viewBox="${vb}" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -100,7 +98,7 @@ function buildCover() {
   const yr = mk('div', 's-year', byK.B.el); yr.setAttribute('aria-hidden', 'true'); yr.innerHTML = '2025–<br>2027';
   FIGS.forEach(([k, f, c, x, y, w, h], i) => {
     const { el, x: bx, y: by } = byK[k];
-    const fig = mk('div', 's-fig' + (reduce ? '' : ' idle'), el); fig.setAttribute('aria-hidden', 'true');
+    const fig = mk('div', 's-fig idle', el); fig.setAttribute('aria-hidden', 'true');
     put(fig, x - bx, y - by, w, h); fig.style.color = c;
     fig.innerHTML = `<i style="animation-delay:${(i * .31).toFixed(2)}s">${FIG[f]}</i>`;
   });
@@ -150,7 +148,7 @@ if (root.classList.contains('intro-on')) {
 /* ---------- cover parallax: continuous, eased toward the pointer (or phone tilt); sleeps off screen ---------- */
 const par = $$('[data-d]', stage);
 let heroOn = true;
-if (!reduce) {
+{
   let tx = 0, ty = 0, cx = 0, cy = 0, raf = 0;
   const loop = () => {
     cx += (tx - cx) * .07; cy += (ty - cy) * .07;
@@ -169,8 +167,8 @@ $$('.s-block.go', stage).forEach(b => b.addEventListener('click', e => {
   const target = $(b.getAttribute('href')); if (!target) return;
   e.preventDefault();
   $$('.s-fig', b).forEach(f => { f.classList.remove('jump'); void f.offsetWidth; f.classList.add('jump'); });
-  if (!reduce) b.animate([{ scale: 1 }, { scale: .93, offset: .35 }, { scale: 1.03, offset: .7 }, { scale: 1 }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
-  setTimeout(() => { target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); history.replaceState(null, '', b.getAttribute('href')); }, reduce ? 0 : 380);
+  b.animate([{ scale: 1 }, { scale: .93, offset: .35 }, { scale: 1.03, offset: .7 }, { scale: 1 }], { duration: 520, easing: 'cubic-bezier(.16,1,.3,1)' });
+  setTimeout(() => { target.scrollIntoView({ behavior: 'smooth' }); history.replaceState(null, '', b.getAttribute('href')); }, 380);
 }));
 
 /* ---------- cursor: a dot that sits on the pointer and a ring that trails it, growing into labels ---------- */
@@ -185,7 +183,7 @@ const dot = $('.cursor-dot'), ring = $('.cursor-ring'), curText = $('.cursor em'
   let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my, raf = 0, lt = 0;
   const follow = now => {
     const dt = Math.min(.05, lt ? (now - lt) / 1000 : .016); lt = now;
-    const f = 1 - Math.pow(1 - .12, dt * 60); // like the reference site, the trail stays on even with reduced motion
+    const f = 1 - Math.pow(1 - .12, dt * 60);
     rx += (mx - rx) * f; ry += (my - ry) * f;
     const room = Math.max(4, ring.offsetWidth / 2 - 6), dx = mx - rx, dy = my - ry, d = Math.hypot(dx, dy);
     if (d > room) { rx = mx - dx / d * room; ry = my - dy / d * room; }
@@ -213,7 +211,7 @@ const dot = $('.cursor-dot'), ring = $('.cursor-ring'), curText = $('.cursor em'
 }
 
 /* ---------- magnetic buttons: they lean toward the pointer and spring back ---------- */
-if (!reduce) $$('.mag').forEach(b => {
+$$('.mag').forEach(b => {
   b.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = b.getBoundingClientRect(); b.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * .25).toFixed(1)}px,${((e.clientY - r.top - r.height / 2) * .35).toFixed(1)}px)`; });
   b.addEventListener('pointerleave', () => { b.style.transform = ''; });
 });
@@ -226,7 +224,7 @@ $$('[data-letters]').forEach(h => {
   h.innerHTML = t.split(' ').map(w => `<span class="w" aria-hidden="true">${[...w].map(c => `<span style="transition-delay:${(i++) * 28}ms">${c}</span>`).join('')}</span>`).join(' ');
 });
 
-/* ---------- tool tiles (placeholders until the real list is in) ---------- */
+/* ---------- tool tiles: a coloured tile per tool, its name on hover ---------- */
 const TOOLS = {
   cad: [['NX', '#009999', 'Siemens NX'], ['SE', '#f26b1d', 'Solid Edge'], ['SW', '#c8102e', 'SolidWorks'], ['CA', '#1f4e79', 'CATIA'], ['F360', '#e8862a', 'Fusion 360'], ['AC', '#b3262c', 'AutoCAD']],
   sim: [['MCD', '#00787a', 'NX MCD, virtual commissioning'], ['CAM', '#315d64', 'NX CAM and SolidCAM, 3-axis milling'], ['LS', '#2f6db5', 'LS-DYNA'], ['AN', '#d9a441', 'ANSYS Workbench, Fluent'], ['FEA', '#aa4211', 'Finite-element analysis']],
@@ -235,9 +233,9 @@ const TOOLS = {
 };
 $$('.logos').forEach(box => {
   (TOOLS[box.dataset.g] || []).forEach(([t, c, name]) => {
-    const e = mk('span', 'lg', box); e.tabIndex = 0; e.style.background = c;
+    const e = mk('span', 'lg', box); e.style.background = c;
     if (t.length > 2) e.style.fontSize = t.length > 3 ? '11px' : '13px';
-    e.innerHTML = `${t}<span class="lg-t">${name}</span>`; e.setAttribute('aria-label', name);
+    e.innerHTML = `${t}<span class="lg-t">${name}</span>`; e.setAttribute('role', 'img'); e.setAttribute('aria-label', name);
   });
 });
 
@@ -262,11 +260,11 @@ if (sb) STK.forEach(([d, x, y, t], n) => {
   s.innerHTML = `<svg viewBox="0 0 40 40">${DOODLE[d]}</svg>`;
 });
 
-/* ---------- count-up figures ---------- */
+/* ---------- count-up figures; the tool count comes from the tiles above ---------- */
+{ const t = $('[data-count-of=tools]'); if (t) t.dataset.count = Object.values(TOOLS).flat().length; }
 function countUp(box) {
   $$('[data-count]', box).forEach(b => {
     const to = +b.dataset.count;
-    if (reduce) { b.textContent = to; return; }
     const t0 = performance.now();
     const step = t => { const p = Math.min(1, (t - t0) / 1600), e = 1 - Math.pow(1 - p, 3); b.textContent = Math.round(to * e); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
@@ -297,19 +295,17 @@ let lastY = scrollY, vel = 0, skew = 0, sraf = 0;
 function scrollFrame() {
   const max = root.scrollHeight - innerHeight, p = max > 0 ? scrollY / max : 0;
   bar.style.transform = `scaleX(${p.toFixed(4)})`;
-  if (!reduce) {
-    const vh = innerHeight;
-    for (const n of nums) { const r = n.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) continue; n.style.transform = `translateY(${((r.top - vh / 2) * .12).toFixed(1)}px)`; }
-    vel = scrollY - lastY; lastY = scrollY;
-    skew += (Math.max(-5, Math.min(5, vel * .12)) - skew) * .14;
-    const s = Math.abs(skew) < .02 ? 0 : skew;
-    for (const el of skewers) el.style.transform = s ? `skewY(${s.toFixed(2)}deg)` : '';
-    if (s) { sraf = requestAnimationFrame(scrollFrame); return; }
-  }
+  const vh = innerHeight;
+  for (const n of nums) { const r = n.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) continue; n.style.transform = `translateY(${((r.top - vh / 2) * .12).toFixed(1)}px)`; }
+  vel = scrollY - lastY; lastY = scrollY;
+  skew += (Math.max(-5, Math.min(5, vel * .12)) - skew) * .14;
+  const s = Math.abs(skew) < .02 ? 0 : skew;
+  for (const el of skewers) el.style.transform = s ? `skewY(${s.toFixed(2)}deg)` : '';
+  if (s) { sraf = requestAnimationFrame(scrollFrame); return; }
   sraf = 0;
 }
 addEventListener('scroll', () => { if (!sraf) sraf = requestAnimationFrame(scrollFrame); }, { passive: true });
 scrollFrame();
 
-window.V2 = { reduce, fine, gearPath };
+window.V2 = { gearPath };
 })();
