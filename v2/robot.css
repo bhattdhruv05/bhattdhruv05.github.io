@@ -1,0 +1,8 @@
+/* The two robots: Pivot balances on one wheel on the 2025–2027 block, Tock walks the shelf below the clock. */
+.pivot{position:absolute;left:0;bottom:100%;width:calc(var(--u) * var(--size));height:auto;margin-left:calc(var(--u) * var(--size) / -2);--size:20;overflow:visible;z-index:5;pointer-events:none;will-change:transform}
+.pivot .touch,.tock .touch{pointer-events:all;cursor:pointer}
+.pivot.off,.tock.off{visibility:hidden}
+/* the title row sits over the robot's track: let clicks through to it, and let its letters move */
+.s-row.dodge{pointer-events:none}
+.s-row.dodge span{display:inline-block}
+@media (max-width:760px){.pivot{--size:23}}
