@@ -53,13 +53,13 @@ const BLOCKS = [
   // k, class, x, y, w, h, parallax depth, link, cursor label
   ['A', 'blur', 34, 15, 24, 24, 1.3],
   ['B', 'r', 60, 58, 100, 26, .9],
-  ['C', 't go', 60, 84, 26, 26, .7, '#work', 'works'],
-  ['D', 'r go', 186, 84, 26, 26, .8, '#about', 'about me'],
-  ['E', 'go', 122, 110, 26, 52, .5, '#work', 'projects'],
-  ['F', 't go', 60, 136, 26, 26, .6, '#about', 'skills'],
-  ['G', 'go', 34, 162, 52, 26, .4, '#contact', 'say hello'],
+  ['C', 't go', 60, 84, 26, 26, .7, '#work', 'Works'],
+  ['D', 'r go', 186, 84, 26, 26, .8, '#about', 'About me'],
+  ['E', 'go', 122, 110, 26, 52, .5, '#work', 'Projects'],
+  ['F', 't go', 60, 136, 26, 26, .6, '#about', 'Skills'],
+  ['G', 'go', 34, 162, 52, 26, .4, '#contact', 'Say hello'],
   ['H', 'blur', 258, 168, 20, 20, .9],
-  ['I', 'go', 240, 111, 26, 26, .9, '#work', 'simulation'],
+  ['I', 'go', 240, 111, 26, 26, .9, '#work', 'Simulation'],
 ];
 const FIGS = [
   // block, figure, colour, x, y, w, h (cover units)
@@ -87,7 +87,7 @@ function row(text, x, y, w, size, color, d, boldFrom = 99) {
 }
 function buildCover() {
   const disc = (x, y, s, d, c) => { const e = mk('div', 's-disc' + (c ? ' c' : '')); put(e, x, y, s, s); e.dataset.d = d; };
-  disc(222, 12, 32, 1.5); disc(248, 155, 34, .9, 1);
+  disc(84, 12, 32, 1.5); disc(248, 155, 34, .9, 1);
   const byK = {};
   for (const [k, cls, x, y, w, h, d, href, lab] of BLOCKS) {
     const e = mk(href ? 'a' : 'div', 's-block ' + cls); put(e, x, y, w, h); e.dataset.d = d;
@@ -105,11 +105,11 @@ function buildCover() {
   row('mechanical engineering', 34, 46.5, 230, 6.4, 'var(--rust)', '.7');
   row('design · automation', 91, 100, 88, 5.4, 'var(--ink)', '.45');
   row('simulation · data · manufacturing', 153, 142, 113, 5.4, 'var(--ink)', '.45');
-  row('M.Sc. intelligent manufacturing', 126, 183, 112, 4.6, 'var(--rust)', '.3', 0);
+  row('M.Sc. Intelligent Manufacturing', 152, 26, 112, 6.2, 'var(--deep)', '.7', 0);
   const big = mk('div', 's-big'); put(big, 152, 116); big.innerHTML = 'portfolio'; big.dataset.d = '.25'; big.setAttribute('aria-hidden', 'true');
-  row('by', 102.5, 173.5, 7.6, 5.2, 'var(--ink)', '.3');
-  const sep = mk('div', 's-sep'); put(sep, 115.4, 174.2, 4.6, 4.6); sep.dataset.d = '.3'; sep.setAttribute('aria-hidden', 'true');
-  row('Dhruv Bhatt', 126, 173.5, 112, 5.2, 'var(--ink)', '.3', 6);
+  row('by', 102.5, 178, 7.6, 5.2, 'var(--ink)', '.3');
+  const sep = mk('div', 's-sep'); put(sep, 115.4, 178.7, 4.6, 4.6); sep.dataset.d = '.3'; sep.setAttribute('aria-hidden', 'true');
+  row('Dhruv Bhatt', 126, 178, 112, 5.2, 'var(--ink)', '.3', 6);
   const logo = mk('span', 's-logo'); logo.innerHTML = '<span class="mono">DB</span>';
   put(logo, 216, 86); logo.dataset.d = '.6'; logo.setAttribute('aria-hidden', 'true');
   [...stage.children].forEach((el, i) => el.style.setProperty('--i', i));

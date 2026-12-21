@@ -97,5 +97,5 @@ function flip() {
   flipBtns.forEach(b => b.setAttribute('aria-pressed', on));
   vth += on ? .4 : -.4; vph += on ? -1.4 : 1.4; vy += 60; wake();
 }
-card.dataset.cursor = 'drag · flip';
+card.dataset.cursor = 'Drag · flip';
 })();
