@@ -51,15 +51,15 @@ const FIG = {
 const stage = $('#stage');
 const BLOCKS = [
   // k, class, x, y, w, h, parallax depth, link, cursor label
-  ['A', 'blur', 34, 18, 26, 26, 1.6],
+  ['A', 'blur', 34, 15, 24, 24, 1.3],
   ['B', 'r', 60, 58, 100, 26, .9],
   ['C', 't go', 60, 84, 26, 26, .7, '#work', 'works'],
   ['D', 'r go', 186, 84, 26, 26, .8, '#about', 'about me'],
   ['E', 'go', 122, 110, 26, 52, .5, '#work', 'projects'],
   ['F', 't go', 60, 136, 26, 26, .6, '#about', 'skills'],
   ['G', 'go', 34, 162, 52, 26, .4, '#contact', 'say hello'],
-  ['H', 'blur', 256, 166, 22, 22, 1.4],
-  ['I', 'go', 240, 108, 26, 26, .9, '#work', 'simulation'],
+  ['H', 'blur', 258, 168, 20, 20, .9],
+  ['I', 'go', 240, 111, 26, 26, .9, '#work', 'simulation'],
 ];
 const FIGS = [
   // block, figure, colour, x, y, w, h (cover units)
@@ -69,7 +69,7 @@ const FIGS = [
   ['E', 'caliper', 'var(--cream)', 127, 140, 16, 21],
   ['F', 'laptop', 'var(--deep)', 60, 115, 22, 22],
   ['G', 'hi', 'var(--cream)', 38, 166, 20, 21],
-  ['I', 'gear', 'var(--cream)', 245, 113, 16, 16],
+  ['I', 'gear', 'var(--cream)', 245, 116, 16, 16],
 ];
 const U = n => `calc(var(--u) * ${n})`;
 const mk = (tag, cls, parent = stage) => { const e = document.createElement(tag); if (cls) e.className = cls; parent.appendChild(e); return e; };
@@ -87,7 +87,7 @@ function row(text, x, y, w, size, color, d, boldFrom = 99) {
 }
 function buildCover() {
   const disc = (x, y, s, d, c) => { const e = mk('div', 's-disc' + (c ? ' c' : '')); put(e, x, y, s, s); e.dataset.d = d; };
-  disc(84, 8, 34, 1.8); disc(240, 150, 38, 1.4, 1);
+  disc(222, 12, 32, 1.5); disc(248, 155, 34, .9, 1);
   const byK = {};
   for (const [k, cls, x, y, w, h, d, href, lab] of BLOCKS) {
     const e = mk(href ? 'a' : 'div', 's-block ' + cls); put(e, x, y, w, h); e.dataset.d = d;
@@ -103,13 +103,13 @@ function buildCover() {
     fig.innerHTML = `<i style="animation-delay:${(i * .31).toFixed(2)}s">${FIG[f]}</i>`;
   });
   row('mechanical engineering', 34, 46.5, 230, 6.4, 'var(--rust)', '.7');
-  row('design · automation', 90, 100, 92, 5.4, 'var(--ink)', '.45');
-  row('simulation · data · manufacturing', 154, 133, 118, 5.4, 'var(--ink)', '.45');
-  row('M.Sc. intelligent manufacturing', 196, 22, 82, 4.2, 'var(--deep)', '.9', 0);
-  const big = mk('div', 's-big'); put(big, 152, 111); big.innerHTML = 'portfolio'; big.dataset.d = '.25'; big.setAttribute('aria-hidden', 'true');
-  row('by', 102.5, 180.5, 7.6, 5.2, 'var(--ink)', '.3');
-  const sep = mk('div', 's-sep'); put(sep, 115.4, 181.2, 4.6, 4.6); sep.dataset.d = '.3'; sep.setAttribute('aria-hidden', 'true');
-  row('Dhruv Bhatt', 126, 180.5, 112, 5.2, 'var(--ink)', '.3', 6);
+  row('design · automation', 91, 100, 88, 5.4, 'var(--ink)', '.45');
+  row('simulation · data · manufacturing', 153, 142, 113, 5.4, 'var(--ink)', '.45');
+  row('M.Sc. intelligent manufacturing', 126, 183, 112, 4.6, 'var(--rust)', '.3', 0);
+  const big = mk('div', 's-big'); put(big, 152, 116); big.innerHTML = 'portfolio'; big.dataset.d = '.25'; big.setAttribute('aria-hidden', 'true');
+  row('by', 102.5, 173.5, 7.6, 5.2, 'var(--ink)', '.3');
+  const sep = mk('div', 's-sep'); put(sep, 115.4, 174.2, 4.6, 4.6); sep.dataset.d = '.3'; sep.setAttribute('aria-hidden', 'true');
+  row('Dhruv Bhatt', 126, 173.5, 112, 5.2, 'var(--ink)', '.3', 6);
   const logo = mk('span', 's-logo'); logo.innerHTML = '<span class="mono">DB</span>';
   put(logo, 216, 86); logo.dataset.d = '.6'; logo.setAttribute('aria-hidden', 'true');
   [...stage.children].forEach((el, i) => el.style.setProperty('--i', i));
@@ -210,6 +210,44 @@ const dot = $('.cursor-dot'), ring = $('.cursor-ring'), curText = $('.cursor em'
   addEventListener('blur', () => cur.classList.add('gone'));
 }
 
+/* ---------- edge scroll (mouse only): rest the pointer near the bottom edge and the page glides down on its own,
+   near the top edge (just under the header) it glides back up. It starts after a short rest so passing through
+   does nothing, eases in and out, and pauses while a button is held, the wheel is used or the pointer leaves. ---------- */
+{
+  const ZONE = .16, TOP_ZONE = .09, MAX = 650, WAIT = 260; // screen shares; top speed px/s; rest before it starts (ms)
+  const bar = $('.bar'), ov = $('#ov');
+  let py = -1, mouse = false, held = false, quietUntil = 0, inSince = 0, v = 0, lt = 0, raf = 0;
+  const want = now => {
+    if (!mouse || py < 0 || held || now < quietUntil || root.classList.contains('intro-on')) return 0;
+    const h = innerHeight, top = bar ? bar.offsetHeight : 0, zb = h * ZONE, zt = h * TOP_ZONE;
+    let s = 0;
+    if (py > h - zb) s = ((py - (h - zb)) / zb) ** 2;
+    else if (py > top && py < top + zt) s = -(((top + zt - py) / zt) ** 2) * .8;
+    if (!s) { inSince = 0; return 0; }
+    if (!inSince) inSince = now;
+    return now - inSince < WAIT ? 0 : s * MAX;
+  };
+  const tick = now => {
+    const dt = Math.min(.05, lt ? (now - lt) / 1000 : .016); lt = now;
+    const goal = want(now);
+    v += (goal - v) * (1 - Math.pow(1 - .1, dt * 60));
+    const box = ov && ov.classList.contains('open') ? ov : null;
+    if (Math.abs(v) > 2) {
+      const dy = v * dt;
+      if (box) box.scrollTop += dy; else scrollBy({ top: dy, behavior: 'instant' });
+    }
+    cur.classList.toggle('edge-down', goal > 0); cur.classList.toggle('edge-up', goal < 0);
+    if (goal || inSince || Math.abs(v) > 2) raf = requestAnimationFrame(tick); else { v = 0; lt = 0; raf = 0; }
+  };
+  const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  addEventListener('pointermove', e => { mouse = e.pointerType === 'mouse'; py = e.clientY; if (mouse) go(); }, { passive: true });
+  addEventListener('pointerdown', () => { held = true; });
+  addEventListener('pointerup', () => { held = false; });
+  addEventListener('wheel', () => { quietUntil = performance.now() + 700; v = 0; inSince = 0; }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { py = -1; });
+  addEventListener('blur', () => { py = -1; });
+}
+
 /* ---------- magnetic buttons: they lean toward the pointer and spring back ---------- */
 $$('.mag').forEach(b => {
   b.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = b.getBoundingClientRect(); b.style.transform = `translate(${((e.clientX - r.left - r.width / 2) * .25).toFixed(1)}px,${((e.clientY - r.top - r.height / 2) * .35).toFixed(1)}px)`; });
@@ -252,7 +290,7 @@ const DOODLE = {
 };
 const STK = [ // doodle, left %, top %, float seconds
   ['gear', 8, 12, 6.4], ['bolt', 20, 64, 7.2], ['wrench', 86, 16, 6.8], ['nut', 78, 70, 5.8],
-  ['ruler', 4, 44, 7.6], ['spring', 92, 46, 6.2], ['bulb', 30, 6, 7], ['hi', 66, 4, 6.6],
+  ['ruler', 4, 44, 7.6], ['spring', 92, 46, 6.2], ['bulb', 21, 5, 7], ['hi', 76, 2, 6.6],
 ];
 const sb = $('#stickers');
 if (sb) STK.forEach(([d, x, y, t], n) => {
@@ -296,7 +334,7 @@ function scrollFrame() {
   const max = root.scrollHeight - innerHeight, p = max > 0 ? scrollY / max : 0;
   bar.style.transform = `scaleX(${p.toFixed(4)})`;
   const vh = innerHeight;
-  for (const n of nums) { const r = n.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) continue; n.style.transform = `translateY(${((r.top - vh / 2) * .12).toFixed(1)}px)`; }
+  for (const n of nums) { const r = n.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) continue; n.style.transform = `translateY(${((r.top - vh / 2) * .04).toFixed(1)}px)`; }
   vel = scrollY - lastY; lastY = scrollY;
   skew += (Math.max(-5, Math.min(5, vel * .12)) - skew) * .14;
   const s = Math.abs(skew) < .02 ? 0 : skew;
