@@ -13,7 +13,7 @@ const CATS = {
   contact: { name: 'Contact', thing: 'The phone', note: 'Say hello, I reply fast' },
 };
 const ORDER = ['design', 'automation', 'programming', 'simulation', 'contact'];
-// img: a still for the print and sheet; video: plays on the sheet when there is one
+// sim: a scene in sims.js, plays on the print and leads the sheet; video: the same for filmed projects; img: a still
 const M = '../assets/high-res/';
 const PROJECTS = [
   { cat: 'automation', title: 'Smart gripper and robot cell simulation', year: '2026', where: 'TU Clausthal · Design for Industry 4.0',
@@ -23,14 +23,14 @@ const PROJECTS = [
     how: 'The scroll and radial guides move the three jaws together so the part is always centred. An ABB GoFa pick-and-place cell was then built in Siemens NX MCD, with part detection, conveyor stop logic and condition-based gripping, transfer and placement. Models trained on a supplied dataset of 12,212 cycles then predicted energy use and warned of slowdowns, and were checked on random and on later, unseen cycles.',
     learned: 'A gripper is part of a whole system: jaws, robot motion, sensors and sequence logic all have to agree before the cell handles parts reliably.',
     stats: [['12,212', 'production cycles analysed'], ['0.92', 'energy-model R², random split'], ['0.50', 'energy-model R², later unseen cycles'], ['0.71', 'slowdown-warning F1']] },
-  { cat: 'design', title: 'Automated spring insertion prototype', year: '2024', where: 'Elmex Controls · B.Tech project',
+  { cat: 'design', title: 'Automated spring insertion prototype', sim: 'spring', year: '2024', where: 'Elmex Controls · B.Tech project',
     tools: 'Solid Edge, pneumatics, guide rails', result: 'Roller-press concept for automatic insertion',
     img: M + 'spring-insertion.webp',
     sum: 'Mechanisms to automate spring insertion in electrical terminal links, refined from a punch-and-die approach to a guided roller press.',
     how: 'The final concept combines a spring feeder, pneumatic movement and guide rails that present the spring and position the terminal link. The link then travels beneath a roller that presses the spring into place. Treating the sequence as connected mechanisms made orientation, alignment and controlled movement the centre of the design.',
     learned: 'Breaking a short manual task into feed, align, move and seat showed that guidance and clearance matter as much as pressing force.',
     stats: [['2', 'pressing concepts compared'], ['4', 'sequence steps: feed, align, move, seat']] },
-  { cat: 'simulation', title: 'Robotic bending with FEM springback correction', year: '2025', where: 'TU Clausthal · Intelligent Forming Systems',
+  { cat: 'simulation', title: 'Robotic bending with FEM springback correction', sim: 'bending', year: '2025', where: 'TU Clausthal · Intelligent Forming Systems',
     tools: 'Python, LS-DYNA, FEM', result: 'Graded 1.0 (6 ECTS)',
     sum: 'A Python tool that plans robotic sheet-metal bending and corrects for springback, with every predicted correction checked in a fresh FEM run.',
     how: 'The tool runs LS-DYNA simulations remotely, extracts the deformed sheet-edge geometry and measures how far it sits from the target. Inverse, forward and sensitivity models trained on the results predict a Z-axis correction, which a new simulation verifies and can refine. A graphical interface brings case selection, simulation, correction and result review into one workflow.',
@@ -43,20 +43,20 @@ const PROJECTS = [
     how: 'The part was first reviewed for manufacturability, and bores, mounting features and edges were adapted. Four workpiece orientations gave access to the different faces, and operations such as adaptive milling and floor facing were ordered into one practical process sequence and simulated in Siemens NX.',
     learned: 'Three-axis machining depends on access and setups: which faces can be reached decides the operations and their order.',
     stats: [['4', 'workpiece orientations'], ['207 × 205 × 191', 'mm aluminium billet'], ['1.3', 'grade']] },
-  { cat: 'programming', title: 'Real-time fatigue damage assessment', year: '2025', where: 'TU Clausthal · Interdisciplinary Engineering Project',
+  { cat: 'programming', title: 'Real-time fatigue damage assessment', sim: 'fatigue', year: '2025', where: 'TU Clausthal · Interdisciplinary Engineering Project',
     tools: 'Arduino Nano, embedded C++, Python', result: 'Within 0.2% of a Python reference',
     sum: 'An Arduino device that assesses fatigue damage while strain data arrives, so the analysis runs during a test instead of after it.',
     how: 'The device filters small signal fluctuations, finds turning points and applies rainflow counting to extract load cycles. With only 2 KB of RAM, the counting uses a bounded 60-entry stack instead of storing the signal. Counted cycles feed an S–N curve and Miner’s rule for accumulated damage, and results are logged to an SD card and compared with a Python reference.',
     learned: 'On a small device, signal handling and storage matter as much as the damage calculation, and every step needs checking before the final number is trusted.',
     stats: [['< 0.2%', 'cycle-count deviation from Python'], ['500 Hz', 'strain sampling rate'], ['2 KB', 'RAM, handled with a 60-entry stack']] },
-  { cat: 'automation', title: 'Automated visual inspection of terminal links', year: '2024', where: 'Elmex Controls · Vadodara',
+  { cat: 'automation', title: 'Automated visual inspection of terminal links', sim: 'inspect', year: '2024', where: 'Elmex Controls · Vadodara',
     tools: 'Machine vision, four cameras, acceptance ranges', result: 'Automatic OK / NOT OK on the line',
     img: M + 'inspection-bed-teal.webp',
     sum: 'A multi-camera inspection for electrical terminal links in an assembly environment that sorts each link as OK or NOT OK for separation on the line.',
     how: 'I configured reference images and feature checks across top, rear, left and right views to catch missing or misoriented components, bent current bars and moulding defects. Setting acceptance ranges and reviewing repeated runs separated real defects from normal variation between parts.',
     learned: 'Detecting a feature is only half of inspection: it also has to accept good parts, and production evidence is what tunes the checks.',
     stats: [['4', 'camera views'], ['OK / NOT OK', 'automatic classification']] },
-  { cat: 'simulation', title: 'Copper alloy notch support modelling', year: '2026', where: 'TU Clausthal · Interdisciplinary Research Project',
+  { cat: 'simulation', title: 'Copper alloy notch support modelling', sim: 'copper', year: '2026', where: 'TU Clausthal · Interdisciplinary Research Project',
     tools: 'FEA, DIN 50100, FKM guideline', result: 'Model R² 0.953, graded 1.0',
     sum: 'An FKM-compatible model that estimates how much notch support copper alloys give under cyclic loading, turned into a design chart and spreadsheet.',
     how: 'Fatigue tests on smooth and notched specimens were evaluated with the DIN 50100 staircase method, fatigue notch factors calculated, and stress concentrations checked with finite-element analysis. The model links notch support to tensile strength and the stress gradient at the notch, and the calibrated relationship became a chart for estimating the support factor from alloy strength and geometry.',
@@ -68,7 +68,7 @@ const pad = n => String(n).padStart(2, '0');
 $$('[data-count-of=projects]').forEach(b => { b.dataset.count = PROJECTS.length; });
 $$('[data-count-of=tuc]').forEach(b => { b.textContent = PROJECTS.filter(p => p.where.startsWith('TU Clausthal')).length; });
 
-/* a small code editor, drawn once and used on the laptop and on prints: real lines from the rainflow idea, coloured like an editor */
+/* a small code editor, shown on the bench laptop: real lines from the rainflow idea, coloured like an editor */
 const CODE = [
   [['kw', 'import'], ['', ' numpy '], ['kw', 'as'], ['', ' np']],
   [['kw', 'def'], ['fn', ' rainflow'], ['', '(x):']],
@@ -87,26 +87,6 @@ const editor = (x, y, w, h, fs) => {
   <rect class="code-cur" x="${x + fs * 11.2}" y="${y + top + lh * 5 - fs * .85}" width="${fs * .55}" height="${fs}" fill="#fa862b"/>`;
 };
 
-/* ---------- covers: a small drawing per category, for projects without a photo ---------- */
-const COVER = {
-  design: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#1f4a50"/>
-    <path d="M0 0H160M0 12H160M0 24H160M0 36H160M0 48H160M0 60H160M0 72H160M0 84H160M0 96H160M0 108H160M12 0V120M24 0V120M36 0V120M48 0V120M60 0V120M72 0V120M84 0V120M96 0V120M108 0V120M120 0V120M132 0V120M144 0V120" stroke="#2f646b" stroke-width=".6"/>
-    <g fill="none" stroke="#d3e6e4" stroke-width="1.4"><path d="M46 78l34-18 34 18-34 18z"/><path d="M46 78v-24l34-18 34 18v24"/><path d="M46 54l34 18 34-18M80 72v24"/><ellipse cx="80" cy="45" rx="10" ry="5"/></g>
-    <path d="M40 104h80M40 100v8M120 100v8" stroke="#fa862b" stroke-width="1"/><text x="80" y="101" fill="#fa862b" font-size="6" text-anchor="middle" font-family="monospace">207 mm</text></svg>`,
-  automation: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#e9edec"/>
-    <rect x="0" y="96" width="160" height="24" fill="#dbe1e0"/><rect x="50" y="88" width="40" height="10" rx="2" fill="#193c41"/>
-    <path d="M70 88L58 52L104 34" fill="none" stroke="#315d64" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="70" cy="88" r="7" fill="#193c41"/><circle cx="58" cy="52" r="6" fill="#193c41"/><circle cx="104" cy="34" r="5" fill="#193c41"/>
-    <path d="M104 38v10M98 48h12M98 48v8M110 48v8" stroke="#193c41" stroke-width="3" fill="none"/><rect x="96" y="80" width="20" height="16" fill="#fa862b"/></svg>`,
-  simulation: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="fea" x1="0" x2="1">
-    <stop offset="0" stop-color="#193c41"/><stop offset=".3" stop-color="#315d64"/><stop offset=".55" stop-color="#d9a441"/><stop offset=".8" stop-color="#fa862b"/><stop offset="1" stop-color="#aa4211"/></linearGradient></defs>
-    <rect width="160" height="120" fill="#ffffff"/><path d="M16 78C40 78 52 40 80 40s40 38 64 38v14H16z" fill="url(#fea)"/>
-    <path d="M16 78C40 78 52 40 80 40s40 38 64 38" fill="none" stroke="#193c41" stroke-width="1"/>
-    <path d="M28 92V72M44 92V60M60 92V47M76 92V41M92 92V43M108 92V55M124 92V69M140 92V78" stroke="#fff" stroke-opacity=".35" stroke-width=".8"/>
-    <path d="M16 100h128" stroke="#193c41" stroke-width="2"/><path d="M80 18v16M74 28l6 6 6-6" stroke="#aa4211" stroke-width="2" fill="none"/></svg>`,
-  programming: `<svg viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><rect width="160" height="120" fill="#d3e6e4"/>${editor(12, 14, 136, 92, 8.6)}</svg>`,
-};
-
 /* ---------- the bench: drawn as one SVG; five things on it are doors into the works ---------- */
 const desk = $('#desk'), deskWrap = $('.desk-wrap');
 // touch wording on screens without hover, mouse wording again from the first real mouse move
@@ -118,14 +98,31 @@ const ping = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="var(--rust)" opa
 const hot = (cat, label, hit, body, px, py) =>
   `<g class="hot" data-cat="${cat}" tabindex="0" role="button" aria-label="${label}" data-cursor="${cat === 'contact' ? 'Say hi' : 'Peek'}">
     <rect x="${hit[0]}" y="${hit[1]}" width="${hit[2]}" height="${hit[3]}" fill="transparent"/>${body}${ping(px, py)}</g>`;
-const today = new Date(), first = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
-const month = today.toLocaleString('en', { month: 'short' });
-let cal = '';
-for (let i = 0; i < 35; i++) {
-  const day = i - ((first + 6) % 7) + 1, x = 72 + (i % 7) * 15, y = 96 + Math.floor(i / 7) * 14;
-  const isToday = day === today.getDate();
-  cal += `<rect x="${x}" y="${y}" width="11" height="10" rx="1.5" fill="${isToday ? 'var(--rust)' : day > 0 && day <= new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() ? '#e9edec' : 'transparent'}" ${isToday ? 'class="d-today"' : ''}/>`;
+// the calendar shows the visitor's own date: every day numbered, today in rust
+const txt = (x, y, s, size, fill, extra = '') => `<text x="${x}" y="${y}" font-size="${size}" fill="${fill}" text-anchor="middle" font-family="Inter,sans-serif" ${extra}>${s}</text>`;
+function calendar(d) {
+  const Y = d.getFullYear(), M0 = d.getMonth(), lead = (new Date(Y, M0, 1).getDay() + 6) % 7, days = new Date(Y, M0 + 1, 0).getDate(), name = o => d.toLocaleDateString('en-GB', o);
+  return `<rect x="42" y="40" width="166" height="170" rx="8" fill="#fff" stroke="#dde3e2"/><path d="M42 78V48a8 8 0 0 1 8-8h150a8 8 0 0 1 8 8v30z" fill="var(--deep)"/>
+    <circle cx="74" cy="40" r="4" fill="#c6ccd0"/><circle cx="176" cy="40" r="4" fill="#c6ccd0"/>
+    ${txt(125, 57, name({ weekday: 'long', day: 'numeric' }), 13.5, '#fff', 'font-weight="700"')}${txt(125, 71.5, name({ month: 'long', year: 'numeric' }), 10.5, '#c9dcdc', 'font-weight="500"')}
+    ${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((w, i) => txt(59 + i * 22, 93, w, 10, 'var(--label)', 'font-weight="700"')).join('')}
+    ${Array.from({ length: days }, (_, i) => { const c = (lead + i) % 7, x = 59 + c * 22, y = 110 + Math.floor((lead + i) / 7) * 17.8, on = i + 1 === d.getDate();
+      return (on ? `<circle class="d-today" cx="${x}" cy="${y - 3.8}" r="9.6" fill="var(--rust)"/>` : '') + txt(x, y, i + 1, 10.5, on ? '#fff' : c > 4 ? 'var(--label)' : 'var(--deep)', `font-weight="${on ? 800 : 500}"`); }).join('')}`;
 }
+// hand tools on the pegboard; each hangs from its own peg and swings when pointed at. Points are relative to the peg.
+const spanner = (len, w, c) => `<circle cy="4" r="${w}" fill="none" stroke="${c}" stroke-width="${w * .62}"/><path d="M0 ${w + 6}V${len - 10}" stroke="${c}" stroke-width="${w * .85}"/><path d="M${-w * 1.1} ${len + w * .9}L${-w * 1.35} ${len - 2}Q0 ${len - w * 2.6} ${w * 1.35} ${len - 2}L${w * 1.1} ${len + w * .9}H${w * .55}V${len + 1}H${-w * .55}V${len + w * .9}z" fill="${c}"/>`;
+const driver = (c, tip) => `<rect x="-6.5" y="-3" width="13" height="46" rx="5.5" fill="${c}"/><path d="M-2.6 4v32M2.6 4v32" stroke="#fff" stroke-opacity=".35" stroke-width="1.6"/><rect x="-3.5" y="42" width="7" height="7" fill="var(--deep)"/><path d="M0 49v42" stroke="var(--steel)" stroke-width="4"/><path d="${tip}" fill="var(--deep)"/>`;
+const TOOLS = [
+  [28, 26, `<rect x="-4" y="4" width="8" height="106" rx="3" fill="var(--rust)"/><rect x="-4.6" y="72" width="9.2" height="38" rx="4" fill="var(--deep)"/><path d="M-5-9H13V6H-5C-12 5-17 8-21 14-21 2-14-9-5-9z" fill="var(--steel)"/><rect x="13" y="-10" width="7" height="18" rx="2" fill="var(--deep)"/>`],
+  [66, 26, spanner(104, 9, 'var(--teal)')], [92, 26, spanner(82, 7.4, 'var(--steel)')], [115, 26, spanner(62, 6, 'var(--teal)')],
+  [140, 26, driver('var(--gold)', 'M-2.4 88h4.8l.8 9h-6.4z')], [162, 26, driver('var(--rust)', 'M-2.4 88h4.8L0 98z')],
+  [193, 26, `<g fill="none" stroke-linecap="round"><path d="M4 24C16 44 14 72 9 100" stroke="var(--orange)" stroke-width="8"/><path d="M-4 24C-16 44-14 72-9 100" stroke="var(--orange)" stroke-width="8"/></g><path d="M-9 30L-3-6h2l1 20 1-20h2l6 36-9 6z" fill="var(--deep)"/><circle cy="24" r="4.5" fill="#c6ccd0"/>`],
+  [232, 22, `<rect x="-6" y="0" width="12" height="118" rx="1.5" fill="#fff" stroke="var(--steel)" stroke-width="1.4"/><path d="${Array.from({ length: 17 }, (_, i) => `M6 ${32 + i * 5}h${i % 5 ? -4 : -7.5}`).join('')}" stroke="var(--deep)" stroke-width="1"/><path d="M-6 0H6V12H-10L-24 6-6 2zM-6 12h-3l-15 1 8 7h10z" fill="var(--deep)"/><path d="M6 1l12 3-4 5H6z" fill="var(--deep)"/><rect x="-10" y="16" width="20" height="24" rx="3" fill="var(--teal)"/><rect x="-7" y="20" width="14" height="9" rx="1.5" fill="#cfe9df"/><circle cx="0" cy="34.5" r="2.2" fill="var(--orange)"/>`],
+  [262, 26, `<path d="M0-4V84H34" fill="none" stroke="var(--steel)" stroke-width="7"/><rect x="-7" y="-8" width="14" height="60" rx="2" fill="var(--rust)"/><circle cy="4" r="2.4" fill="#fff"/><circle cy="40" r="2.4" fill="#fff"/><path d="M8 80.5v5M14 80.5v5M20 80.5v5M26 80.5v5" stroke="var(--deep)" stroke-width="1"/>`],
+  [308, 26, `<circle cy="16" r="19" fill="var(--gold)"/><rect x="-19" y="16" width="38" height="19" rx="4" fill="var(--gold)"/><circle cy="16" r="11.5" fill="var(--deep)"/><circle cy="16" r="4" fill="var(--gold)"/><path d="M19 32h12v6" fill="none" stroke="#fff" stroke-width="4"/><path d="M31 30v9" stroke="var(--deep)" stroke-width="2.4"/>`],
+  [296, 82, `<path d="M0 0v44q0 6 6 6h4" stroke="var(--deep)" stroke-width="5"/><path d="M12 0v34q0 5 5 5h4" stroke="var(--teal)" stroke-width="4"/><path d="M23 0v24q0 4 4 4h4" stroke="var(--steel)" stroke-width="3.2"/>`],
+].map(([x, y, body]) => `<g transform="translate(${x} ${y})"><g class="d-tool" fill="none">${body}</g><circle cy="-1" r="2.6" fill="#fff" stroke="#9fb0b2" stroke-width="1.2"/></g>`).join('');
+const SCR = { x: 240, y: 142, w: 256, h: 172 }; // the monitor's screen
 desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineering bench. Five things on it open my works.">
 <defs>
   <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".75"/><stop offset="1" stop-color="#ffd9a8" stop-opacity="0"/></linearGradient>
@@ -133,27 +130,24 @@ desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineer
 </defs>
 <!-- wall decor -->
 <rect x="20" y="18" width="1160" height="382" rx="18" fill="#eef1f1" opacity=".55"/>
-<g>
-  <rect x="62" y="52" width="118" height="128" rx="6" fill="#fff" stroke="#dde3e2"/>
-  <rect x="62" y="52" width="118" height="30" rx="6" fill="var(--deep)"/><rect x="62" y="74" width="118" height="8" fill="var(--deep)"/>
-  <text x="121" y="72" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" font-family="Inter,sans-serif" letter-spacing="3">${month} ${today.getFullYear()}</text>
-  <circle cx="84" cy="52" r="3.5" fill="#c6ccd0"/><circle cx="158" cy="52" r="3.5" fill="#c6ccd0"/>
-  <g opacity=".95">${cal}</g>
+<g class="d-cal"></g>
+<g transform="translate(526 40)">
+  <rect width="346" height="164" rx="8" fill="#e3e9ea" stroke="#d2dbdd"/>
+  <g fill="#c6d0d2">${Array.from({ length: 119 }, (_, i) => `<circle cx="${13 + (i % 17) * 20}" cy="${12 + Math.floor(i / 17) * 23}" r="2.2"/>`).join('')}</g>
+  ${TOOLS}
 </g>
-<g transform="translate(530 52)">
-  <rect width="190" height="150" rx="6" fill="#e9edec"/>
-  <g fill="#c9d2d1">${Array.from({ length: 48 }, (_, i) => `<circle cx="${16 + (i % 8) * 23}" cy="${16 + Math.floor(i / 8) * 23}" r="2.6"/>`).join('')}</g>
-  <path d="M38 34c-8 0-12 8-8 14l-10 46a5 5 0 0 0 10 2l10-46c7-1 11-8 8-14l-6 4-4-2v-6z" fill="var(--teal)"/>
-  <rect x="70" y="30" width="16" height="96" rx="2" fill="var(--gold)"/><path d="M70 42h7M70 54h5M70 66h7M70 78h5M70 90h7M70 102h5M70 114h7" stroke="var(--deep)" stroke-width="1.4"/>
-  <path d="M112 30h30v10h-10v70h-10v-70h-10z" fill="var(--deep)"/>
-  <circle cx="165" cy="60" r="12" fill="none" stroke="var(--rust)" stroke-width="5"/><path d="M165 72v40" stroke="var(--rust)" stroke-width="5" stroke-linecap="round"/>
+<g transform="translate(1104 92) scale(.9)">
+  <circle r="54" fill="#fff" stroke="var(--deep)" stroke-width="6"/>
+  ${Array.from({ length: 60 }, (_, i) => i % 5 ? `<path d="M0-48.5v3" stroke="#9fb0b2" stroke-width="1" transform="rotate(${i * 6})"/>` : i % 15 ? `<path d="M0-48.5v7" stroke="var(--deep)" stroke-width="2" transform="rotate(${i * 6})"/>` : '').join('')}
+  ${[['12', 0, -34], ['3', 40, 5], ['6', 0, 45], ['9', -40, 5]].map(([n, x, y]) => txt(x, y, n, 14, 'var(--deep)', 'font-weight="700"')).join('')}
+  <path class="c-h" d="M0 6v-28" stroke="var(--deep)" stroke-width="5" stroke-linecap="round"/>
+  <path class="c-m" d="M0 7v-44" stroke="var(--deep)" stroke-width="3.2" stroke-linecap="round"/>
+  <path class="c-s" d="M0 11v-54" stroke="var(--rust)" stroke-width="1.7" stroke-linecap="round"/><circle r="4" fill="var(--rust)"/>
 </g>
-<g transform="translate(1090 98)">
-  <circle r="48" fill="#fff" stroke="var(--deep)" stroke-width="5"/>
-  ${Array.from({ length: 12 }, (_, i) => `<path d="M0-40v${i % 3 ? 5 : 9}" stroke="var(--deep)" stroke-width="${i % 3 ? 1.6 : 3}" transform="rotate(${i * 30})"/>`).join('')}
-  <path class="c-h" d="M0 4v-24" stroke="var(--deep)" stroke-width="4.5" stroke-linecap="round"/>
-  <path class="c-m" d="M0 5v-34" stroke="var(--deep)" stroke-width="3" stroke-linecap="round"/>
-  <path class="c-s" d="M0 8v-38" stroke="var(--rust)" stroke-width="1.6" stroke-linecap="round"/><circle r="3.5" fill="var(--rust)"/>
+<g transform="translate(906 58)">
+  <rect width="126" height="60" rx="8" fill="var(--deep)"/><rect x="5" y="5" width="116" height="50" rx="5" fill="#0f2a2e"/>
+  <text class="c-d" x="63" y="30.5" font-size="21" font-weight="700" fill="#ffb36b" text-anchor="middle" font-family="ui-monospace,Consolas,Menlo,monospace"></text>
+  <circle class="d-led" cx="18" cy="44.5" r="2.6" fill="#56e39f"/><text class="c-z" x="26" y="48" font-size="10" font-weight="600" fill="#a9c6c5" font-family="Inter,sans-serif"></text>
 </g>
 <g>
   <rect x="930" y="226" width="240" height="10" rx="2" fill="var(--teal)"/><path d="M950 236l14 20M1150 236l-14 20" stroke="var(--teal)" stroke-width="5"/>
@@ -163,7 +157,7 @@ desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineer
     <path d="M1130 192c-2-20-14-30-28-34 6 14 14 26 28 34zM1130 192c2-22 12-36 26-42-2 16-10 32-26 42zM1130 192c-1-18 2-32 2-46 4 14 4 30-2 46z" fill="var(--teal)"/></g>
 </g>
 <!-- desk lamp -->
-<g>
+<g transform="translate(-28 0)">
   <path class="d-beam" d="M196 248L120 400H420L262 248z" fill="url(#beam)"/>
   <ellipse cx="80" cy="398" rx="40" ry="7" fill="var(--deep)"/>
   <path d="M80 394L118 262L220 228" fill="none" stroke="var(--deep)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -175,23 +169,25 @@ desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineer
 <rect x="20" y="418" width="1160" height="6" fill="#102b2f" opacity=".5"/>
 <path d="M60 424v96M1140 424v96M60 500h1080" stroke="var(--deep)" stroke-width="12"/>
 <rect x="430" y="424" width="300" height="44" rx="3" fill="#24494e"/><rect x="560" y="440" width="40" height="7" rx="3.5" fill="#c6ccd0"/>
-<!-- mug -->
-<g>
-  <path class="steam" d="M180 360c-6-8 6-14 0-22" fill="none" stroke="var(--steel)" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
-  <path class="steam s2" d="M194 362c-6-8 6-14 0-22" fill="none" stroke="var(--steel)" stroke-width="2.4" stroke-linecap="round" opacity=".7"/>
-  <path d="M168 368h38v26a6 6 0 0 1-6 6h-26a6 6 0 0 1-6-6z" fill="var(--rust)"/><path d="M206 374h6a8 8 0 0 1 0 16h-6" fill="none" stroke="var(--rust)" stroke-width="5"/>
-  <text x="187" y="389" fill="#fff" font-size="9" font-weight="800" text-anchor="middle" font-family="Inter,sans-serif">DB</text>
+<!-- mug: my monogram in a gear -->
+<g class="d-mug">
+  <path class="steam" d="M150 326c-7-9 7-15 0-25" fill="none" stroke="var(--steel)" stroke-width="2.6" stroke-linecap="round"/>
+  <path class="steam s2" d="M166 328c-7-9 7-15 0-25" fill="none" stroke="var(--steel)" stroke-width="2.6" stroke-linecap="round"/>
+  <ellipse cx="158" cy="398.5" rx="42" ry="4" fill="#102b2f" opacity=".22"/>
+  <path d="M190 348h7a16 16 0 0 1 0 33h-9" fill="none" stroke="#c9d3d6" stroke-width="8"/><path d="M190 347h7a16 16 0 0 1 0 33h-9" fill="none" stroke="#fff" stroke-width="5"/>
+  <path d="M124 334h68v52q0 13-13 13h-42q-13 0-13-13z" fill="#fff" stroke="#cbd5d8" stroke-width="1.2"/>
+  <path d="M179 335h12.400v51q0 12-12.400 12.400z" fill="#dfe6e8"/><path d="M124.600 386q0 12.400 12.400 12.400h42q12.400 0 12.400-12.400v-1H124.600z" fill="var(--rust)"/>
+  <ellipse cx="158" cy="334" rx="34" ry="6.500" fill="#fff" stroke="#cbd5d8" stroke-width="1.2"/><ellipse cx="158" cy="334.600" rx="29.500" ry="4.600" fill="#5a3420"/><ellipse cx="150" cy="334" rx="11" ry="1.700" fill="#8a5a3a"/>
+  <path d="${gearPath(155, 363.5, 20.5, 12, 3.4)}" fill="var(--teal)"/><text x="155" y="369.5" fill="#fff" font-size="17" font-weight="900" text-anchor="middle" font-family="Inter,sans-serif" letter-spacing="-.5">DB</text>
 </g>
-${hot('design', 'The screen: see my design works', [228, 170, 272, 232], `
-  <rect x="318" y="390" width="92" height="10" rx="3" fill="var(--deep)"/><rect x="357" y="336" width="14" height="56" fill="var(--deep)"/>
-  <rect x="234" y="176" width="260" height="164" rx="10" fill="var(--deep)"/>
-  <rect x="246" y="188" width="236" height="140" rx="3" fill="#eef5f4"/>
-  <g stroke="#cfe0de" stroke-width=".8">${Array.from({ length: 11 }, (_, i) => `<path d="M${246 + i * 23.6} 188v140"/>`).join('')}${Array.from({ length: 6 }, (_, i) => `<path d="M246 ${188 + i * 28}h236"/>`).join('')}</g>
-  <g fill="none" stroke="var(--teal)" stroke-width="2"><path d="M318 290l46-24 46 24-46 24z"/><path d="M318 290v-34l46-24 46 24v34"/><path d="M318 256l46 24 46-24M364 280v34"/><ellipse cx="364" cy="244" rx="13" ry="6.5" stroke="var(--rust)"/></g>
-  <path d="M300 318h128M300 313v10M428 313v10" stroke="var(--rust)" stroke-width="1.2"/>
-  <rect x="252" y="194" width="40" height="6" rx="2" fill="var(--deep)" opacity=".55"/><rect x="452" y="194" width="22" height="6" rx="2" fill="var(--rust)" opacity=".7"/>
-  <rect class="scr-dim" x="246" y="188" width="236" height="140" rx="3" fill="var(--deep)" opacity=".18"/>
-  <rect class="d-flash" x="246" y="188" width="236" height="140" rx="3" fill="#fff" opacity="0"/>`, 488, 182)}
+${hot('design', 'The screen: see my design works', [224, 124, 288, 278], `
+  <rect x="318" y="390" width="100" height="10" rx="3" fill="var(--deep)"/><rect x="359" y="326" width="18" height="66" fill="var(--deep)"/>
+  <rect x="228" y="130" width="280" height="200" rx="11" fill="var(--deep)"/><circle cx="368" cy="322.5" r="2.200" fill="#56e39f"/>
+  <clipPath id="scr"><rect x="${SCR.x}" y="${SCR.y}" width="${SCR.w}" height="${SCR.h}" rx="4"/></clipPath>
+  <g clip-path="url(#scr)"><rect x="${SCR.x}" y="${SCR.y}" width="${SCR.w}" height="${SCR.h}" fill="#eaf2f2"/><g class="cad"></g>
+    <rect x="${SCR.x}" y="${SCR.y}" width="${SCR.w}" height="18" fill="#24494e"/><text x="${SCR.x + 8}" y="${SCR.y + 12.500}" font-size="9.5" font-weight="600" fill="#e6eeee" font-family="Inter,sans-serif">Bearing bracket</text>
+    <g fill="none" stroke="#a9c6c5" stroke-width="1.400" transform="translate(${SCR.x + SCR.w - 92} ${SCR.y + 4})"><rect x="0" y="1" width="9" height="8"/><circle cx="23" cy="5" r="4.5"/><path d="M36 9l5-8 5 8z"/><path d="M55 9V1h8M55 9h8V1" /><path d="M72 5h10M77 0v10"/></g></g>
+  <rect class="d-flash" x="${SCR.x}" y="${SCR.y}" width="${SCR.w}" height="${SCR.h}" rx="4" fill="#fff" opacity="0"/>`, 504, 136)}
 ${hot('programming', 'The laptop: see my programming works', [508, 262, 196, 140], `
   <rect x="534" y="272" width="148" height="104" rx="7" fill="var(--deep)"/>
   ${editor(543, 281, 130, 86, 8.3)}
@@ -227,10 +223,17 @@ ${hot('contact', 'The phone: go to contact', [1110, 300, 62, 102], `
 const svg = $('svg', desk), hots = $$('.hot', svg);
 const peek = document.createElement('div'); peek.className = 'peek'; peek.setAttribute('aria-hidden', 'true'); desk.appendChild(peek);
 
-// the clock keeps real time, but only while the bench is on screen
-const hands = { h: $('.c-h', svg), m: $('.c-m', svg), s: $('.c-s', svg) };
+V2Sims.cad($('.cad', svg), SCR);
+
+// clock, digital time and calendar run on the visitor's own time, while the bench is on screen
+const hands = { h: $('.c-h', svg), m: $('.c-m', svg), s: $('.c-s', svg) }, digits = $('.c-d', svg), calBox = $('.d-cal', svg);
+let shownDay = '';
+$('.c-z', svg).textContent = 'Live, your time';
 function tick() {
-  const d = new Date(), s = d.getSeconds(), m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60;
+  const d = new Date(), day = d.toDateString();
+  digits.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(pad).join(':');
+  if (day !== shownDay) { shownDay = day; calBox.innerHTML = calendar(d); }
+  const s = d.getSeconds(), m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60;
   hands.h.setAttribute('transform', `rotate(${h * 30})`); hands.m.setAttribute('transform', `rotate(${m * 6})`); hands.s.setAttribute('transform', `rotate(${s * 6})`);
 }
 tick();
@@ -248,14 +251,16 @@ new IntersectionObserver(([e]) => {
   }, 1400);
 }, { threshold: .2 }).observe(desk);
 
-// the peek card shows the real projects of that category: photo if there is one, else its drawing
+// the peek card shows the real projects of that category: a photo, or the project's own scene playing
 const thumbs = c => PROJECTS.filter(p => p.cat === c).slice(0, 3)
-  .map(p => `<i>${p.img ? `<img src="${p.img}" alt="">` : COVER[p.cat]}</i>`).join('');
+  .map(p => p.sim ? `<i data-sim="${p.sim}"></i>` : `<i><img src="${p.img}" alt=""></i>`).join('');
+const play = (root, compact) => $$('[data-sim]', root).forEach(b => V2Sims.mount(b, b.dataset.sim, compact));
 function showPeek(h) {
   const c = h.dataset.cat, info = CATS[c], n = count(c);
   peek.innerHTML = c === 'contact'
     ? `<b>${info.name}</b><span>${info.note}</span><span class="go">Click to say hello →</span>`
     : `<b>${info.name}</b><span>${n} ${n === 1 ? 'project' : 'projects'} · ${info.note}</span><span class="pk-th">${thumbs(c)}</span><span class="pk-list">${PROJECTS.filter(p => p.cat === c).map(p => `<em>${p.title}</em>`).join('')}</span><span class="go">Click to see them ↓</span>`;
+  play(peek, true);
   const dr = desk.getBoundingClientRect(), r = h.getBoundingClientRect(), pw = peek.offsetWidth, ph = peek.offsetHeight;
   let x = r.left - dr.left + r.width / 2 - pw / 2, y = r.top - dr.top - ph - 14;
   x = Math.max(0, Math.min(dr.width - pw, x));
@@ -312,7 +317,7 @@ const items = PROJECTS.map((p, i) => {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'print pre'; b.dataset.cat = p.cat; b.dataset.cursor = 'Open';
   b.setAttribute('aria-label', `${p.title}, ${p.cat}. Open project`);
-  b.innerHTML = `<span class="p-in"><span class="pin"></span><span class="p-img"><i>${p.img ? `<img src="${p.img}" alt="" loading="lazy" draggable="false">` : COVER[p.cat]}</i></span><span class="p-cap">${p.title}<em>${CATS[p.cat].name} · ${p.year}</em></span></span>`;
+  b.innerHTML = `<span class="p-in"><span class="pin"></span><span class="p-img">${p.sim ? `<i data-sim="${p.sim}"></i>` : `<i><video src="${p.video}" poster="${p.img}" muted loop playsinline preload="none"></video></i>`}</span><span class="p-cap">${p.title}<em>${CATS[p.cat].name} · ${p.year}</em></span></span>`;
   wall.appendChild(b);
   return { p, i, el: b, jx: rnd() * 2 - 1, jy: rnd() * 2 - 1, r: (rnd() * 2 - 1) * 5 };
 });
@@ -337,6 +342,10 @@ function layout() {
   });
   wall.style.height = (Math.ceil(vis.length / cols) * rowH + 50) + 'px';
 }
+play(wall, true);
+// filmed projects play on their prints while those are on screen and no sheet covers them
+{ const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause(); }), { threshold: .25 });
+  $$('video', wall).forEach(v => seen.observe(v)); }
 const filter = layout;
 layout();
 let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(layout, 120); });
@@ -394,11 +403,12 @@ function fill(i) {
       <button class="btn ghost ov-next" type="button">Next project →</button>
     </div>
     <div class="ov-gal">
-      <figure class="ov-hero">${p.video ? `<video src="${p.video}" poster="${p.img}" muted loop playsinline autoplay preload="metadata"></video>`
-        : p.img ? `<img src="${p.img}" alt="${p.title}">` : `<i>${COVER[p.cat]}</i>`}</figure>
+      <figure class="ov-hero">${p.sim ? `<i data-sim="${p.sim}"></i>` : `<video src="${p.video}" poster="${p.img}" muted loop playsinline autoplay preload="metadata"></video>`}</figure>
+      ${p.sim ? `<p class="ov-hint">${V2Sims.hint(p.sim)}</p>` : ''}
       <div class="ov-stats">${p.stats.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
-      ${(p.more || []).map(m => `<figure class="ov-more"><img src="${m}" alt="" loading="lazy"></figure>`).join('')}
+      ${[...(p.sim && p.img ? [p.img] : []), ...(p.more || [])].map(m => `<figure class="ov-more"><img src="${m}" alt="" loading="lazy"></figure>`).join('')}
     </div>`;
+  play(ovIn, false);
   ov.setAttribute('aria-labelledby', 'ovTitle'); ov.removeAttribute('aria-label');
   $('.ov-next', ovIn).addEventListener('click', () => {
     ov.scrollTo({ top: 0, behavior: 'smooth' });

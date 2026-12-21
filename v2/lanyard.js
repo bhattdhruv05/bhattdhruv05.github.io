@@ -63,7 +63,7 @@ zone.addEventListener('pointermove', e => {
 zone.addEventListener('pointerleave', () => { mx = null; });
 
 // grab and swing: the strap points at the hand; let go and it swings back and settles
-const anchor = () => { const r = zone.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top }; };
+const anchor = () => { const r = zone.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + rig.offsetTop }; };
 card.addEventListener('pointerdown', e => {
   if (e.button !== 0 || e.target.closest('a,button')) return;
   drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, la: th, lt: performance.now() };
