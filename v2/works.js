@@ -6,11 +6,11 @@ const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [..
 const gearPath = (window.V2 && V2.gearPath) || (() => '');
 
 const CATS = {
-  design: { name: 'design', thing: 'the screen', note: 'CAD models, mechanisms and CAM' },
-  automation: { name: 'automation', thing: 'the robot arm', note: 'robot cells, grippers and inspection' },
-  programming: { name: 'programming', thing: 'the laptop', note: 'code, sensing and embedded devices' },
-  simulation: { name: 'simulation', thing: 'the test rig', note: 'FEA, forming and fatigue' },
-  contact: { name: 'contact', thing: 'the phone', note: 'say hello, I reply fast' },
+  design: { name: 'Design', thing: 'The screen', note: 'CAD models, mechanisms and CAM' },
+  automation: { name: 'Automation', thing: 'The robot arm', note: 'Robot cells, grippers and inspection' },
+  programming: { name: 'Programming', thing: 'The laptop', note: 'Code, sensing and embedded devices' },
+  simulation: { name: 'Simulation', thing: 'The test rig', note: 'FEA, forming and fatigue' },
+  contact: { name: 'Contact', thing: 'The phone', note: 'Say hello, I reply fast' },
 };
 const ORDER = ['design', 'automation', 'programming', 'simulation', 'contact'];
 // img: a still for the print and sheet; video: plays on the sheet when there is one
@@ -96,14 +96,14 @@ const desk = $('#desk'), deskWrap = $('.desk-wrap');
 // touch wording on screens without hover, mouse wording again from the first real mouse move
 // (embedded viewers and touch laptops report no hover even with a mouse)
 { const t = $('.desk-ask b', deskWrap), mouse = t.textContent;
-  if (!matchMedia('(hover: hover)').matches) t.textContent = 'tap the things on my bench to take a peek';
+  if (!matchMedia('(hover: hover)').matches) t.textContent = 'Tap the things on my bench to take a peek';
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') t.textContent = mouse; }, { passive: true }); }
 const ping = (x, y) => `<circle cx="${x}" cy="${y}" r="7" fill="var(--rust)" opacity=".35" class="d-ping"/><circle cx="${x}" cy="${y}" r="5" fill="var(--rust)"/>`;
 const hot = (cat, label, hit, body, px, py) =>
-  `<g class="hot" data-cat="${cat}" tabindex="0" role="button" aria-label="${label}" data-cursor="${cat === 'contact' ? 'say hi' : 'peek'}">
+  `<g class="hot" data-cat="${cat}" tabindex="0" role="button" aria-label="${label}" data-cursor="${cat === 'contact' ? 'Say hi' : 'Peek'}">
     <rect x="${hit[0]}" y="${hit[1]}" width="${hit[2]}" height="${hit[3]}" fill="transparent"/>${body}${ping(px, py)}</g>`;
 const today = new Date(), first = new Date(today.getFullYear(), today.getMonth(), 1).getDay();
-const month = today.toLocaleString('en', { month: 'short' }).toLowerCase();
+const month = today.toLocaleString('en', { month: 'short' });
 let cal = '';
 for (let i = 0; i < 35; i++) {
   const day = i - ((first + 6) % 7) + 1, x = 72 + (i % 7) * 15, y = 96 + Math.floor(i / 7) * 14;
@@ -241,8 +241,8 @@ const thumbs = c => PROJECTS.filter(p => p.cat === c).slice(0, 3)
 function showPeek(h) {
   const c = h.dataset.cat, info = CATS[c], n = count(c);
   peek.innerHTML = c === 'contact'
-    ? `<b>${info.name}</b><span>${info.note}</span><span class="go">click to say hello →</span>`
-    : `<b>${info.name}</b><span>${n} ${n === 1 ? 'project' : 'projects'} · ${info.note}</span><span class="pk-th">${thumbs(c)}</span><span class="pk-list">${PROJECTS.filter(p => p.cat === c).map(p => `<em>${p.title}</em>`).join('')}</span><span class="go">click to see them ↓</span>`;
+    ? `<b>${info.name}</b><span>${info.note}</span><span class="go">Click to say hello →</span>`
+    : `<b>${info.name}</b><span>${n} ${n === 1 ? 'project' : 'projects'} · ${info.note}</span><span class="pk-th">${thumbs(c)}</span><span class="pk-list">${PROJECTS.filter(p => p.cat === c).map(p => `<em>${p.title}</em>`).join('')}</span><span class="go">Click to see them ↓</span>`;
   const dr = desk.getBoundingClientRect(), r = h.getBoundingClientRect(), pw = peek.offsetWidth, ph = peek.offsetHeight;
   let x = r.left - dr.left + r.width / 2 - pw / 2, y = r.top - dr.top - ph - 14;
   x = Math.max(0, Math.min(dr.width - pw, x));
@@ -263,7 +263,7 @@ hots.forEach(h => {
 /* ---------- picks: the pill row above, and the numbered list under the bench ---------- */
 const pick = $('.pick'), legend = $('.desk-legend'), allBtn = $('.desk-all');
 pick.innerHTML = ['all', 'design', 'simulation', 'programming', 'automation'].map(c =>
-  `<button class="pk${c === 'all' ? ' on' : ''}" type="button" role="tab" aria-selected="${c === 'all'}" data-cat="${c}"><i>${pad(count(c))}</i>${c === 'all' ? 'all works' : c}</button>`).join('');
+  `<button class="pk${c === 'all' ? ' on' : ''}" type="button" role="tab" aria-selected="${c === 'all'}" data-cat="${c}"><i>${pad(count(c))}</i>${c === 'all' ? 'All works' : CATS[c].name}</button>`).join('');
 legend.innerHTML = ORDER.map((c, i) => `<button type="button" data-cat="${c}"><i>${i + 1}</i>${CATS[c].thing} · ${c}</button>`).join('');
 $('em', allBtn).textContent = `(${PROJECTS.length})`;
 $$('button', pick).forEach(b => b.addEventListener('click', () => choose(b.dataset.cat, false)));
@@ -287,7 +287,7 @@ function choose(cat, scroll) {
   hots.forEach(h => h.classList.toggle('on', h.dataset.cat === cat));
   $$('button', legend).forEach(b => b.classList.toggle('on', b.dataset.cat === cat));
   $$('button', pick).forEach(b => { const on = b.dataset.cat === cat; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
-  $('.gt').setAttribute('aria-label', cat === 'all' ? 'all works' : cat + ' works');
+  $('.gt').setAttribute('aria-label', cat === 'all' ? 'All works' : CATS[cat].name + ' works');
   filter();
   if (scroll) setTimeout(() => $('#wallHead').scrollIntoView({ behavior: 'smooth', block: 'start' }), 380);
 }
@@ -297,9 +297,9 @@ const wall = $('#wall');
 let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const items = PROJECTS.map((p, i) => {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'print pre'; b.dataset.cat = p.cat; b.dataset.cursor = 'open';
+  b.type = 'button'; b.className = 'print pre'; b.dataset.cat = p.cat; b.dataset.cursor = 'Open';
   b.setAttribute('aria-label', `${p.title}, ${p.cat}. Open project`);
-  b.innerHTML = `<span class="p-in"><span class="pin"></span><span class="p-img"><i>${p.img ? `<img src="${p.img}" alt="" loading="lazy" draggable="false">` : COVER[p.cat]}</i></span><span class="p-cap">${p.title}<em>${p.cat} · ${p.year}</em></span></span>`;
+  b.innerHTML = `<span class="p-in"><span class="pin"></span><span class="p-img"><i>${p.img ? `<img src="${p.img}" alt="" loading="lazy" draggable="false">` : COVER[p.cat]}</i></span><span class="p-cap">${p.title}<em>${CATS[p.cat].name} · ${p.year}</em></span></span>`;
   wall.appendChild(b);
   return { p, i, el: b, jx: rnd() * 2 - 1, jy: rnd() * 2 - 1, r: (rnd() * 2 - 1) * 5 };
 });
@@ -336,7 +336,7 @@ new IntersectionObserver(([e], o) => {
 const shuffle = $('.shuffle');
 shuffle.addEventListener('click', () => {
   const t = wall.classList.toggle('tidy');
-  shuffle.textContent = t ? 'scatter again' : 'tidy up';
+  shuffle.textContent = t ? 'Scatter again' : 'Tidy up';
   if (!t) items.forEach(it => { it.jx = rnd() * 2 - 1; it.jy = rnd() * 2 - 1; it.r = (rnd() * 2 - 1) * 5; });
   layout();
 });
@@ -372,13 +372,13 @@ function fill(i) {
   const p = PROJECTS[i], n = (i + 1) % PROJECTS.length;
   ovIn.innerHTML = `<div>
       <span class="secnum" aria-hidden="true">${pad(i + 1)}</span>
-      <p class="lbl">${p.cat}</p>
+      <p class="lbl">${CATS[p.cat].name}</p>
       <h2 id="ovTitle">${p.title}</h2>
       <p class="ov-sum">${p.sum}</p>
-      <div class="meta"><span>year</span><b>${p.year}</b><span>where</span><b>${p.where}</b><span>tools</span><b>${p.tools}</b><span>result</span><b>${p.result}</b></div>
+      <div class="meta"><span>Year</span><b>${p.year}</b><span>Where</span><b>${p.where}</b><span>Tools</span><b>${p.tools}</b><span>Result</span><b>${p.result}</b></div>
       <p>${p.how}</p>
-      <p class="ov-learn"><span>what I learned</span>${p.learned}</p>
-      <button class="btn ghost ov-next" type="button">next project →</button>
+      <p class="ov-learn"><span>What I learned</span>${p.learned}</p>
+      <button class="btn ghost ov-next" type="button">Next project →</button>
     </div>
     <div class="ov-gal">
       <figure class="ov-hero">${p.video ? `<video src="${p.video}" poster="${p.img}" muted loop playsinline autoplay preload="metadata"></video>`
