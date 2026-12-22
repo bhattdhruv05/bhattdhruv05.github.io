@@ -9,6 +9,7 @@ const rig = zone.querySelector('.lanyard'), card = zone.querySelector('.idcard')
 // ps: the card's twist on its ring (it turns a little edge-on as it swings, like a real badge)
 let th = 0, vth = 0, ph = 0, vph = 0, ps = 0, vps = 0, y = -150, vy = 0;
 const K = 22, C = 1.6, K2 = 60, C2 = 4.2, K3 = 26, C3 = 2.2, KY = 70, CY = 8.5;
+const STILL = document.documentElement.classList.contains('phone'); if (STILL) y = 0; // phones: the card hangs still and only flips
 let raf = 0, last = 0, dropped = false, drag = null, visible = false;
 
 function draw() {
@@ -35,7 +36,7 @@ function loop(now) {
   if (calm && !drag) { th = vth = ph = vph = ps = vps = y = vy = 0; draw(); raf = 0; return; }
   raf = requestAnimationFrame(loop);
 }
-const wake = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
+const wake = () => { if (!raf && !STILL) { last = performance.now(); raf = requestAnimationFrame(loop); } };
 draw();
 
 // first time the profile is on screen: drop, cushion, a small swing, then still
@@ -65,7 +66,7 @@ zone.addEventListener('pointerleave', () => { mx = null; });
 // grab and swing: the strap points at the hand; let go and it swings back and settles
 const anchor = () => { const r = zone.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + rig.offsetTop }; };
 card.addEventListener('pointerdown', e => {
-  if (e.button !== 0 || e.target.closest('a,button')) return;
+  if (STILL || e.button !== 0 || e.target.closest('a,button')) return;
   drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, la: th, lt: performance.now() };
   card.setPointerCapture(e.pointerId); wake();
 });
@@ -97,5 +98,6 @@ function flip() {
   flipBtns.forEach(b => b.setAttribute('aria-pressed', on));
   vth += on ? .4 : -.4; vph += on ? -1.4 : 1.4; vy += 60; wake();
 }
+if (STILL) card.addEventListener('click', e => { if (!e.target.closest('a,button')) flip(); });
 card.dataset.cursor = 'Drag · flip';
 })();

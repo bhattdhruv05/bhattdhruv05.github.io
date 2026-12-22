@@ -99,7 +99,7 @@ if (block) {
     wall = dodge.findIndex(o => o.x > from && o.s.textContent.trim());
     lifts = dodge.map((_, i) => lifts[i] || spring(330, 24));
   }
-  measure(); addEventListener('resize', () => requestAnimationFrame(measure)); document.fonts?.ready.then(measure);
+  let lastW = innerWidth; measure(); addEventListener('resize', () => { if (innerWidth === lastW) return; lastW = innerWidth; requestAnimationFrame(measure); }); document.fonts?.ready.then(measure);
 
   const at = () => Math.abs(S.goal - S.x) < .5 && Math.abs(S.v) < 1;
   const go = x => { S.goal = x; S.gaze = null; S.mood = {}; return at; };

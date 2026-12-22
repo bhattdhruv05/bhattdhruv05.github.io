@@ -3,7 +3,7 @@
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const root = document.documentElement;
+const root = document.documentElement, PHONE = root.classList.contains('phone');
 
 /* ---------- drawings (original, white or deep silhouettes; viewBox units) ---------- */
 const P = (body, vb = '0 0 40 60') => `<svg viewBox="${vb}" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
@@ -196,7 +196,7 @@ if (root.classList.contains('intro-on')) {
   ['pointerdown', 'wheel', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, skip, { once: true, passive: true }));
 } else requestAnimationFrame(() => requestAnimationFrame(build));
 
-/* ---------- cover parallax: continuous, eased toward the pointer (or phone tilt); sleeps off screen ---------- */
+/* ---------- cover parallax: continuous, eased toward the pointer; sleeps off screen, still on phones ---------- */
 const par = $$('[data-d]', stage);
 let heroOn = true;
 {
@@ -207,9 +207,8 @@ let heroOn = true;
     for (const el of par) { const d = +el.dataset.d; el.style.transform = `translate3d(${(cx * d * k).toFixed(2)}px,${(cy * d * k).toFixed(2)}px,0)`; }
     raf = heroOn ? requestAnimationFrame(loop) : 0;
   };
-  const wake = () => { if (!raf && heroOn) raf = requestAnimationFrame(loop); };
+  const wake = () => { if (!raf && heroOn && !PHONE) raf = requestAnimationFrame(loop); };
   addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; }, { passive: true });
-  addEventListener('deviceorientation', e => { if (e.gamma == null) return; tx = Math.max(-.5, Math.min(.5, e.gamma / 60)); ty = Math.max(-.5, Math.min(.5, (e.beta - 40) / 60)); });
   new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; stage.classList.toggle('paused', !heroOn); wake(); }).observe(stage);
   wake();
 }
@@ -242,7 +241,7 @@ const dot = $('.cursor-dot'), ring = $('.cursor-ring'), curText = $('.cursor em'
     if (Math.abs(mx - rx) + Math.abs(my - ry) > .1) raf = requestAnimationFrame(follow); else { raf = 0; lt = 0; }
   };
   addEventListener('pointermove', e => {
-    if (e.pointerType !== 'mouse') { cur.classList.add('gone'); return; }
+    if (e.pointerType !== 'mouse' || PHONE) { cur.classList.add('gone'); return; }
     if (!document.documentElement.classList.contains('mouse')) document.documentElement.classList.add('mouse');
     mx = e.clientX; my = e.clientY; cur.classList.remove('gone');
     dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
@@ -291,7 +290,7 @@ const dot = $('.cursor-dot'), ring = $('.cursor-ring'), curText = $('.cursor em'
     if (goal || inSince || Math.abs(v) > 2) raf = requestAnimationFrame(tick); else { v = 0; lt = 0; raf = 0; }
   };
   const go = () => { if (!raf) raf = requestAnimationFrame(tick); };
-  addEventListener('pointermove', e => { mouse = e.pointerType === 'mouse'; py = e.clientY; if (mouse) go(); }, { passive: true });
+  addEventListener('pointermove', e => { mouse = e.pointerType === 'mouse' && !PHONE; py = e.clientY; if (mouse) go(); }, { passive: true });
   addEventListener('pointerdown', () => { held = true; });
   addEventListener('pointerup', () => { held = false; });
   addEventListener('wheel', () => { quietUntil = performance.now() + 700; v = 0; inSince = 0; }, { passive: true });
@@ -385,6 +384,7 @@ function scrollFrame() {
   const max = root.scrollHeight - innerHeight, p = max > 0 ? scrollY / max : 0;
   bar.style.transform = `scaleX(${p.toFixed(4)})`;
   const vh = innerHeight;
+  if (PHONE) { sraf = 0; return; } // on phones the page only scrolls: no drift, no skew
   for (const n of nums) { const r = n.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) continue; n.style.transform = `translateY(${((r.top - vh / 2) * .04).toFixed(1)}px)`; }
   vel = scrollY - lastY; lastY = scrollY;
   skew += (Math.max(-5, Math.min(5, vel * .12)) - skew) * .14;

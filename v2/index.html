@@ -10,6 +10,8 @@
 <link rel="stylesheet" href="v2.css">
 <link rel="stylesheet" href="robot.css">
 <script>
+// phones and tablets get the calm version; a PC, also one with a touch screen, never does
+if (matchMedia('(max-width:760px)').matches || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches)) document.documentElement.classList.add('phone');
 (function(d){d.classList.replace('no-js','js');try{
   if(!location.hash&&scrollY<40)d.classList.add('intro-on')
 }catch(e){}})(document.documentElement)
@@ -76,7 +78,7 @@
           </div>
         </div>
       </div>
-      <p class="id-hint">Drag to swing · tap to flip</p>
+      <p class="id-hint"><span class="on-pc">Drag to swing · tap to flip</span><span class="on-phone">Tap the card to flip it</span></p>
     </div>
 
     <div class="about-mid">
@@ -145,7 +147,7 @@
     <button class="desk-all" type="button">Otherwise, <u>view all at once</u> <em></em> ↓</button>
   </div>
 
-  <div class="wall-head" id="wallHead"><span class="gn">2.0</span><div><h3 class="gt" data-letters>All works</h3><p class="gsub">Pick a category above to narrow it down · drag the prints around</p></div><button class="shuffle" type="button">Tidy up</button></div>
+  <div class="wall-head" id="wallHead"><span class="gn">2.0</span><div><h3 class="gt" data-letters>All works</h3><p class="gsub"><span class="on-pc">Pick a category above to narrow it down · drag the prints around</span><span class="on-phone">Tap a print to open the project</span></p></div><button class="shuffle" type="button">Tidy up</button></div>
   <div class="stats reveal" id="stats">
     <div><b data-count="7" data-count-of="projects">0</b><span>Projects</span></div>
     <div><b data-count="3">0</b><span>Internships and training</span></div>

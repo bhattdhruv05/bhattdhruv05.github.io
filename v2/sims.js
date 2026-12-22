@@ -505,7 +505,8 @@ function mount(boxEl, name, compact) {
     sc.draw(g, W, H, m.t, m.u, compact, m.state, dt);
   };
   if (!compact && sc.hint) {
-    const move = e => { const r = cv.getBoundingClientRect(); m.u = clamp((e.clientX - r.left) / r.width); };
+    let x0 = 0; // a finger scrubs only when it moves sideways, so scrolling past never makes the scene jump
+    const move = e => { if (e.pointerType === 'touch') { if (e.type === 'pointerdown') { x0 = e.clientX; return; } if (Math.abs(e.clientX - x0) < 10) return; } const r = cv.getBoundingClientRect(); m.u = clamp((e.clientX - r.left) / r.width); };
     cv.style.touchAction = 'pan-y'; cv.addEventListener('pointermove', move); cv.addEventListener('pointerdown', move); cv.addEventListener('pointerleave', () => { m.u = null; });
   }
   m.io = new IntersectionObserver(([e]) => { m.on = e.isIntersecting; if (m.on) { m.paint(.016); wake(); } }); m.io.observe(cv);
