@@ -116,8 +116,7 @@ html.mouse .h-desk{display:inline}html.mouse .h-touch{display:none}
 .s-fig .arm-a{transform-box:view-box;transform-origin:23px 47px;animation:armA 5s var(--ease) infinite}
 .s-fig .arm-b{transform-box:view-box;transform-origin:14px 26px;animation:armB 5s var(--ease) infinite}
 .s-fig .spin{transform-box:view-box;transform-origin:20px 20px;animation:spin 12s linear infinite}
-.s-fig .wave{transform-box:view-box;transform-origin:25px 18px;animation:wave 1.8s ease-in-out infinite}
-.s-fig .point{transform-box:view-box;transform-origin:39px 18px;animation:point 3.4s ease-in-out infinite}
+.s-fig .wave{transform-box:view-box;transform-origin:57.5px 38px;animation:wave 1.8s ease-in-out infinite}
 @keyframes armA{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(14deg)}}
 @keyframes armB{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(-22deg)}}
 @keyframes spin{to{transform:rotate(360deg)}}

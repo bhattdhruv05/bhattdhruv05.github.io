@@ -1,8 +1,12 @@
-/* The two robots: Pivot balances on one wheel on the 2025–2027 block, Tock walks the shelf below the clock. */
+/* The robots: Axel climbs the letters of the cover (or Pivot balances on the 2025–2027 block), Bolt stands on the shelf below the clock. */
 .pivot{position:absolute;left:0;bottom:100%;width:calc(var(--u) * var(--size));height:auto;margin-left:calc(var(--u) * var(--size) / -2);--size:20;overflow:visible;z-index:5;pointer-events:none;will-change:transform}
-.pivot .touch,.tock .touch{pointer-events:all;cursor:pointer}
-.pivot.off,.tock.off{visibility:hidden}
+.pivot .touch,.axel .touch,.bolt .touch{pointer-events:all;cursor:pointer}
+.pivot.off,.axel.off{visibility:hidden}
 /* the title row sits over the robot's track: let clicks through to it, and let its letters move */
 .s-row.dodge{pointer-events:none}
 .s-row.dodge span{display:inline-block}
 @media (max-width:760px){.pivot{--size:19}}
+.axel{position:absolute;left:0;top:0;width:calc(var(--u) * 20.600);height:auto;overflow:visible;z-index:5;pointer-events:none;will-change:transform}
+.axel .e{fill:#8ff0cf;transform-box:fill-box;transform-origin:center;transition:transform .07s}.axel .smile{fill:none;stroke:#8ff0cf;stroke-width:1.5;stroke-linecap:round;opacity:0}.axel .shut .e{transform:scaleY(.12)}.axel .glad .e{opacity:0}.axel .glad .smile{opacity:1}
+.bolt .smile,.bolt .lid{opacity:0}.bolt.glad .smile,.bolt.shut .lid{opacity:1}.bolt.glad .iris{opacity:0}
+@media (max-width:760px){.axel{width:calc(var(--u) * 24)}}

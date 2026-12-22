@@ -7,11 +7,49 @@ const root = document.documentElement;
 
 /* ---------- drawings (original, white or deep silhouettes; viewBox units) ---------- */
 const P = (body, vb = '0 0 40 60') => `<svg viewBox="${vb}" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
-// a standing person: head, shirt, legs; arms passed in as stroke paths
-const person = (arms, x = 0) => `<g transform="translate(${x} 0)"><circle cx="20" cy="7" r="4.6" stroke="none"/>
-  <path stroke="none" d="M14.6 14.2q5.4-2.6 10.8 0l1.9 19.2H12.7z"/>
-  <path stroke="none" d="M13.6 33h5.6l-.6 25h-3.5zM20.8 33h5.6l-1.5 25h-3.5z"/>
-  <path fill="none" stroke-width="2.8" d="${arms}"/></g>`;
+// people: jointed figures with real proportions (about 7.5 heads tall, 118 units from the ground to the hair).
+// Limbs are tapered between two joints, clothes and skin are flat colours, and whatever is further away is a shade darker.
+const HAIR = '#1b2224', SHADE = c => `color-mix(in srgb, ${c} 80%, #0c1c1f)`;
+const n1 = v => +v.toFixed(1);
+const limb = ([x1, y1], [x2, y2], r1, r2, c) => {
+  const d = Math.hypot(x2 - x1, y2 - y1), a = Math.atan2(y2 - y1, x2 - x1), k = Math.acos((r1 - r2) / d);
+  const p = (x, y, r, t) => `${n1(x + Math.cos(t) * r)} ${n1(y + Math.sin(t) * r)}`;
+  return `<path fill="${c}" d="M${p(x1, y1, r1, a + k)}A${r1} ${r1} 0 1 1 ${p(x1, y1, r1, a - k)}L${p(x2, y2, r2, a - k)}A${r2} ${r2} 0 0 1 ${p(x2, y2, r2, a + k)}Z"/>`;
+};
+const mid = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+// arm: sleeve to just past the elbow, bare forearm, hand with a thumb (thumb: which side it sits on)
+const arm = (sh, el, ha, top, skin, thumb = 1) => {
+  const w = mid(el, ha, .3), t = Math.atan2(ha[1] - el[1], ha[0] - el[0]) * 180 / Math.PI;
+  return limb(el, ha, 2.9, 2, skin) + `<g transform="translate(${ha}) rotate(${n1(t)})" fill="${skin}"><path d="M-1.500-2.200Q3-3.200 6.200-1.800 7.600 0 6.200 1.700 3 3-1.500 2.200Z"/><path d="M.500 ${thumb * 1.4}l3.400 ${thumb * 2.700}" fill="none" stroke="${skin}" stroke-width="1.900" stroke-linecap="round"/></g>`
+    + limb(el, w, 3.6, 3.3, top) + limb(sh, el, 4.6, 3.6, top);
+};
+// leg: thigh, calf and shoe; dir turns the shoe (0 = towards the viewer)
+const leg = (hip, kn, an, c, shoe, dir) => (dir
+  ? `<path fill="${shoe}" transform="translate(${an}) scale(${dir} 1)" d="M-3.600-1.500H3L9 2.300Q11 3.600 10.800 6H-3.800Z"/>`
+  : `<path fill="${shoe}" transform="translate(${an})" d="M-3.200-1.500H3.200L4.600 3.600Q4.800 6 2.600 6H-2.600Q-4.800 6-4.600 3.600Z"/>`)
+  + limb(kn, an, 4.4, 3, c) + limb(hip, kn, 6.1, 4.4, c);
+const HEAD = {
+  front: (skin, long) => `${long ? `<path fill="${HAIR}" d="M-7.600-8Q-8.600 3-6.800 6.500H6.800Q8.600 3 7.600-8Z"/>` : ''}<path fill="${SHADE(skin)}" d="M-2.900 2h5.800v8h-5.800z"/>
+    <path fill="${skin}" d="M-6.200-6.500Q-6.400 1-3.600 4 0 7.400 3.600 4 6.400 1 6.200-6.500 5-12 0-12T-6.200-6.500Z"/><circle cx="-6.300" cy="-3" r="1.400" fill="${skin}"/><circle cx="6.300" cy="-3" r="1.400" fill="${skin}"/>
+    <path fill="${HAIR}" d="${long ? 'M-7-3Q-8.600-13.800 0-14 8.600-13.800 7-3 6-7.500 1.500-9.500-4-8-7-3Z' : 'M-6.600-5Q-8-13 -1.500-13.800 7.600-14.400 6.700-5L5.700-7.800Q2-8.400-1-10-4-8.200-5.800-7.900Z'}"/>
+    <g fill="${HAIR}"><circle cx="-2.500" cy="-3.600" r=".8"/><circle cx="2.500" cy="-3.600" r=".8"/></g><path d="M-2.200 1.200Q0 3 2.200 1.200" fill="none" stroke="#7a3a22" stroke-width=".9" stroke-linecap="round"/>`,
+  side: (skin, long) => `<path fill="${SHADE(skin)}" d="M-4 0L2.400 2 2.800 10H-3.400Z"/>
+    <path fill="${skin}" d="M-4-10Q1-13.500 5-10 6.600-8 6.300-5.500L8.100-2.600 6.500-1.900 6.700.200 6.200 1.200Q6.400 4.600 3 4.600L-2 3.500-5-1Z"/>
+    <path fill="${HAIR}" d="${long ? 'M6-8.600Q4.600-14.600-2-14.200-9.200-13.400-8.800-5.500-8.600-.500-5 1.500L-2.600-.500-1.600-5.500Q2.600-6.500 6-8.600Z' : 'M6.300-8.200Q6-14.400-1.200-14.200-8.600-13.600-8-5.500-7.600-1-4.800 1L-3.200-1.500-2.600-5 -.200-5.400 .800-8Q4-7.600 6.300-8.200Z'}"/>${long ? `<circle cx="-9.500" cy="-9" r="3.700" fill="${HAIR}"/>` : ''}
+    <path fill="${skin}" d="M-2.700-4.200q2.200-1.600 2.700.600 0 2-1.800 2.500z"/><circle cx="4" cy="-4.600" r=".75" fill="${HAIR}"/>`,
+};
+// joints are absolute; "far" limbs are drawn first and darker. turn: 0 faces the viewer, 1 right, -1 left
+const human = ({ neck, hip, turn = 0, tilt = 0, skin, long, top, legs: c, shoes = HAIR, far, near, farLeg, nearLeg, extra = '', held = '' }) => {
+  const [nx, ny] = neck, [hx, hy] = hip, bend = Math.atan2(nx - hx, hy - ny) * 180 / Math.PI;
+  const torso = turn
+    ? `<g transform="translate(${hip}) rotate(${n1(bend)}) scale(${turn} 1)"><path fill="${top}" d="M-6.600 3C-8-9-10-22-8-31Q-6-38 0-39 5.500-38 7.600-29C8.600-20 6.600-9 6.600 3Z"/></g>`
+    : `<g transform="translate(${hip})"><path fill="${top}" d="M-9.600 3C-8.600-7-9.600-14-12.500-29Q-13.500-34.500-8-36.500L-3.200-39H3.200L8-36.500Q13.500-34.500 12.500-29C9.600-14 8.600-7 9.600 3Z"/><path d="M-3.400-39.200L0-33.500 3.400-39.200Z" fill="${SHADE(skin)}"/><path d="M-3.600-39.300L0-33.500 3.600-39.300M0-33.500V2" fill="none" stroke="#0c1c1f" stroke-opacity=".28" stroke-width="1"/></g>`;
+  const [fa, fl, na, nl] = [far, farLeg, near, nearLeg], sd = turn ? SHADE : x => x;
+  return `<g stroke="none">${turn && fa ? arm(...fa, SHADE(top), SHADE(skin), -turn) : ''}${leg(...fl, sd(c), sd(shoes), turn)}${leg(...nl, c, shoes, turn)}
+    ${turn ? '' : `<path fill="${c}" d="M${hx - 9.6} ${hy + 1}h19.200l.6 8L${hx} ${hy + 13}l-9.800-4z"/>`}${torso}
+    <g transform="translate(${nx} ${ny - 6.5}) scale(${turn || 1} 1) rotate(${tilt})">${HEAD[turn ? 'side' : 'front'](skin, long)}</g>${extra}
+    ${!turn && fa ? arm(...fa, top, skin, -1) : ''}${held}${na ? arm(...na, top, skin, turn || 1) : ''}</g>`;
+};
 const gearPath = (cx, cy, r, teeth, depth) => {
   let d = '';
   for (let i = 0; i < teeth * 2; i++) {
@@ -22,27 +60,38 @@ const gearPath = (cx, cy, r, teeth, depth) => {
   return d + 'Z';
 };
 const FIG = {
-  // pointing at a board that shows a gear
-  present: P(`<path stroke="none" d="M2 6h22v15H2z" opacity=".95"/><path fill="none" stroke-width="1.4" d="M6 21l-3.6 37M20 21l3.6 37M13 21v30M8 44h10"/>
-    <path stroke="none" fill="var(--paper)" d="${gearPath(13, 13.5, 5.2, 8, 1.4)}"/><circle cx="13" cy="13.5" r="1.6" stroke="none"/>
-    ${person('M15 18l-6 8M25.4 18l4 13', 14)}`, '0 0 56 60'),
-  // two people looking at a drawing together
-  pair: P(`${person('M15 18l-3 13M25 18l7 4', 0)}<path stroke="none" d="M31 18h12v9H31z" opacity=".9"/>${person('M15 18l-6 4M25 18l3 13', 26)}`, '0 0 66 60'),
+  // showing a drawing on a board
+  present: P(`<g stroke="none"><path fill="var(--steel)" d="M8 56L1 118h3.600L12 56zM44 56l7 62h-3.600L40 56zM24.500 56h3v50h-3z"/><rect x="0" y="10" width="52" height="48" rx="2" fill="var(--deep)"/><rect x="3" y="13" width="46" height="42" rx="1" fill="#fbfcfc"/>
+      <path fill="var(--teal)" d="${gearPath(20, 32, 12, 10, 2.8)}"/><circle cx="20" cy="32" r="4.200" fill="#fbfcfc"/><path fill="var(--orange)" d="${gearPath(37.5, 40, 7.5, 8, 2.1)}"/><circle cx="37.500" cy="40" r="2.500" fill="#fbfcfc"/></g>
+    ${human({ neck: [80, 21], hip: [80, 60], skin: '#c98d63', top: 'var(--teal)', legs: 'var(--deep)', shoes: 'var(--rust)',
+      far: [[69.5, 28], [60, 41], [50, 29]], near: [[90.5, 28], [97, 44], [89, 56]], farLeg: [[75.3, 62], [74, 88], [73, 112]], nearLeg: [[84.7, 62], [86.500, 88], [88, 112]],
+      held: '<g transform="rotate(-8 88 52)"><rect x="80" y="42" width="15" height="20" rx="1.500" fill="var(--rust)"/><path fill="#fbfcfc" d="M82 45h11v14.500H82z"/><path stroke="var(--steel)" stroke-width="1" d="M84 49h7M84 52h7M84 55h4.500"/></g>' })}`, '0 0 104 118'),
+  // two people going through a drawing together
+  pair: P(`${human({ neck: [31, 21], hip: [30, 60], turn: 1, tilt: 8, skin: '#c98d63', top: 'var(--cream)', legs: 'var(--deep)',
+      far: [[33, 29], [41, 44], [54, 39]], near: [[30, 29], [32, 47], [47, 49]], farLeg: [[31, 62], [37, 87], [38, 112]], nearLeg: [[29, 62], [29, 88], [23, 112]] })}
+    <g stroke="none" transform="rotate(-5 66 46)"><rect x="51" y="34" width="30" height="21" rx="1" fill="#dcebea"/><path fill="none" stroke="var(--teal)" stroke-width="1.200" d="M55 38h22v13H55zM55 44.500h9M70 38v13"/><circle cx="64" cy="44.500" r="3.400" fill="none" stroke="var(--rust)" stroke-width="1.200"/></g>
+    ${human({ neck: [101, 23], hip: [102, 61], turn: -1, tilt: 8, long: 1, skin: '#e0ac84', top: 'var(--gold)', legs: '#24494e',
+      far: [[100, 31], [92, 46], [80, 41]], near: [[102, 31], [99, 49], [84, 52]], farLeg: [[101, 63], [96, 88], [95, 112]], nearLeg: [[103, 63], [103, 88], [109, 112]] })}`, '8 0 114 118'),
   // collaborative robot arm
   robot: P(`<rect x="10" y="53" width="26" height="6" rx="1" stroke="none"/><rect x="15" y="45" width="16" height="9" rx="3" stroke="none"/>
     <g class="arm-a"><path fill="none" stroke-width="5.5" d="M23 47L14 26"/><circle cx="14" cy="26" r="4.4" stroke="none"/>
     <g class="arm-b"><path fill="none" stroke-width="4.5" d="M14 26L33 16"/><circle cx="33" cy="16" r="3.4" stroke="none"/>
     <path fill="none" stroke-width="2.2" d="M33 19v6M30 25h6M30 25v4M36 25v4"/></g></g><circle cx="23" cy="47" r="4.6" stroke="none"/>`, '0 0 46 60'),
-  // holding a big caliper
-  caliper: P(`${person('M14.5 18l-4 9 5 3M25.4 18l4 9-5 3', 0)}<g transform="translate(0 -2)"><path stroke="none" d="M4 28h32v3H4z"/><path stroke="none" d="M6 31h3v8l-3-2zM31 31h3v6l-3 2z"/></g>`),
-  // at a desk with a laptop showing a chart
-  laptop: P(`<path stroke="none" d="M0 36h46v2.4H0z"/><path fill="none" stroke-width="1.6" d="M4 38v20M42 38v20"/>
-    <path stroke="none" d="M22 24h18l-2 12H20z"/><path stroke="none" fill="var(--paper)" d="M25 33v-3h2v3zM28.5 33v-6h2v6zM32 33v-4h2v4z"/>
-    <circle cx="10" cy="12" r="4.4" stroke="none"/><path stroke="none" d="M5 19q5-3 10 0l2 17H4z"/><path stroke="none" d="M4 36h12l1 6h-6l-.6 16h-3.2z"/>
-    <path fill="none" stroke-width="2.6" d="M15 23l7 6"/>`, '0 0 46 60'),
+  // measuring with a giant caliper
+  caliper: P(`${human({ neck: [45, 21], hip: [45, 60], skin: '#8f5b3d', top: 'var(--cream)', legs: '#7fa5a6', shoes: 'var(--orange)',
+      far: [[34.5, 28], [24, 42], [29, 55]], near: [[55.5, 28], [66, 42], [61, 55]], farLeg: [[40.300, 62], [38.500, 88], [36, 112]], nearLeg: [[49.700, 62], [52, 88], [55, 112]],
+      extra: `<g><rect x="2" y="54" width="86" height="6.500" rx="1" fill="#e9eef0"/><path stroke="var(--deep)" stroke-width=".9" d="M${Array.from({ length: 15 }, (_, i) => `${32 + i * 3.6} 54v${i % 5 ? 2.2 : 3.8}`).join('M')}"/>
+        <path fill="#e9eef0" d="M2 60h9v20l-3.500 5L2 74zM5 54.500V44l6 7v3.500z"/><path fill="var(--orange)" d="M15 51.500h12.500V63H24v11l-5.500 11V63H15zM15 52V44l-3.200 7z"/><rect x="17" y="53.500" width="8.500" height="5" rx=".8" fill="var(--deep)"/></g>` })}`, '0 0 90 118'),
+  // at a desk, working on a laptop
+  laptop: P(`<g stroke="none"><path fill="var(--steel)" d="M32 82h5v28h-5z"/><path fill="var(--deep)" d="M22 118q2-8 12.500-8T47 118zM20 78h30q2 0 2 2.500T49 83H21q-3 0-3-2.500T20 78z"/><path fill="var(--steel)" d="M104 64h4v54h-4zM70 64h4v54h-4z"/></g>
+    ${human({ neck: [40, 34], hip: [34, 72], turn: 1, tilt: 6, skin: '#c98d63', top: 'var(--rust)', legs: 'var(--deep)', shoes: 'var(--orange)',
+      far: [[42, 42], [49, 57], [70, 56]], near: [[39, 42], [45, 59], [66, 57]], farLeg: [[36, 73], [63, 75], [65, 112]], nearLeg: [[34, 73], [60, 75], [56, 112]] })}
+    <g stroke="none"><path fill="var(--teal)" d="M52 61.500h62v3.500H52z"/><path fill="#9fb4b6" d="M64 59.300h30v2.200H63z"/><path fill="var(--deep)" d="M85 59.500L93 34h23l-8 25.500z"/><path fill="#dcebea" d="M88.500 57L94.800 36.500h17.600L106 57z"/><path fill="none" stroke="var(--rust)" stroke-width="1.700" d="M92.500 53l4-7 4 3.500 7-9.500"/></g>`, '14 10 104 108'),
   // waving with a speech bubble
-  hi: P(`${person('M14.6 18l-3 13M25.4 18l5-10', 0)}<path stroke="none" d="M28 0h16v10h-9l-4 4v-4h-3z"/>
-    <text x="36" y="7.6" text-anchor="middle" font-size="6.4" font-weight="800" font-style="italic" fill="var(--deep)" stroke="none" font-family="Inter,sans-serif">hi!</text>`, '0 0 46 60'),
+  hi: P(`${human({ neck: [34, 21], hip: [34, 60], tilt: 5, skin: '#c98d63', top: 'var(--orange)', legs: '#a9c0c1', shoes: 'var(--cream)',
+      far: [[23.500, 28], [13.500, 43], [23, 56]], farLeg: [[29.300, 62], [27.500, 88], [26, 112]], nearLeg: [[38.700, 62], [41, 88], [44, 112]] })}
+    <g class="wave" stroke="none">${arm([44.500, 28], [57.500, 38], [61, 20], 'var(--orange)', '#c98d63', -1)}</g>
+    <g stroke="none"><path fill="var(--cream)" d="M72-4h30q4 0 4 4v14q0 4-4 4H82l-8 7v-7h-2q-4 0-4-4V0q0-4 4-4z"/><text x="87" y="12" text-anchor="middle" font-size="14" font-weight="800" font-style="italic" fill="var(--deep)" font-family="Inter,sans-serif">hi!</text></g>`, '6 -4 102 122'),
   // a gear that turns slowly
   gear: P(`<g class="spin"><path stroke="none" d="${gearPath(20, 20, 18, 12, 3.4)}"/><circle cx="20" cy="20" r="6" stroke="none" fill="var(--deep)"/></g>`, '0 0 40 40'),
 };
@@ -63,12 +112,12 @@ const BLOCKS = [
 ];
 const FIGS = [
   // block, figure, colour, x, y, w, h (cover units)
-  ['B', 'pair', 'var(--cream)', 118, 64, 30, 20],
+  ['B', 'pair', 'var(--cream)', 126, 59.5, 23.4, 24.2],
   ['C', 'robot', 'var(--cream)', 64, 90, 18, 20],
-  ['D', 'present', 'var(--deep)', 183, 62, 30, 23],
-  ['E', 'caliper', 'var(--cream)', 127, 140, 16, 21],
-  ['F', 'laptop', 'var(--deep)', 60, 115, 22, 22],
-  ['G', 'hi', 'var(--cream)', 38, 166, 20, 21],
+  ['D', 'present', 'var(--deep)', 185.5, 57.5, 23.4, 26.5],
+  ['E', 'caliper', 'var(--cream)', 124.4, 133, 21.4, 28],
+  ['F', 'laptop', 'var(--deep)', 61.5, 113.4, 21.8, 22.6],
+  ['G', 'hi', 'var(--cream)', 38, 163.3, 20.4, 24.4],
   ['I', 'gear', 'var(--cream)', 245, 116, 16, 16],
 ];
 const U = n => `calc(var(--u) * ${n})`;
