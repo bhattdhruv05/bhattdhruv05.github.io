@@ -472,9 +472,9 @@ body,.ov{background-image:radial-gradient(circle,var(--bg) 1.5px,#c3ceda 1.8px,#
 .tool-card .lg{width:44px;height:44px;border-radius:10px}
 /* methods: coloured tags */
 
-.tags li:nth-child(6n+1){background:var(--rust)}.tags li:nth-child(6n+2){background:var(--teal)}
-.tags li:nth-child(6n+3){background:var(--orange);color:var(--deep)}.tags li:nth-child(6n+4){background:var(--deep)}
-.tags li:nth-child(6n+5){background:var(--gold);color:var(--deep)}.tags li:nth-child(6n+6){background:#008048}
+.tags li:nth-child(7n+1){background:var(--rust)}.tags li:nth-child(7n+2){background:var(--teal)}
+.tags li:nth-child(7n+3){background:var(--orange);color:var(--deep)}.tags li:nth-child(7n+4){background:var(--deep)}
+.tags li:nth-child(7n+5){background:var(--gold);color:var(--deep)}.tags li:nth-child(7n+6){background:#008048}.tags li:nth-child(7n+7){background:#4a6270}
 @media (min-width:761px){#about{padding-top:96px}.about{row-gap:30px}}
 @media (min-width:1101px){  .cv-wide{columns:2;column-gap:24px}.cv-wide h4{column-span:all}.cv-wide p{break-inside:avoid}}
 
@@ -533,8 +533,8 @@ body,.ov{background-image:radial-gradient(circle,var(--bg) 1.5px,#c3ceda 1.8px,#
 @media (max-width:760px){.stk:nth-child(2),.stk:nth-child(5),.stk:nth-child(6){display:none}}
 /* a paper page: the sheet shows its top, the enlarged view scrolls it at reading size */
 .ov-gal .ov-pics.page img{object-position:top;aspect-ratio:4/3}.big span{display:block;outline:0}.big.page{width:min(980px,96vw)}.big.page span{max-height:calc(92vh - 70px);overflow:auto;overscroll-behavior:contain}.big.page img{height:auto}@media(max-width:760px){.big.page img{width:200%;max-width:none}}
-/* methods in two full rows on wide screens: the empty item breaks the line after the seventh */
-@media (min-width:1340px){.tags{row-gap:4px}.tags::before{content:"";order:1;flex-basis:100%}.tags li:nth-child(n+8){order:2}}
+/* methods in two full rows on wide screens: the empty item breaks the line after the sixth */
+@media (min-width:1340px){.tags{row-gap:4px}.tags::before{content:"";order:1;flex-basis:100%}.tags li:nth-child(n+7){order:2}}
 /* the design process on a sheet: numbered steps in reading order */
 .ov-steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
 .ov-steps li{counter-increment:s;padding:16px 18px;border-radius:10px;background:#fff;box-shadow:var(--shadow-s)}.ov-steps li::before{content:counter(s);display:block;font-size:22px;font-weight:700;line-height:1.1;color:var(--rust)}

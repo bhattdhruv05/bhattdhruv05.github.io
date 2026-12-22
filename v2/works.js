@@ -28,7 +28,7 @@ const PROJECTS = [
     how: 'The scroll and radial guides move the three jaws together so the part is always centred. An ABB GoFa pick-and-place cell was then built in Siemens NX MCD, with part detection, conveyor stop logic and condition-based gripping, transfer and placement. Models trained on a supplied dataset of 12,212 cycles then predicted energy use and warned of slowdowns, and were checked on random and on later, unseen cycles.',
     learned: 'A gripper is part of a whole system: jaws, robot motion, sensors and sequence logic all have to agree before the cell handles parts reliably.',
     stats: [['12,212', 'production cycles analysed'], ['0.92', 'energy-model R², random split'], ['0.50', 'energy-model R², later unseen cycles'], ['0.75', 'slowdown-warning F1, later cycles']],
-    steps: { title: 'From problem statement to final concept', src: 'Design for Industry 4.0, deliverables 1 and 2 and the final report', list: [
+    steps: { title: 'Systematic design: from problem statement to final concept', src: 'Design for Industry 4.0, deliverables 1 and 2 and the final report', list: [
       ['Problem statement', 'Grip cylinders of different sizes, materials and surfaces. Three existing grippers and the customer needs were analysed first.'],
       ['Requirements', '26 in the final list, each traced to its source and marked as fixed, minimum or desired.'],
       ['Function structure', 'What the gripper has to do in four modes: calibration, standby, working and power loss.'],
