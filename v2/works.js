@@ -22,12 +22,12 @@ const PROJECTS = [
     tools: 'Siemens NX, NX MCD, ABB GoFa, Python, XGBoost', result: '12,212 production cycles analysed',
     img: M + 'gripper-cell.webp', video: M + 'gripper-cell.mp4', also: ['analytics', 'What the production data showed'],
     proof: { pics: [[M + 'gripper-cell.webp', 'Robot cell in Siemens NX MCD'], [O + 'gripper-exploded.webp', 'Exploded gripper assembly on the robot flange'], [M + 'gripper-mechanism.webp', 'Scroll plate and three jaws in CAD'], [O + 'gripper-sequence.webp', 'Operation sequence in NX MCD'], [O + 'gripper-energy.webp', 'Energy model, predicted against actual'], [O + 'gripper-features.webp', 'What drives the energy prediction']], what: 'CAD, simulation and model results',
-      rows: [['Dataset', '12,212 cycles, 10 gripper units, 35 variables'], ['Energy model', 'R² 0.92 on random cycles, 0.50 on later cycles, 0.62 on unseen units'], ['Cycle-time model', 'mean error 0.32 s on later cycles'], ['Fault detection', '2 of 2 faults found on two held-out grippers, recall 0.89, no false alarms']],
+      rows: [['Dataset', '12,212 cycles, 10 gripper units, 35 variables'], ['Energy model', 'R² 0.92 on random cycles, 0.50 on later cycles, 0.62 on unseen units'], ['Cycle-time model', 'mean error 0.32 s on later cycles'], ['Slowdown warning', 'F1 0.75 on later cycles: precision 0.77, recall 0.73'], ['Fault detection', '2 of 2 faults found on two held-out grippers, recall 0.89, no false alarms']],
       src: 'Design for Industry 4.0, data analytics report' },
     sum: 'A motor-driven three-jaw scroll gripper for cylindrical parts, taken from concept evaluation and CAD assembly through virtual commissioning of a robot cell and analysis of its production data.',
     how: 'The scroll and radial guides move the three jaws together so the part is always centred. An ABB GoFa pick-and-place cell was then built in Siemens NX MCD, with part detection, conveyor stop logic and condition-based gripping, transfer and placement. Models trained on a supplied dataset of 12,212 cycles then predicted energy use and warned of slowdowns, and were checked on random and on later, unseen cycles.',
     learned: 'A gripper is part of a whole system: jaws, robot motion, sensors and sequence logic all have to agree before the cell handles parts reliably.',
-    stats: [['12,212', 'production cycles analysed'], ['0.92', 'energy-model R², random split'], ['0.50', 'energy-model R², later unseen cycles'], ['0.71', 'slowdown-warning F1']] },
+    stats: [['12,212', 'production cycles analysed'], ['0.92', 'energy-model R², random split'], ['0.50', 'energy-model R², later unseen cycles'], ['0.75', 'slowdown-warning F1, later cycles']] },
   { cat: 'design', title: 'Automated spring insertion prototype', sim: 'spring', year: '2024', where: 'Elmex Controls · B.Tech project',
     tools: 'Solid Edge, pneumatics, guide rails', result: 'Roller-press concept for automatic insertion',
     img: M + 'spring-insertion.webp',
@@ -332,7 +332,7 @@ const items = PROJECTS.map((p, i) => {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'print pre'; b.dataset.cat = p.cat; b.dataset.cursor = 'Open';
   b.setAttribute('aria-label', `${p.title}, ${p.cat}. Open project`);
-  b.innerHTML = `<span class="p-in"><span class="pin"></span><span class="p-img">${p.sim ? `<i data-sim="${p.sim}"></i>` : `<i><video src="${p.video}" poster="${p.img}" muted loop playsinline preload="none"></video></i>${p.also ? `<i class="p-also" data-sim="${p.also[0]}"></i>` : ''}`}</span><span class="p-cap">${p.title}<em>${CATS[p.cat].name} · ${p.year}</em>${p.proof ? '<span class="p-proof" data-cursor="Proof">Proof of work →</span>' : ''}</span></span>`;
+  b.innerHTML = `<span class="p-in"><span class="pin"></span><span class="p-img">${p.sim ? `<i data-sim="${p.sim}"></i>` : `<i><video src="${p.video}" poster="${p.img}" muted loop playsinline preload="none"></video></i>${p.also ? `<i class="p-also" data-sim="${p.also[0]}"></i>` : ''}`}</span><span class="p-cap">${p.title}<em>${CATS[p.cat].name} · ${p.year}</em><span class="p-more${p.proof ? ' p-proof' : ''}">${p.proof ? 'Details &amp; proof' : 'More details'} →</span></span></span>`;
   wall.appendChild(b);
   return { p, i, el: b, jx: rnd() * 2 - 1, jy: rnd() * 2 - 1, r: (rnd() * 2 - 1) * 5 };
 });
