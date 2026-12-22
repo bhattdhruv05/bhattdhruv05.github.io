@@ -1,8 +1,7 @@
-/* Three small original robots.
-   Android (cover): silver and teal with a glowing visor. It walks along "mechanical", using the letters as stepping stones, and waves.
-   Pivot (cover, kept as the alternative, see HERO): an inverted pendulum on one wheel. It leans because it accelerates,
-   the wheel turns exactly as far as it rolls, and the letters of the title hop over its head.
-   Pip (bench shelf): a small round robot with two big rounded square eyes. It looks around, blinks, and is glad to see you.
+/* Two original robots for the cover, one at a time (see HERO).
+   Pivot: an inverted pendulum on one wheel. It leans because it accelerates, the wheel turns exactly as far as it rolls,
+   and the letters of the title hop over its head.
+   Android: silver and teal with a glowing visor. It walks along "mechanical", using the letters as stepping stones, and waves.
    Each has a "brain": a generator that yields until-conditions, so its routine reads top to bottom. */
 (() => {
 'use strict';
@@ -76,7 +75,7 @@ function animate(watch, step) {
 }
 
 /* =====================================================================  PIVOT  */
-const HERO = 'android'; // the robot on the cover: 'android' (walks on the letters) or 'pivot' (the first one, on one wheel)
+const HERO = 'pivot'; // the robot on the cover: 'android' (walks on the letters) or 'pivot' (the first one, on one wheel)
 const stage = $('#stage'), block = HERO === 'pivot' && stage && $('.s-year', stage)?.parentElement;
 if (block) {
   const svg = document.createElementNS(NS, 'svg');
@@ -377,72 +376,6 @@ if (line) {
       l.up.setAttribute('d', limb(x1, y1, ex, ey, 4.2, 2.9)); l.lo.setAttribute('d', limb(ex, ey, x2, y2, 3, 1.8)); T(l.jt, `translate(${f(ex)} ${f(ey)})`);
       const w = as > .3 ? 0 : l.s * 1.9; l.stripe.setAttribute('d', `M${f(x1 + (ex - x1) * .3 + w)} ${f(y1 + (ey - y1) * .3)}L${f(x1 + (ex - x1) * .72 + w * .8)} ${f(y1 + (ey - y1) * .72)}`);
       T(l.end, `translate(${f(x2)} ${f(y2)}) scale(${as < .3 ? .62 * l.s : dir} 1) rotate(${f(S.fall ? 30 : l.r)})`);
-    }
-  });
-}
-
-/* =====================================================================  PIP  */
-const desk = $('#desk'), plant = desk && $('.d-plant', desk);
-if (plant) {
-  const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'pip'); g.setAttribute('transform', 'translate(1055 226) scale(.96)');
-  const INK = '#17363b', RIM = '#8a3d0c', ORANGE = 'url(#pp-or)', TEAL = 'url(#pp-te)', W = 18.5, H = 20.5, R = 6.2;
-  const ball = (id, a, b, c) => `<radialGradient id="pp-${id}" cx=".34" cy=".18" r="1"><stop offset="0" stop-color="${a}"/><stop offset=".48" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
-  // an eye: a rounded square with an iris, two glints, and lids that carry the expression
-  const eyeG = s => `<g class="eye" transform="translate(${s * 12.2} -55.5)"><rect x="${-W / 2 - 1.2}" y="${-H / 2 - 1.2}" width="${W + 2.4}" height="${H + 2.4}" rx="${R + 1.2}" fill="${INK}"/><g clip-path="url(#pp-eye)"><rect x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}" fill="url(#pp-wh)"/>
-      <g class="iris"><rect x="-6.700" y="-7.300" width="13.400" height="14.600" rx="5" fill="#15626a"/><rect x="-5.700" y="-6.300" width="11.400" height="12.800" rx="4.200" fill="url(#pp-ir)"/><rect x="-3.700" y="-4.200" width="7.400" height="8.600" rx="3" fill="#0b1d20"/></g>
-      <g class="glint"><rect x="-5.300" y="-6" width="4.900" height="4.900" rx="1.800" fill="#fff"/><circle cx="3.500" cy="4.200" r="1.300" fill="#fff" opacity=".85"/></g>
-      <rect class="lid" x="-14" y="${-H / 2 - 24}" width="28" height="24" fill="#e87a24" stroke="${RIM}" stroke-width="1.200"/><ellipse class="cheek" cy="${H / 2 + 9}" rx="14" ry="8.500" fill="#f08a35" stroke="${RIM}" stroke-width="1.200"/></g></g>`;
-  const armG = s => `<g class="arm ${s}"><path fill="none" stroke="${INK}" stroke-width="5.400" stroke-linecap="round"/><path fill="none" stroke="#4d8f94" stroke-width="3.400" stroke-linecap="round"/><g class="mitt"><path d="M-3.800-1.500Q-4.200 6.500 0 7T3.800-1.500Q2.500-3.800 0-3.800T-3.800-1.500Z" fill="${ORANGE}" stroke="${RIM}" stroke-width=".9"/><path d="M-3.400.800q-3.400.400-3.200 3 1.800 1.600 4 .400" fill="${ORANGE}" stroke="${RIM}" stroke-width=".9"/></g></g>`;
-  g.innerHTML = `<defs>${ball('or', '#ffc98a', '#fb9038', '#c55a16')}${ball('te', '#83bdbf', '#3a7f85', '#1c484e')}<linearGradient id="pp-wh" x2="0" y2="1"><stop offset="0" stop-color="#cfdcde"/><stop offset=".4" stop-color="#fff"/></linearGradient><linearGradient id="pp-ir" x2="0" y2="1"><stop offset="0" stop-color="#1b6f77"/><stop offset="1" stop-color="#5cc4c0"/></linearGradient><clipPath id="pp-eye"><rect x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}" rx="${R}"/></clipPath></defs>
-    <ellipse class="shade" rx="21" ry="2.200" fill="#102b2f" opacity=".22"/>
-    <g class="all">${[-7.5, 7.5].map(x => `<path d="M${x}-13v8" stroke="${INK}" stroke-width="5"/><path d="M${x - 7} 0q-.700-7.400 6.800-7.400T${x + 7.300} 0z" fill="${ORANGE}" stroke="${RIM}" stroke-width=".9"/>`).join('')}
-      ${armG('l')}<path d="M-9.500-35.500Q0-38 9.500-35.500 15-30 14.200-19.500 13-9.500 0-9.500T-14.200-19.500Q-15-30-9.500-35.500Z" fill="${TEAL}" stroke="${INK}" stroke-width=".9"/><circle class="heart" cy="-22.500" r="3.400" fill="#ffd98a" stroke="${INK}" stroke-width=".9"/>
-      <g class="head"><rect x="-4.500" y="-39" width="9" height="6" rx="2" fill="${INK}"/><g class="twig"><path d="M0-74.500V-79" stroke="${INK}" stroke-width="1.700"/><circle cy="-80.500" r="2.700" fill="#ffd98a" stroke="${RIM}" stroke-width=".9"/></g>
-        ${[-31, 24.5].map(x => `<rect x="${x}" y="-61.500" width="6.500" height="13" rx="3.200" fill="${TEAL}" stroke="${INK}" stroke-width=".9"/>`).join('')}
-        <rect x="-27" y="-75.500" width="54" height="40.500" rx="15" fill="${ORANGE}" stroke="${RIM}" stroke-width="1"/><path d="M-19.500-70.500q6-2.600 15-2.700" stroke="#fff" stroke-width="2" opacity=".65" stroke-linecap="round" fill="none"/>
-        ${eyeG(-1)}${eyeG(1)}<path class="mouth" fill="#6d2c06" stroke="#6d2c06" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></g>
-      ${armG('r')}</g><rect class="touch" x="-34" y="-84" width="68" height="86" fill="transparent"/>`;
-  plant.parentNode.after(g);
-  const q = s => $(s, g), all = q('.all'), head = q('.head'), shade = q('.shade'), mouth = q('.mouth'), twig = q('.twig'), heart = q('.heart'), hit = q('.touch');
-  const eyes = [...g.querySelectorAll('.eye')].map((e, i) => ({ s: i ? 1 : -1, g: e, iris: $('.iris', e), glint: $('.glint', e), lid: $('.lid', e), cheek: $('.cheek', e) }));
-  const arms = [[-1, '.l'], [1, '.r']].map(([s, c]) => ({ s, p: [...g.querySelectorAll(`.arm${c}>path`)], mitt: q(`.arm${c} .mitt`), x: spring(140, 14, s * 20), y: spring(140, 14, -14) }));
-  const gx = spring(130, 19), gy = spring(130, 19), tilt = spring(90, 11), hop = spring(210, 13), glad = spring(130, 17), wide = spring(170, 14), lid = spring(420, 38, .05), bob = spring(120, 7);
-  const S = { look: null, joy: 0, wave: 0, wide: 0, tilt: 0 }; let seen = null, t = 0, next = 2, shut = 0, over = 0, y = 0, vy = 0;
-  const jump = v => { if (!y) { vy = v; hop.v -= 1.5; } };
-  function* hello() { S.look = { x: 0, y: 0 }; S.wide = 1; S.tilt = 0; jump(75); yield .5; S.wide = 0; S.joy = S.wave = 1; S.tilt = 6; yield 1.9; yield () => !over; S.wave = 0; yield .5; S.joy = S.tilt = 0; S.look = null; yield 1; }
-  function* cheer() { S.look = { x: 0, y: -.2 }; S.wave = 2; S.joy = 1; for (let i = 0; i < 3; i++) { jump(72); yield .1; yield () => !y; yield .1; } S.wave = 0; yield .7; S.joy = 0; S.look = null; yield () => !over; }
-  function* brain() {
-    for (;;) {
-      yield rnd(2.5, 4); S.look = { x: -.15, y: -1 }; S.tilt = -5; S.wide = .6; yield 1.6; S.wide = 0;      // looks up at the clock
-      S.look = { x: 1, y: .1 }; S.tilt = 7; yield 1.5; S.look = null; S.tilt = 0; yield rnd(3, 5);              // then at the plant
-      S.look = { x: -.9, y: .9 }; S.tilt = -7; yield 1.7; S.look = { x: 0, y: .1 }; S.joy = .7; yield .9; S.joy = S.tilt = 0; S.look = null; // and down at the bench
-    }
-  }
-  const mind = runner(brain); mind.swap((function* () { yield 1.1; yield* hello(); })()); // greets once when the desk first comes into view
-  hit.addEventListener('pointerenter', () => { over = 1; mind.swap(hello()); }); hit.addEventListener('pointerleave', () => { over = 0; });
-  hit.addEventListener('pointerdown', () => { mind.swap(cheer()); });
-  hit.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') over = 0; });
-  animate(desk, (dt, paint) => {
-    t += dt; mind.step(dt); if (paint) seen = pointerFrom(g, innerWidth * .28);
-    if (vy || y) { vy -= 620 * dt; y += vy * dt; if (y <= 0) { y = 0; hop.v -= Math.min(4, -vy / 28); bob.v += 40; vy = 0; } }
-    const l = S.look || seen || { x: Math.sin(t * .5) * .35, y: 0 }, lx = gx.to(l.x, dt), ly = gy.to(l.y, dt);
-    const sq = hop.to(clamp(vy / 700, -.1, .12), dt), jy = clamp(glad.to(S.joy, dt), 0, 1), wd = wide.to(S.wide, dt), tl = tilt.to(S.tilt + lx * 3 + (S.wave ? Math.sin(t * 5.5) * 3 : 0), dt), bb = bob.to(-tl * .8, dt);
-    if ((next -= dt) < 0) { shut = .12; next = Math.random() < .25 ? .28 : rnd(1.8, 4.5); } shut -= dt;
-    const ld = lid.to(shut > 0 ? 1.02 : S.wide ? -.02 : .05 + Math.max(0, ly) * .12 - jy * .04, dt);
-    for (const a of arms) { const w = S.wave === 2 || S.wave && a.s > 0; a.x.to(w ? 38 + Math.sin(t * 12) * (S.wave === 2 ? 1.5 : 4) : 20 + jy * 2, dt); a.y.to(w ? -50 : -14 - jy * 3 - Math.min(10, y * .6) + Math.sin(t * 2 + a.s) * .5, dt); }
-    if (!paint) return;
-    T(all, `translate(0 ${f(-y)}) scale(${f(1 - sq * .7)} ${f(1 + sq + Math.sin(t * 2.2) * .006)})`); T(shade, `scale(${f(1 - y / 45)} 1)`);
-    T(head, `translate(${f(lx * 1.6)} ${f(ly * 1.2 - wd * 1.5)}) rotate(${f(tl)} 0 -37)`); T(twig, `rotate(${f(bb)} 0 -74)`); heart.style.fill = jy > .5 ? '#fff0c4' : '';
-    for (const e of eyes) {
-      T(e.g, `translate(${f(e.s * 12.2 + lx * 1.5)} ${f(-55.5 + ly * 1.3)}) scale(${f(1 + wd * .06)} ${f(1 + wd * .09)})`);
-      T(e.iris, `translate(${f(lx * 3.6)} ${f(ly * 3.6 - jy)}) scale(${f(1 + wd * .06 + jy * .06)})`); T(e.glint, `translate(${f(lx * 2.6)} ${f(ly * 2.6 - jy)})`);
-      T(e.lid, `rotate(${f(e.s * (4 - jy * 4) * (1 - clamp(ld, 0, 1)))}) translate(0 ${f(ld * H)})`); T(e.cheek, `translate(0 ${f(-jy * 7)})`);
-    }
-    const mw = 3.6 + jy * 2, my = -40.8 + ly * .8, mx = lx * 1.6; // a small smile that opens when it is glad
-    mouth.setAttribute('d', `M${f(mx - mw)} ${f(my)}Q${f(mx)} ${f(my + 2 + jy * 4.500)} ${f(mx + mw)} ${f(my)}Q${f(mx)} ${f(my + 2 - jy * 1.200)} ${f(mx - mw)} ${f(my)}Z`);
-    for (const a of arms) {
-      const sx = a.s * 12.5, sy = -30.5, x = a.s * a.x.x, yy = a.y.x, up = clamp((-yy - 16) / 34, 0, 1), cx = a.s * (21 + up * 9), cy = sy + 1 + up * 7;
-      a.p.forEach(p => p.setAttribute('d', `M${sx} ${sy}Q${f(cx)} ${f(cy)} ${f(x)} ${f(yy)}`)); T(a.mitt, `translate(${f(x)} ${f(yy)}) rotate(${f(Math.atan2(yy - cy, x - cx) * 180 / Math.PI - 90)}) scale(${-a.s} 1)`);
     }
   });
 }
