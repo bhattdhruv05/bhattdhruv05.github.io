@@ -1,8 +1,8 @@
-/* Portfolio v2, draft. Same flow and motion as the reference, rebuilt from scratch in Dhruv's palette. */
+/* The page: cover, profile, bench, prints wall, project sheets, contact. */
 
-@font-face{font-family:"Barlow Condensed";font-weight:900;font-display:swap;src:url("../assets/fonts/barlow-condensed-900.woff2") format("woff2")}
-@font-face{font-family:Inter;font-weight:300 500;font-display:swap;src:url("../assets/fonts/inter-400.woff") format("woff")}
-@font-face{font-family:Inter;font-weight:600 800;font-display:swap;src:url("../assets/fonts/inter-700.woff") format("woff")}
+@font-face{font-family:"Barlow Condensed";font-weight:900;font-display:swap;src:url("assets/fonts/barlow-condensed-900.woff2") format("woff2")}
+@font-face{font-family:Inter;font-weight:300 500;font-display:swap;src:url("assets/fonts/inter-400.woff") format("woff")}
+@font-face{font-family:Inter;font-weight:600 800;font-display:swap;src:url("assets/fonts/inter-700.woff") format("woff")}
 
 :root{
   --bg:#edf1f4; --paper:#fff; --cream:#fbfcfc; --sand:#e9edec;

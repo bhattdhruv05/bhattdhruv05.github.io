@@ -1,4 +1,4 @@
-/* Portfolio v2, draft: cover, opening, cursor, parallax, scroll layer, reveals.
+/* cover, opening, cursor, parallax, scroll layer, reveals.
    One rule set for all motion: --ease for arrivals, 45 ms stagger unit, motion stays on for everyone, as on the reference site. */
 (() => {
 'use strict';

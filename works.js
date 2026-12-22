@@ -16,7 +16,7 @@ const ORDER = ['design', 'automation', 'programming', 'simulation', 'contact'];
 // sim: a scene in sims.js, plays on the print and leads the sheet; video: the same for filmed projects; img: a still;
 // also: a second scene below the lead; proof: the original CAD views and
 // screenshots, and figures with the report they come from (scan: a light beam over a recreated picture; page: a paper page, read by scrolling)
-const M = '../assets/high-res/', O = M + 'originals/';
+const M = 'assets/high-res/', O = M + 'originals/';
 const PROJECTS = [
   { cat: 'automation', id: 'gripper', title: 'Smart gripper and robot cell simulation', year: '2026', where: 'TU Clausthal · Design for Industry 4.0',
     tools: 'Siemens NX, NX MCD, ABB GoFa, Python, XGBoost', result: '12,212 production cycles analysed',

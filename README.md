@@ -18,7 +18,7 @@ Mechanical engineer studying for an M.Sc. in Intelligent Manufacturing at TU Cla
 
 ## Built with
 
-Plain HTML, CSS and JavaScript with no build step. Animations use [Motion](https://motion.dev/) 14.14.0, checked in under `assets/vendor/motion`. Fonts are self-hosted under `assets/fonts` with their OFL licences.
+Plain HTML, CSS and JavaScript with no build step. The cover, bench, robots and project animations are hand-written SVG and canvas. Fonts are self-hosted under `assets/fonts` with their OFL licences.
 
 ## Run locally
 
