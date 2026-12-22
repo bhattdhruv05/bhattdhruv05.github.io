@@ -76,11 +76,11 @@ const PROJECTS = [
     learned: 'Detecting a feature is only half of inspection: it also has to accept good parts, and production evidence is what tunes the checks.',
     stats: [['4', 'camera views'], ['OK / NOT OK', 'automatic classification']] },
   { cat: 'simulation', title: 'Copper alloy notch support modelling', sim: 'copper', year: '2026', where: 'TU Clausthal · Interdisciplinary Research Project',
-    tools: 'FEA, DIN 50100, FKM guideline', result: 'Model R² 0.953, graded 1.0',
+    tools: 'FEA, DIN 50100, FKM guideline', result: 'Preliminary model, R² 0.953 on four points; graded 1.0',
     sum: 'An FKM-compatible model that estimates how much notch support copper alloys give under cyclic loading, turned into a design chart and spreadsheet.',
     how: 'Fatigue tests on smooth and notched specimens were evaluated with the DIN 50100 staircase method, fatigue notch factors calculated, and stress concentrations checked with finite-element analysis. The model links notch support to tensile strength and the stress gradient at the notch, and the calibrated relationship became a chart for estimating the support factor from alloy strength and geometry.',
     learned: 'Peak elastic stress at a notch does not describe fatigue strength on its own; test data and FEA have to agree before a model can be calibrated.',
-    stats: [['0.953', 'model R² (RMSE 0.033)'], ['4', 'copper-alloy groups, Rm 300–675 MPa'], ['0.104 / 864', 'calibrated aG / bG (MPa)']] },
+    stats: [['0.953', 'preliminary model R², fitted to four points'], ['4', 'copper-alloy groups, Rm 300–675 MPa'], ['0.104 / 864', 'preliminary aG / bG (MPa)']] },
 ];
 const count = c => c === 'all' ? PROJECTS.length : PROJECTS.filter(p => p.cat === c).length;
 const pad = n => String(n).padStart(2, '0');
