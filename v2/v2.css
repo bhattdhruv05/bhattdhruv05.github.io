@@ -552,7 +552,8 @@ body,.ov{background-image:radial-gradient(circle,var(--bg) 1.5px,#c3ceda 1.8px,#
   .phone .stage{width:122%;margin:0 -11%}
   .phone .desk{margin:0 -10px}
   .phone .wall-head{margin-top:44px}.phone .hero{padding-bottom:44px}.phone .about{margin-top:-20px}
-  .phone .desk-ask{font-size:14px}.phone .desk-ask i{display:none}
+  .phone .ways{grid-template-columns:repeat(2,minmax(0,1fr))}.phone .way{overflow-wrap:anywhere}
+  .phone .desk-ask{font-size:14px;text-align:center}.phone .desk-ask i{display:none}
   /* project sheet: title and summary, then the animation, then the details, and Next project last */
   .phone .ov-in{display:flex;flex-direction:column;gap:0;align-items:stretch}.phone .ov-in>div:first-child{display:contents}
   .phone .ov-gal{order:1;margin:20px 0 26px}.phone .ov-in :is(.meta,.ov-sum~p){order:2}.phone .ov-next{order:3;align-self:center}
