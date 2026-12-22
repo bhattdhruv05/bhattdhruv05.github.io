@@ -1,6 +1,6 @@
 /* The cover robot: Pivot balances on the 2025–2027 block (or the android walks on the letters). */
 .pivot{position:absolute;left:0;bottom:100%;width:calc(var(--u) * var(--size));height:auto;margin-left:calc(var(--u) * var(--size) / -2);--size:20;overflow:visible;z-index:5;pointer-events:none;will-change:transform}
-.pivot .touch,.android .touch{pointer-events:all;cursor:pointer}
+.pivot .touch,.android .touch,.unit .touch{pointer-events:all;cursor:pointer}
 .pivot.off,.android.off{visibility:hidden}
 /* the title row sits over the robot's track: let clicks through to it, and let its letters move */
 .s-row.dodge{pointer-events:none}
