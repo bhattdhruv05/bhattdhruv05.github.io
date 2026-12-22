@@ -24,10 +24,17 @@ const PROJECTS = [
     proof: { pics: [[M + 'gripper-cell.webp', 'Robot cell in Siemens NX MCD'], [O + 'gripper-exploded.webp', 'Exploded gripper assembly on the robot flange'], [M + 'gripper-mechanism.webp', 'Scroll plate and three jaws in CAD'], [O + 'gripper-sequence.webp', 'Operation sequence in NX MCD'], [O + 'gripper-energy.webp', 'Energy model, predicted against actual'], [O + 'gripper-features.webp', 'What drives the energy prediction']],
       rows: [['Dataset', '12,212 cycles, 10 gripper units, 35 variables'], ['Energy model', 'R² 0.92 on random cycles, 0.50 on later cycles, 0.62 on unseen units'], ['Cycle-time model', 'mean error 0.32 s on later cycles'], ['Slowdown warning', 'F1 0.75 on later cycles: precision 0.77, recall 0.73'], ['Fault detection', '2 of 2 faults found on two held-out grippers, recall 0.89, no false alarms']],
       src: 'Design for Industry 4.0, data analytics report' },
-    sum: 'A motor-driven three-jaw scroll gripper for cylindrical parts, taken from concept evaluation and CAD assembly through virtual commissioning of a robot cell and analysis of its production data.',
+    sum: 'A motor-driven three-jaw scroll gripper for cylindrical parts, taken from a problem statement and 26 requirements through concept selection and CAD to virtual commissioning of a robot cell and analysis of its production data.',
     how: 'The scroll and radial guides move the three jaws together so the part is always centred. An ABB GoFa pick-and-place cell was then built in Siemens NX MCD, with part detection, conveyor stop logic and condition-based gripping, transfer and placement. Models trained on a supplied dataset of 12,212 cycles then predicted energy use and warned of slowdowns, and were checked on random and on later, unseen cycles.',
     learned: 'A gripper is part of a whole system: jaws, robot motion, sensors and sequence logic all have to agree before the cell handles parts reliably.',
-    stats: [['12,212', 'production cycles analysed'], ['0.92', 'energy-model R², random split'], ['0.50', 'energy-model R², later unseen cycles'], ['0.75', 'slowdown-warning F1, later cycles']] },
+    stats: [['12,212', 'production cycles analysed'], ['0.92', 'energy-model R², random split'], ['0.50', 'energy-model R², later unseen cycles'], ['0.75', 'slowdown-warning F1, later cycles']],
+    steps: { title: 'From problem statement to final concept', src: 'Design for Industry 4.0, deliverables 1 and 2 and the final report', list: [
+      ['Problem statement', 'Grip cylinders of different sizes, materials and surfaces. Three existing grippers and the customer needs were analysed first.'],
+      ['Requirements', '26 in the final list, each traced to its source and marked as fixed, minimum or desired.'],
+      ['Function structure', 'What the gripper has to do in four modes: calibration, standby, working and power loss.'],
+      ['Idea trees', 'Five sub-functions, each expanded into four possible solutions.'],
+      ['Morphological box', 'All 20 solutions in one table, combined into two complete concepts.'],
+      ['Concept evaluation', 'Both concepts compared against the requirements. The three-jaw scroll gripper was selected and built in CAD.']] } },
   { cat: 'design', title: 'Automated spring insertion prototype', sim: 'spring', year: '2024', where: 'Elmex Controls · B.Tech project',
     tools: 'Solid Edge, pneumatics, guide rails', result: 'Roller-press concept for automatic insertion',
     img: M + 'spring-insertion.webp',
@@ -443,6 +450,7 @@ function fill(i, real) {
       ${p.proof ? `<div class="ov-proof" hidden>${p.proof.pics ? `<div class="ov-pics${p.proof.pics.length === 1 ? ' one' : ''}${p.proof.page ? ' page' : ''}">${p.proof.pics.map(([f, c], k) => `<figure><button type="button" data-k="${k}" data-cursor="Enlarge" aria-label="Enlarge: ${c}"><img src="${f}" alt="${c}" loading="lazy">${p.proof.scan ? '<span class="scan"></span>' : ''}</button><figcaption>${c}</figcaption></figure>`).join('')}</div>` : ''}
         <dl class="ov-rec">${p.proof.rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="ov-hint">Source: ${p.proof.src}.</p></div>` : ''}
       <div class="ov-stats">${p.stats.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
+      ${p.steps ? `<h3 class="ov-sub">${p.steps.title}</h3><ol class="ov-steps">${p.steps.list.map(([h, t]) => `<li><b>${h}</b><span>${t}</span></li>`).join('')}</ol><p class="ov-hint">Source: ${p.steps.src}.</p>` : ''}
       ${p.also ? `<h3 class="ov-sub">${p.also[1]}</h3><figure class="ov-hero"><i data-sim="${p.also[0]}"></i></figure><p class="ov-hint">${V2Sims.hint(p.also[0])}</p>` : ''}
     </div>`;
   play(ovIn, false);

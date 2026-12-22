@@ -151,8 +151,8 @@ html.mouse .h-desk{display:inline}html.mouse .h-touch{display:none}
 .in [data-letters] .w span,[data-letters].in .w span{transform:none;opacity:1}
 
 /* ---------- 01 profile ---------- */
-.about{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.45fr) minmax(330px,1.3fr);grid-template-areas:"head head head" "badge mid tools" "badge cv cv";grid-template-rows:auto auto 1fr;gap:clamp(24px,3vw,56px);align-items:start}
-.about>.sec-head{grid-area:head;margin:0}.about-mid{grid-area:mid}.tools-col{grid-area:tools}
+.about{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.45fr) minmax(330px,1.3fr);grid-template-areas:"head head head" "badge mid tools" "badge cv cv" "methods methods methods";grid-template-rows:auto auto 1fr auto;gap:clamp(24px,3vw,56px);align-items:start}
+.about>.sec-head{grid-area:head;margin:0}.about-mid{grid-area:mid}.tools-col{grid-area:tools}.methods{grid-area:methods}
 .badge-col{position:relative;grid-area:badge}
 .lanyard-zone{position:relative;height:610px;touch-action:pan-y;clip-path:inset(4px -300px -300px -300px);--uni:#008048;--uni-d:#00613a;--uni-g:#313131}
 .hook{position:absolute;left:50%;top:4px;z-index:4;width:132px;height:12px;margin-left:-66px;border-radius:4px;background:var(--deep);box-shadow:0 5px 8px -3px rgba(25,60,65,.45)}
@@ -197,7 +197,7 @@ html.mouse .h-desk{display:inline}html.mouse .h-touch{display:none}
 .cv{grid-area:cv;display:grid;grid-template-columns:1fr 1.9fr 1fr;padding-top:22px;border-top:1px solid var(--line);gap:clamp(18px,3vw,40px)}
 .cv h4{margin:18px 0 8px;font-size:14px;color:var(--deep)}.cv h4:first-child{margin-top:0}
 .cv p{margin:0 0 12px;font-size:13.5px;line-height:1.5}.cv p span{color:var(--label);font-size:12.5px;white-space:normal}
-.tools-col h4{margin:0 0 10px;font-size:14px;color:var(--deep)}
+.tools-col h4,.methods h4{margin:0 0 10px;font-size:14px;color:var(--deep)}
 .logos{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:22px}
 .lg{position:relative;width:50px;height:50px;border-radius:12px;background:#fff;box-shadow:var(--shadow-s);display:grid;place-items:center;font:800 15px/1 var(--body);color:#fff;
   transition:transform .45s cubic-bezier(.3,1.6,.5,1),box-shadow .4s}
@@ -206,7 +206,7 @@ html.mouse .h-desk{display:inline}html.mouse .h-touch{display:none}
   opacity:0;transform:translateY(4px);transition:opacity .25s,transform .35s var(--ease);pointer-events:none;z-index:5}
 .lg:hover .lg-t,.lg:focus-visible .lg-t{opacity:1;transform:none}
 .tags{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
-.tags li{padding:6px 12px;border:none;border-radius:30px;font-size:12.5px;background:#fff;transition:transform .3s var(--ease),border-color .3s;color:#fff;font-weight:600}
+.tags li{flex:1 0 auto;text-align:center;padding:8px 14px;border:none;border-radius:30px;font-size:12.5px;background:#fff;transition:transform .3s var(--ease),border-color .3s;color:#fff;font-weight:600}
 .tags li:hover{transform:translateY(-2px);border-color:var(--deep)}
 
 /* ---------- 02 works ---------- */
@@ -362,7 +362,7 @@ html.mouse .h-desk{display:inline}html.mouse .h-touch{display:none}
 
 /* ---------- small screens ---------- */
 @media (max-width:1100px){
-  .about{grid-template-columns:minmax(240px,1fr) minmax(0,1.6fr);grid-template-areas:"head head" "badge mid" "badge tools" "cv cv";grid-template-rows:auto auto 1fr auto}
+  .about{grid-template-columns:minmax(240px,1fr) minmax(0,1.6fr);grid-template-areas:"head head" "badge mid" "badge tools" "cv cv" "methods methods";grid-template-rows:auto auto 1fr auto auto}
 }
 @media (max-width:760px){
   .nav a i{display:none}.nav{gap:16px}
@@ -370,7 +370,7 @@ html.mouse .h-desk{display:inline}html.mouse .h-touch{display:none}
   .hero{min-height:auto;padding:84px 14px 56px}
   .stage{width:100%}
   .hint{bottom:14px;font-size:10px;letter-spacing:.3em}
-  .about{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "badge" "mid" "tools" "cv";grid-template-rows:none}
+  .about{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "badge" "mid" "tools" "cv" "methods";grid-template-rows:none}
   .cv{grid-template-columns:minmax(0,1fr)}
   .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ov-in{grid-template-columns:minmax(0,1fr)}
@@ -533,3 +533,10 @@ body,.ov{background-image:radial-gradient(circle,var(--bg) 1.5px,#c3ceda 1.8px,#
 @media (max-width:760px){.stk:nth-child(2),.stk:nth-child(5),.stk:nth-child(6){display:none}}
 /* a paper page: the sheet shows its top, the enlarged view scrolls it at reading size */
 .ov-gal .ov-pics.page img{object-position:top;aspect-ratio:4/3}.big span{display:block;outline:0}.big.page{width:min(980px,96vw)}.big.page span{max-height:calc(92vh - 70px);overflow:auto;overscroll-behavior:contain}.big.page img{height:auto}@media(max-width:760px){.big.page img{width:200%;max-width:none}}
+/* methods in two full rows on wide screens: the empty item breaks the line after the seventh */
+@media (min-width:1340px){.tags{row-gap:4px}.tags::before{content:"";order:1;flex-basis:100%}.tags li:nth-child(n+8){order:2}}
+/* the design process on a sheet: numbered steps in reading order */
+.ov-steps{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0;padding:0;list-style:none;counter-reset:s}
+.ov-steps li{counter-increment:s;padding:16px 18px;border-radius:10px;background:#fff;box-shadow:var(--shadow-s)}.ov-steps li::before{content:counter(s);display:block;font-size:22px;font-weight:700;line-height:1.1;color:var(--rust)}
+.ov-steps b{display:block;margin:6px 0 4px;font-size:15px;color:var(--deep)}.ov-steps span{font-size:13px;line-height:1.5;color:var(--steel)}
+@media (max-width:1000px){.ov-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.ov-steps{grid-template-columns:1fr}}
