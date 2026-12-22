@@ -315,7 +315,7 @@ $$('[data-letters]').forEach(h => {
 
 /* ---------- tool tiles: a coloured tile per tool, its name on hover ---------- */
 const TOOLS = {
-  cad: [['NX', '#009999', 'Siemens NX'], ['SE', '#f26b1d', 'Solid Edge'], ['SW', '#c8102e', 'SolidWorks'], ['CA', '#1f4e79', 'CATIA'], ['F360', '#e8862a', 'Fusion 360'], ['AC', '#b3262c', 'AutoCAD']],
+  cad: [['NX', '#009999', 'Siemens NX'], ['SE', '#f26b1d', 'Solid Edge'], ['SW', '#c8102e', 'SolidWorks'], ['F360', '#e8862a', 'Fusion 360'], ['AC', '#b3262c', 'AutoCAD']],
   sim: [['MCD', '#00787a', 'NX MCD, virtual commissioning'], ['CAM', '#315d64', 'NX CAM and SolidCAM, 3-axis milling'], ['LS', '#2f6db5', 'LS-DYNA'], ['AN', '#d9a441', 'ANSYS Workbench, Fluent'], ['FEA', '#aa4211', 'Finite-element analysis']],
   code: [['Py', '#3776ab', 'Python'], ['XG', '#189fdd', 'XGBoost'], ['SK', '#e16737', 'scikit-learn'], ['C++', '#00599c', 'Arduino, embedded C++']],
   auto: [['ABB', '#e2001a', 'ABB GoFa robot cell'], ['PN', '#455a64', 'Hydraulics and pneumatics'], ['PLC', '#6d4c9f', 'PLC basics'], ['MV', '#193c41', 'Machine-vision inspection'], ['SN', '#5b8c3a', 'Sensors']],
