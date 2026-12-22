@@ -13,12 +13,17 @@ const CATS = {
   contact: { name: 'Contact', thing: 'The phone', note: 'Say hello, I reply fast' },
 };
 const ORDER = ['design', 'automation', 'programming', 'simulation', 'contact'];
-// sim: a scene in sims.js, plays on the print and leads the sheet; video: the same for filmed projects; img: a still
-const M = '../assets/high-res/';
+// sim: a scene in sims.js, plays on the print and leads the sheet; video: the same for filmed projects; img: a still;
+// also: a second scene below the lead; proof: the original CAD views and
+// screenshots, and figures with the report they come from (scan: a light beam over a recreated picture)
+const M = '../assets/high-res/', O = M + 'originals/';
 const PROJECTS = [
   { cat: 'automation', title: 'Smart gripper and robot cell simulation', year: '2026', where: 'TU Clausthal · Design for Industry 4.0',
     tools: 'Siemens NX, NX MCD, ABB GoFa, Python, XGBoost', result: '12,212 production cycles analysed',
-    img: M + 'gripper-cell.webp', video: M + 'gripper-cell.mp4', more: [M + 'gripper-mechanism.webp'],
+    img: M + 'gripper-cell.webp', video: M + 'gripper-cell.mp4', also: ['analytics', 'What the production data showed'],
+    proof: { pics: [[M + 'gripper-cell.webp', 'Robot cell in Siemens NX MCD'], [O + 'gripper-exploded.webp', 'Exploded gripper assembly on the robot flange'], [M + 'gripper-mechanism.webp', 'Scroll plate and three jaws in CAD'], [O + 'gripper-sequence.webp', 'Operation sequence in NX MCD'], [O + 'gripper-energy.webp', 'Energy model, predicted against actual'], [O + 'gripper-features.webp', 'What drives the energy prediction']], what: 'CAD, simulation and model results',
+      rows: [['Dataset', '12,212 cycles, 10 gripper units, 35 variables'], ['Energy model', 'R² 0.92 on random cycles, 0.50 on later cycles, 0.62 on unseen units'], ['Cycle-time model', 'mean error 0.32 s on later cycles'], ['Fault detection', '2 of 2 faults found on two held-out grippers, recall 0.89, no false alarms']],
+      src: 'Design for Industry 4.0, data analytics report' },
     sum: 'A motor-driven three-jaw scroll gripper for cylindrical parts, taken from concept evaluation and CAD assembly through virtual commissioning of a robot cell and analysis of its production data.',
     how: 'The scroll and radial guides move the three jaws together so the part is always centred. An ABB GoFa pick-and-place cell was then built in Siemens NX MCD, with part detection, conveyor stop logic and condition-based gripping, transfer and placement. Models trained on a supplied dataset of 12,212 cycles then predicted energy use and warned of slowdowns, and were checked on random and on later, unseen cycles.',
     learned: 'A gripper is part of a whole system: jaws, robot motion, sensors and sequence logic all have to agree before the cell handles parts reliably.',
@@ -26,12 +31,18 @@ const PROJECTS = [
   { cat: 'design', title: 'Automated spring insertion prototype', sim: 'spring', year: '2024', where: 'Elmex Controls · B.Tech project',
     tools: 'Solid Edge, pneumatics, guide rails', result: 'Roller-press concept for automatic insertion',
     img: M + 'spring-insertion.webp',
+    proof: { pics: [[M + 'spring-insertion.webp', 'Final concept: spring feeder, guide rails and roller'], [O + 'spring-feeder.webp', 'Final concept from the feeder side'], [O + 'spring-roller.webp', 'Roller press with guide rails'], [O + 'spring-pneumatic.webp', 'Punch and die, pneumatic version'], [O + 'spring-punch.webp', 'First idea: manual punch and die']], what: 'CAD renders, from the first idea to the final concept',
+      rows: [['Version 1', 'punch and die with a manual toggle'], ['Version 2', 'the same press driven by a pneumatic cylinder'], ['Final concept', 'guided roller press with an automatic spring feeder']],
+      src: 'B.Tech final-year project report, chapter 4' },
     sum: 'Mechanisms to automate spring insertion in electrical terminal links, refined from a punch-and-die approach to a guided roller press.',
     how: 'The final concept combines a spring feeder, pneumatic movement and guide rails that present the spring and position the terminal link. The link then travels beneath a roller that presses the spring into place. Treating the sequence as connected mechanisms made orientation, alignment and controlled movement the centre of the design.',
     learned: 'Breaking a short manual task into feed, align, move and seat showed that guidance and clearance matter as much as pressing force.',
     stats: [['2', 'pressing concepts compared'], ['4', 'sequence steps: feed, align, move, seat']] },
   { cat: 'simulation', title: 'Robotic bending with FEM springback correction', sim: 'bending', year: '2025', where: 'TU Clausthal · Intelligent Forming Systems',
     tools: 'Python, LS-DYNA, FEM', result: 'Graded 1.0 (6 ECTS)',
+    proof: { what: 'Simulation and model figures',
+      rows: [['LS-DYNA runs', '459: 144 baseline and 315 with a correction applied'], ['Kept after quality checks', '453 runs over 141 sheet geometries'], ['Forward model', 'mean error 0.45 mm in sheet offset, cross-validated'], ['Inverse model', 'mean error 1.13 mm in the Z correction, cross-validated'], ['Limit', 'trained and checked on simulations, not yet on a physical robot']],
+      src: 'Intelligent Forming Systems project record' },
     sum: 'A Python tool that plans robotic sheet-metal bending and corrects for springback, with every predicted correction checked in a fresh FEM run.',
     how: 'The tool runs LS-DYNA simulations remotely, extracts the deformed sheet-edge geometry and measures how far it sits from the target. Inverse, forward and sensitivity models trained on the results predict a Z-axis correction, which a new simulation verifies and can refine. A graphical interface brings case selection, simulation, correction and result review into one workflow.',
     learned: 'A commanded bend position is not the final geometry after unloading, and a data-driven estimate is worth most when physics checks it.',
@@ -39,19 +50,27 @@ const PROJECTS = [
   { cat: 'design', title: 'CAM process planning for a gearbox housing', year: '2025/26', where: 'TU Clausthal · Lab Digital Production',
     tools: 'Siemens NX CAM, Sinumerik, 3-axis milling', result: 'Graded 1.3',
     img: M + 'gearbox-cam.webp', video: M + 'gearbox-cam.mp4',
+    proof: { pics: [[M + 'gearbox-cam.webp', 'Milling simulation in Siemens NX'], [O + 'gearbox-setups.webp', 'Four orientations on the machine table'], [O + 'gearbox-table.webp', 'The setups from the front'], [O + 'gearbox-housing.webp', 'Gearbox housing, CAD model'], [O + 'gearbox-section.webp', 'Section through the housing']], what: 'Siemens NX screenshots and process data',
+      rows: [['Tools', '40 mm face mill, 12 mm and 4 mm end mills, 5 mm spot and twist drills'], ['Changes for machining', 'bearing bores cleared for a full 360° toolpath, all mounting holes set to 5 mm, 2.5 mm edge blends'], ['Known limit', 'one shaft bore stays misaligned in the model and is documented in the report']],
+      src: 'CAM simulation report' },
     sum: 'Milling toolpaths for a gearbox housing, planned and simulated on a three-axis vertical milling machine from an aluminium billet.',
     how: 'The part was first reviewed for manufacturability, and bores, mounting features and edges were adapted. Four workpiece orientations gave access to the different faces, and operations such as adaptive milling and floor facing were ordered into one practical process sequence and simulated in Siemens NX.',
     learned: 'Three-axis machining depends on access and setups: which faces can be reached decides the operations and their order.',
     stats: [['4', 'workpiece orientations'], ['207 × 205 × 191', 'mm aluminium billet'], ['1.3', 'grade']] },
   { cat: 'programming', title: 'Real-time fatigue damage assessment', sim: 'fatigue', year: '2025', where: 'TU Clausthal · Interdisciplinary Engineering Project',
     tools: 'Arduino Nano, embedded C++, Python', result: 'Within 0.2% of a Python reference',
+    proof: { what: 'Device and test figures',
+      rows: [['Controller', 'ATmega328P on an Arduino Nano, 16 MHz, 2 KB RAM'], ['Verification run', '5,911 cycles counted, less than 0.2% away from Python'], ['Highest stress found', '176 MPa'], ['Counting method', 'rainflow to ASTM E1049-85, 60-entry stack'], ['Files on the SD card', 'RFC.CSV with the counted cycles, REP.TXT with the summary and SAFE / FAIL status']],
+      src: 'Interdisciplinary Engineering Project record' },
     sum: 'An Arduino device that assesses fatigue damage while strain data arrives, so the analysis runs during a test instead of after it.',
     how: 'The device filters small signal fluctuations, finds turning points and applies rainflow counting to extract load cycles. With only 2 KB of RAM, the counting uses a bounded 60-entry stack instead of storing the signal. Counted cycles feed an S–N curve and Miner’s rule for accumulated damage, and results are logged to an SD card and compared with a Python reference.',
     learned: 'On a small device, signal handling and storage matter as much as the damage calculation, and every step needs checking before the final number is trusted.',
     stats: [['< 0.2%', 'cycle-count deviation from Python'], ['500 Hz', 'strain sampling rate'], ['2 KB', 'RAM, handled with a 60-entry stack']] },
   { cat: 'automation', title: 'Automated visual inspection of terminal links', sim: 'inspect', year: '2024', where: 'Elmex Controls · Vadodara',
     tools: 'Machine vision, four cameras, acceptance ranges', result: 'Automatic OK / NOT OK on the line',
-    img: M + 'inspection-bed-teal.webp',
+    proof: { what: 'Recreation of the station and the programmed checks', pics: [[M + 'inspection-bed-teal.webp', 'Recreation of the inspection station, not a photo. Photography was not permitted.']], scan: true,
+      rows: [['Products programmed', '3 terminal-link types'], ['Checks set up', '48 across the top and front cameras'], ['What they look for', 'missing spring clamps and push pins, wrong pin orientation, bent or missing current bars, short moulding'], ['First inspection run', '8,000 links in eight batches']],
+      src: 'B.Tech final-year project report, chapter 3' },
     sum: 'A multi-camera inspection for electrical terminal links in an assembly environment that sorts each link as OK or NOT OK for separation on the line.',
     how: 'I configured reference images and feature checks across top, rear, left and right views to catch missing or misoriented components, bent current bars and moulding defects. Setting acceptance ranges and reviewing repeated runs separated real defects from normal variation between parts.',
     learned: 'Detecting a feature is only half of inspection: it also has to accept good parts, and production evidence is what tunes the checks.',
@@ -122,6 +141,9 @@ const TOOLS = [
   [308, 26, `<circle cy="16" r="19" fill="var(--gold)"/><rect x="-19" y="16" width="38" height="19" rx="4" fill="var(--gold)"/><circle cy="16" r="11.5" fill="var(--deep)"/><circle cy="16" r="4" fill="var(--gold)"/><path d="M19 32h12v6" fill="none" stroke="#fff" stroke-width="4"/><path d="M31 30v9" stroke="var(--deep)" stroke-width="2.4"/>`],
   [296, 82, `<path d="M0 0v44q0 6 6 6h4" stroke="var(--deep)" stroke-width="5"/><path d="M12 0v34q0 5 5 5h4" stroke="var(--teal)" stroke-width="4"/><path d="M23 0v24q0 4 4 4h4" stroke="var(--steel)" stroke-width="3.2"/>`],
 ].map(([x, y, body]) => `<g transform="translate(${x} ${y})"><g class="d-tool" fill="none">${body}</g><circle cy="-1" r="2.6" fill="#fff" stroke="#9fb0b2" stroke-width="1.2"/></g>`).join('');
+// a cut piece of obsidian: dark violet glass, each facet catching the light differently
+const OBSIDIAN = [['160 339 174 349 164 356 150 352', '#a994f2'], ['160 339 150 352 138 354 144 343', '#7f66d6'], ['174 349 180 367 168 374 164 356', '#5b43ad'], ['150 352 164 356 168 374 154 379 143 370 138 354', '#33235f'], ['138 354 143 370 133 368', '#8d76e0'], ['143 370 154 379 147 383 133 368', '#4b3697'], ['168 374 180 367 172 381', '#7a61d2'], ['154 379 168 374 172 381 160 384 147 383', '#241746']]
+  .map(([p, c]) => `<polygon points="${p}" fill="${c}" stroke="${c}" stroke-width=".5"/>`).join('') + '<path d="M160 339L150 352 164 356 174 349M150 352L138 354 143 370M164 356L168 374" fill="none" stroke="#e3dbff" stroke-opacity=".55" stroke-width=".7"/>';
 const SCR = { x: 240, y: 142, w: 256, h: 172 }; // the monitor's screen
 desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineering bench. Five things on it open my works.">
 <defs>
@@ -136,18 +158,13 @@ desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineer
   <g fill="#c6d0d2">${Array.from({ length: 119 }, (_, i) => `<circle cx="${13 + (i % 17) * 20}" cy="${12 + Math.floor(i / 17) * 23}" r="2.2"/>`).join('')}</g>
   ${TOOLS}
 </g>
-<g transform="translate(1104 92) scale(.9)">
+<g transform="translate(1040 78) scale(1.12)">
   <circle r="54" fill="#fff" stroke="var(--deep)" stroke-width="6"/>
   ${Array.from({ length: 60 }, (_, i) => i % 5 ? `<path d="M0-48.5v3" stroke="#9fb0b2" stroke-width="1" transform="rotate(${i * 6})"/>` : i % 15 ? `<path d="M0-48.5v7" stroke="var(--deep)" stroke-width="2" transform="rotate(${i * 6})"/>` : '').join('')}
   ${[['12', 0, -34], ['3', 40, 5], ['6', 0, 45], ['9', -40, 5]].map(([n, x, y]) => txt(x, y, n, 14, 'var(--deep)', 'font-weight="700"')).join('')}
   <path class="c-h" d="M0 6v-28" stroke="var(--deep)" stroke-width="5" stroke-linecap="round"/>
   <path class="c-m" d="M0 7v-44" stroke="var(--deep)" stroke-width="3.2" stroke-linecap="round"/>
   <path class="c-s" d="M0 11v-54" stroke="var(--rust)" stroke-width="1.7" stroke-linecap="round"/><circle r="4" fill="var(--rust)"/>
-</g>
-<g transform="translate(906 58)">
-  <rect width="126" height="60" rx="8" fill="var(--deep)"/><rect x="5" y="5" width="116" height="50" rx="5" fill="#0f2a2e"/>
-  <text class="c-d" x="63" y="30.5" font-size="21" font-weight="700" fill="#ffb36b" text-anchor="middle" font-family="ui-monospace,Consolas,Menlo,monospace"></text>
-  <circle class="d-led" cx="18" cy="44.5" r="2.6" fill="#56e39f"/><text class="c-z" x="26" y="48" font-size="10" font-weight="600" fill="#a9c6c5" font-family="Inter,sans-serif"></text>
 </g>
 <g>
   <rect x="930" y="226" width="240" height="10" rx="2" fill="var(--teal)"/><path d="M950 236l14 20M1150 236l-14 20" stroke="var(--teal)" stroke-width="5"/>
@@ -169,7 +186,7 @@ desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineer
 <rect x="20" y="418" width="1160" height="6" fill="#102b2f" opacity=".5"/>
 <path d="M60 424v96M1140 424v96M60 500h1080" stroke="var(--deep)" stroke-width="12"/>
 <rect x="430" y="424" width="300" height="44" rx="3" fill="#24494e"/><rect x="560" y="440" width="40" height="7" rx="3.5" fill="#c6ccd0"/>
-<!-- mug: my monogram in a gear -->
+<!-- mug: my monogram on a cut obsidian crystal -->
 <g class="d-mug">
   <path class="steam" d="M150 326c-7-9 7-15 0-25" fill="none" stroke="var(--steel)" stroke-width="2.6" stroke-linecap="round"/>
   <path class="steam s2" d="M166 328c-7-9 7-15 0-25" fill="none" stroke="var(--steel)" stroke-width="2.6" stroke-linecap="round"/>
@@ -178,7 +195,7 @@ desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineer
   <path d="M124 334h68v52q0 13-13 13h-42q-13 0-13-13z" fill="#fff" stroke="#cbd5d8" stroke-width="1.2"/>
   <path d="M179 335h12.400v51q0 12-12.400 12.400z" fill="#dfe6e8"/><path d="M124.600 386q0 12.400 12.400 12.400h42q12.400 0 12.400-12.400v-1H124.600z" fill="var(--rust)"/>
   <ellipse cx="158" cy="334" rx="34" ry="6.500" fill="#fff" stroke="#cbd5d8" stroke-width="1.2"/><ellipse cx="158" cy="334.600" rx="29.500" ry="4.600" fill="#5a3420"/><ellipse cx="150" cy="334" rx="11" ry="1.700" fill="#8a5a3a"/>
-  <path d="${gearPath(155, 363.5, 20.5, 12, 3.4)}" fill="var(--teal)"/><text x="155" y="369.5" fill="#fff" font-size="17" font-weight="900" text-anchor="middle" font-family="Inter,sans-serif" letter-spacing="-.5">DB</text>
+  ${OBSIDIAN}<text x="156" y="369" fill="#fff" font-size="16.5" font-weight="900" text-anchor="middle" font-family="Inter,sans-serif" letter-spacing="-.5">DB</text>
 </g>
 ${hot('design', 'The screen: see my design works', [224, 124, 288, 278], `
   <rect x="318" y="390" width="100" height="10" rx="3" fill="var(--deep)"/><rect x="359" y="326" width="18" height="66" fill="var(--deep)"/>
@@ -225,13 +242,11 @@ const peek = document.createElement('div'); peek.className = 'peek'; peek.setAtt
 
 V2Sims.cad($('.cad', svg), SCR);
 
-// clock, digital time and calendar run on the visitor's own time, while the bench is on screen
-const hands = { h: $('.c-h', svg), m: $('.c-m', svg), s: $('.c-s', svg) }, digits = $('.c-d', svg), calBox = $('.d-cal', svg);
+// clock and calendar run on the visitor's own time, while the bench is on screen
+const hands = { h: $('.c-h', svg), m: $('.c-m', svg), s: $('.c-s', svg) }, calBox = $('.d-cal', svg);
 let shownDay = '';
-$('.c-z', svg).textContent = 'Live, your time';
 function tick() {
   const d = new Date(), day = d.toDateString();
-  digits.textContent = [d.getHours(), d.getMinutes(), d.getSeconds()].map(pad).join(':');
   if (day !== shownDay) { shownDay = day; calBox.innerHTML = calendar(d); }
   const s = d.getSeconds(), m = d.getMinutes() + s / 60, h = (d.getHours() % 12) + m / 60;
   hands.h.setAttribute('transform', `rotate(${h * 30})`); hands.m.setAttribute('transform', `rotate(${m * 6})`); hands.s.setAttribute('transform', `rotate(${s * 6})`);
@@ -240,10 +255,10 @@ tick();
 let clock = 0, nudger = 0, nudgeI = 0;
 const poke = () => { if (desk.classList.contains('poked')) return; desk.classList.add('poked'); clearInterval(nudger); nudger = 0; };
 new IntersectionObserver(([e]) => {
-  clearInterval(clock); clearInterval(nudger); clock = nudger = 0;
+  clearTimeout(clock); clearInterval(nudger); clock = nudger = 0;
   desk.classList.toggle('paused', !e.isIntersecting);
   if (!e.isIntersecting) return;
-  clock = setInterval(tick, 1000); tick();
+  const beat = () => { tick(); clock = setTimeout(beat, 1000 - Date.now() % 1000); }; beat(); // moves right on the second
   // until someone touches the bench, each thing on it gives a little wiggle in turn
   if (!desk.classList.contains('poked')) nudger = setInterval(() => {
     const h = hots[nudgeI++ % hots.length]; h.classList.remove('nudge'); void h.getBoundingClientRect(); h.classList.add('nudge');
@@ -317,7 +332,7 @@ const items = PROJECTS.map((p, i) => {
   const b = document.createElement('button');
   b.type = 'button'; b.className = 'print pre'; b.dataset.cat = p.cat; b.dataset.cursor = 'Open';
   b.setAttribute('aria-label', `${p.title}, ${p.cat}. Open project`);
-  b.innerHTML = `<span class="p-in"><span class="pin"></span><span class="p-img">${p.sim ? `<i data-sim="${p.sim}"></i>` : `<i><video src="${p.video}" poster="${p.img}" muted loop playsinline preload="none"></video></i>`}</span><span class="p-cap">${p.title}<em>${CATS[p.cat].name} · ${p.year}</em></span></span>`;
+  b.innerHTML = `<span class="p-in"><span class="pin"></span><span class="p-img">${p.sim ? `<i data-sim="${p.sim}"></i>` : `<i><video src="${p.video}" poster="${p.img}" muted loop playsinline preload="none"></video></i>${p.also ? `<i class="p-also" data-sim="${p.also[0]}"></i>` : ''}`}</span><span class="p-cap">${p.title}<em>${CATS[p.cat].name} · ${p.year}</em>${p.proof ? '<span class="p-proof" data-cursor="Proof">Proof of work →</span>' : ''}</span></span>`;
   wall.appendChild(b);
   return { p, i, el: b, jx: rnd() * 2 - 1, jy: rnd() * 2 - 1, r: (rnd() * 2 - 1) * 5 };
 });
@@ -384,13 +399,33 @@ items.forEach(it => {
     };
     el.addEventListener('pointermove', mv); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
   });
-  el.addEventListener('click', () => { if (!dragged) open(it.i, el); });
+  el.addEventListener('click', e => { if (!dragged) open(it.i, el, !!e.target.closest('.p-proof')); });
 });
+
+/* ---------- proof of work: one line per project under the prints ---------- */
+$('#proof').innerHTML = PROJECTS.map((p, i) => p.proof
+  ? `<li><button type="button" data-i="${i}" data-cursor="Open"><b>${p.title}</b><span>${p.proof.what}</span><em>Open →</em></button></li>`
+  : `<li><div><b>${p.title}</b><span>First page of the paper</span><em>In preparation</em></div></li>`).join('');
+$$('#proof button').forEach(b => b.addEventListener('click', () => open(+b.dataset.i, b, true)));
 
 /* ---------- the project sheet: slides up over the page ---------- */
 const ov = $('#ov'), ovIn = $('#ovIn'), ovX = $('.ov-x', ov);
 let opener = null;
-function fill(i) {
+// one picture, as large as the screen allows; arrows step through the project's set
+const big = document.createElement('dialog'); big.className = 'big'; document.body.append(big);
+function enlarge(pics, k) {
+  const show = d => {
+    k = (k + d + pics.length) % pics.length;
+    $('img', big).src = pics[k][0]; $('img', big).alt = pics[k][1]; $('p', big).textContent = `${pics[k][1]} (${k + 1} of ${pics.length})`;
+  };
+  big.innerHTML = '<img alt=""><div><button type="button" aria-label="Previous image">←</button><p></p><button type="button" aria-label="Next image">→</button><button type="button" class="big-x">Close</button></div>';
+  const [prev, next, x] = $$('button', big);
+  prev.onclick = () => show(-1); next.onclick = () => show(1); x.onclick = () => big.close();
+  big.onclick = e => { if (e.target === big) big.close(); };
+  big.onkeydown = e => { e.stopPropagation(); if (e.key === 'ArrowLeft') show(-1); if (e.key === 'ArrowRight') show(1); };
+  show(0); big.showModal(); next.focus();
+}
+function fill(i, real) {
   const p = PROJECTS[i], n = (i + 1) % PROJECTS.length;
   ovIn.innerHTML = `<div>
       <span class="secnum" aria-hidden="true">${pad(i + 1)}</span>
@@ -403,12 +438,27 @@ function fill(i) {
       <button class="btn ghost ov-next" type="button">Next project →</button>
     </div>
     <div class="ov-gal">
-      <figure class="ov-hero">${p.sim ? `<i data-sim="${p.sim}"></i>` : `<video src="${p.video}" poster="${p.img}" muted loop playsinline autoplay preload="metadata"></video>`}</figure>
-      ${p.sim ? `<p class="ov-hint">${V2Sims.hint(p.sim)}</p>` : ''}
+      ${p.proof ? `<div class="ov-view" role="group" aria-label="What to show"><button type="button" aria-pressed="true">Animation</button><button type="button" aria-pressed="false">Proof of work</button></div>` : ''}
+      <div class="ov-anim">
+        <figure class="ov-hero">${p.sim ? `<i data-sim="${p.sim}"></i>` : `<video src="${p.video}" poster="${p.img}" muted loop playsinline autoplay preload="metadata"></video>`}</figure>
+        ${p.sim ? `<p class="ov-hint">${V2Sims.hint(p.sim)}</p>` : ''}
+      </div>
+      ${p.proof ? `<div class="ov-proof" hidden>${p.proof.pics ? `<div class="ov-pics${p.proof.pics.length === 1 ? ' one' : ''}">${p.proof.pics.map(([f, c], k) => `<figure><button type="button" data-k="${k}" data-cursor="Enlarge" aria-label="Enlarge: ${c}"><img src="${f}" alt="${c}" loading="lazy">${p.proof.scan ? '<span class="scan"></span>' : ''}</button><figcaption>${c}</figcaption></figure>`).join('')}</div>` : ''}
+        <dl class="ov-rec">${p.proof.rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl><p class="ov-hint">Source: ${p.proof.src}.</p></div>` : ''}
       <div class="ov-stats">${p.stats.map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('')}</div>
-      ${[...(p.sim && p.img ? [p.img] : []), ...(p.more || [])].map(m => `<figure class="ov-more"><img src="${m}" alt="" loading="lazy"></figure>`).join('')}
+      ${p.also ? `<h3 class="ov-sub">${p.also[1]}</h3><figure class="ov-hero"><i data-sim="${p.also[0]}"></i></figure><p class="ov-hint">${V2Sims.hint(p.also[0])}</p>` : ''}
     </div>`;
   play(ovIn, false);
+  const [bAnim, bReal] = $$('.ov-view button', ovIn);
+  if (bReal) {
+    const show = real => {
+      $('.ov-anim', ovIn).hidden = real; $('.ov-proof', ovIn).hidden = !real; bAnim.setAttribute('aria-pressed', !real); bReal.setAttribute('aria-pressed', real);
+      const v = $('.ov-anim video', ovIn); if (v) real ? v.pause() : v.play().catch(() => {});
+    };
+    bAnim.addEventListener('click', () => show(false)); bReal.addEventListener('click', () => show(true));
+    $$('.ov-pics button', ovIn).forEach(b => b.addEventListener('click', () => enlarge(p.proof.pics, +b.dataset.k)));
+    if (real) show(true); // opened from a proof link
+  }
   ov.setAttribute('aria-labelledby', 'ovTitle'); ov.removeAttribute('aria-label');
   $('.ov-next', ovIn).addEventListener('click', () => {
     ov.scrollTo({ top: 0, behavior: 'smooth' });
@@ -416,8 +466,8 @@ function fill(i) {
     fill(n);
   });
 }
-function open(i, from) {
-  opener = from; fill(i);
+function open(i, from, real) {
+  opener = from; fill(i, real);
   ov.setAttribute('aria-hidden', 'false'); ov.classList.add('open'); ov.scrollTop = 0;
   document.documentElement.style.overflow = 'hidden';
   setTimeout(() => ovX.focus({ preventScroll: true }), 400);

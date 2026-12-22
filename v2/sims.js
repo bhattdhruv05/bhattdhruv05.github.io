@@ -136,10 +136,10 @@ const bending = {
   },
 };
 
-/* ---------- 2. fatigue: a strain signal, its turning points, and a real rainflow count on a bounded stack ---------- */
+/* ---------- 2. fatigue device: specimen and strain gauge, Arduino Nano, SD card; the rainflow count on its bounded stack really runs ---------- */
 const BINS = 8, STACK = 60;
 const fatigue = {
-  hint: 'Move across the drawing to change the load',
+  hint: 'Move across the drawing to change the load', note: 'A simplified drawing of the setup. The rainflow count really runs here; loads are illustrative and damage is sped up.',
   init(s) { s.x = 0; s.sig = []; s.tp = []; s.stack = []; s.bins = Array(BINS).fill(0); s.show = Array(BINS).fill(0); s.dmg = 0; s.n = 0; s.fly = []; s.amp = 1; s.dir = 0; s.ext = null; s.flash = 0; },
   signal: (x, amp) => amp * (.44 * Math.sin(x * 1.7) + .3 * Math.sin(x * 2.9 + 1.1) + .2 * Math.sin(x * .53 + .4) + .12 * Math.sin(x * 6.1)),
   close(s, a, b, weight) { // one counted cycle between two turning points
@@ -176,38 +176,82 @@ const fatigue = {
     if (s.dmg < 1) this.step(s, dt, u);
     else if ((s.flash += dt) > 2) { this.init(s); for (let i = 0; i < 90; i++) this.step(s, .033, u); s.dmg = s.n = 0; s.bins.fill(0); s.show.fill(0); s.fly = []; }
     back(g, w, h);
-    const L = compact ? 0 : 30, R = compact ? w : 770, top = compact ? 24 : 52, H = compact ? 130 : 160, mid = top + H / 2, secs = compact ? 6.5 : 11;
-    const X = x => R - 26 - (s.x - x) / secs * (R - L - 26), Y = v => mid - v / 1.35 * H / 2;
-    if (!compact) { box(g, L, top, R - L, H, 8, C.white, C.line); text(g, 'Strain signal, live', L, 38, 14, C.deep, 700); text(g, 'Turning points are kept, the rest is thrown away', R, 38, 12.5, C.steel, 500, 'right'); }
-    g.save(); g.beginPath(); g.rect(L, top, R - L, H); g.clip();
-    line(g, [[L, mid], [R, mid]], C.line, 1);
-    // cycles just counted light up on the signal
-    for (const f of s.fly) { const a = X(f.a.x), b = X(f.b.x), o = clamp(1.4 - f.age); if (o <= 0) continue; g.globalAlpha = o * .5; g.fillStyle = C.orange; g.fillRect(a, Math.min(Y(f.a.v), Y(f.b.v)), b - a, Math.abs(Y(f.a.v) - Y(f.b.v))); g.globalAlpha = 1; }
-    line(g, s.sig.filter((p, i) => X(p.x) > L - 10).map(p => [X(p.x), Y(p.v)]), C.teal, compact ? 2.6 : 2.2);
-    for (const p of s.tp) { const x = X(p.x); if (x < L) continue; const pop = clamp((s.x - p.x) / .5); circ(g, x, Y(p.v), 4.2 + (1 - pop) * 5, C.rust, C.white, 1.3); }
-    g.restore();
-    const now = s.sig[s.sig.length - 1]; circ(g, X(now.x), Y(now.v), 6, C.orange, C.white, 2);
-    // histogram
-    const hx = compact ? 24 : 330, hw = compact ? 262 : 262, hb = compact ? 276 : 372, hh = compact ? 92 : 104, max = Math.max(6, ...s.show), bw = hw / BINS;
-    line(g, [[hx, hb], [hx + hw, hb]], C.deep, 1.5);
-    s.show.forEach((b, i) => box(g, hx + i * bw + 3, hb - b / max * hh, bw - 6, b / max * hh, [3, 3, 0, 0], heat(.15 + i / BINS * .85)));
-    for (const f of s.fly) if (f.age < .9) { const q = ease(f.age / .9), a = [(X(f.a.x) + X(f.b.x)) / 2, (Y(f.a.v) + Y(f.b.v)) / 2], b = [hx + (f.i + .5) * bw, hb - s.show[f.i] / max * hh - 6]; circ(g, mix(a[0], b[0], q), mix(a[1], b[1], q) - Math.sin(q * Math.PI) * 26, f.weight === 1 ? 6 : 4, C.orange, C.white, 1.5); }
-    const d = clamp(s.dmg), dc = d > .8 ? C.rust : d > .5 ? C.orange : C.teal;
+    const now = s.sig[s.sig.length - 1], pull = now.v, d = clamp(s.dmg), dc = d > .8 ? C.rust : d > .5 ? C.orange : C.teal, failed = s.dmg >= 1;
+    const fresh = s.fly.find(f => f.age < .9), blink = !!fresh; // a cycle has just been counted and is being written to the card
+    /* the test rig: a specimen in grips, pulled and pushed by the load, with the strain gauge on it */
+    const rig = (x, y, W, H) => {
+      const m = x + W / 2, mv = pull * H * .022, gy = y + H * .5, tp = y + H * .2, bt = y + H * .74 + mv, sw = W * .1;
+      box(g, x, y + H - 16, W, 16, 3, C.deep); box(g, x + W * .1, y + 8, 9, H - 20, 2, C.steel); box(g, x + W * .9 - 9, y + 8, 9, H - 20, 2, C.steel); box(g, x + 2, y, W - 4, 18, 3, C.teal, C.deep);
+      box(g, m - 9, y + 18, 18, tp - y - 22, 1, '#b8c6ca', C.steel); box(g, m - 9, bt + 14, 18, y + H - 16 - bt - 14, 1, '#b8c6ca', C.steel);
+      poly(g, [[m - sw * 1.7, tp - 6], [m + sw * 1.7, tp - 6], [m + sw * 1.7, tp + 12], [m + sw, gy - H * .13], [m + sw, gy + H * .13], [m + sw * 1.7, bt - 12], [m + sw * 1.7, bt + 6], [m - sw * 1.7, bt + 6], [m - sw * 1.7, bt - 12], [m - sw, gy + H * .13], [m - sw, gy - H * .13], [m - sw * 1.7, tp + 12]], failed ? '#d9b9ab' : heat(.12 + Math.abs(pull) * .55), C.deep, 1.5);
+      for (const q of [tp - 10, bt - 8]) { box(g, m - W * .24, q, W * .48, 20, 3, C.deep); line(g, [[m - W * .16, q + 6], [m + W * .16, q + 6]], C.steel, 1.4); line(g, [[m - W * .16, q + 13], [m + W * .16, q + 13]], C.steel, 1.4); }
+      if (failed) line(g, [[m - sw - 1, gy + 18], [m - 3, gy + 13], [m + 2, gy + 19], [m + sw + 1, gy + 14]], C.rust, 3);
+      const k = compact ? .8 : 1.1; box(g, m - 9 * k, gy - 15 * k, 18 * k, 28 * k, 2, '#f3d9a2', C.gold); // foil gauge
+      line(g, [-6, -3, 0, 3, 6].flatMap((q, i) => i % 2 ? [[m + q * k, gy + 7 * k], [m + q * k, gy - 11 * k]] : [[m + q * k, gy - 11 * k], [m + q * k, gy + 7 * k]]), C.rust, 1.2);
+      return [m + 9 * k, gy + 9 * k];
+    };
+    /* the boards: an Arduino Nano and an SD card module on a breadboard. Sizes and pins are simplified. */
+    const nano = (x, y, k) => {
+      box(g, x, y, 178 * k, 70 * k, 5 * k, '#17646d', C.deep, 1.4);
+      for (let i = 0; i < 15; i++) for (const q of [6, 64]) { circ(g, x + (17 + i * 10.3) * k, y + q * k, 3 * k, C.gold); circ(g, x + (17 + i * 10.3) * k, y + q * k, 1.3 * k, C.deep); }
+      box(g, x - 9 * k, y + 21 * k, 30 * k, 28 * k, 2, '#c9d3d6', C.steel); // USB
+      g.save(); g.translate(x + 88 * k, y + 35 * k); g.rotate(Math.PI / 4); for (let i = -3; i <= 3; i++) for (const q of [0, 1, 2, 3]) { g.save(); g.rotate(q * Math.PI / 2); g.fillStyle = '#cdd6d8'; g.fillRect(i * 4.4 * k - 1.2 * k, -20 * k, 2.4 * k, 6 * k); g.restore(); } box(g, -16 * k, -16 * k, 32 * k, 32 * k, 2, '#152427'); circ(g, -10 * k, -10 * k, 2 * k, '#5b7276'); g.restore();
+      box(g, x + 42 * k, y + 28 * k, 15 * k, 14 * k, 2, '#dfe6e8', C.steel); circ(g, x + 49.5 * k, y + 35 * k, 4 * k, C.deep); // reset button
+      for (let i = 0; i < 3; i++) for (const q of [28, 42]) circ(g, x + (150 + i * 9) * k, y + q * k, 2.6 * k, C.gold);
+      [[122, '#56e39f', 1], [122, C.orange, Math.sin(t * 40) > 0], [122, '#ffd166', blink]].forEach(([q, c, on], i) => { const X = x + q * k, Y = y + (23 + i * 11) * k; if (on) { g.globalAlpha = .35; circ(g, X, Y, 6 * k, c); g.globalAlpha = 1; } box(g, X - 3.5 * k, Y - 2 * k, 7 * k, 4 * k, 1, on ? c : '#41848b'); });
+    };
+    const sdmod = (x, y, W, H) => {
+      box(g, x, y, W, H, 4, '#2b5fa8', C.deep, 1.4); box(g, x + W * .18, y + H * .22, W * .72, H * .56, 3, '#cfd8db', C.steel);
+      box(g, x + W * .42, y + H * .3, W * .72, H * .4, 3, C.deep); text(g, 'SD', x + W * .8, y + H * .5 + 4.5, compact ? 11 : 13, C.white, 700, 'center');
+      for (let i = 0; i < 6; i++) circ(g, x + 5, y + H * .14 + i * H * .144, 2.4, C.gold);
+      if (blink) { g.globalAlpha = .4; circ(g, x + W * .3, y + 7, 7, '#ffd166'); g.globalAlpha = 1; } circ(g, x + W * .3, y + 7, 3, blink ? '#ffd166' : '#5d86bd');
+    };
+    const wire = (pts, c, n, speed, on) => { // a rounded lead with signal pulses running along it
+      g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) g.arcTo(...pts[i], ...pts[i + 1], 9); g.lineTo(...pts[pts.length - 1]); g.strokeStyle = c; g.lineWidth = compact ? 2.4 : 2.8; g.stroke();
+      if (!on) return; const len = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1])), sum = len.reduce((a, q) => a + q, 0);
+      for (let i = 0; i < n; i++) { let q = ((t * speed + i / n) % 1) * sum, k = 0; while (k < len.length - 1 && q > len[k]) q -= len[k++]; const f = q / len[k]; circ(g, mix(pts[k][0], pts[k + 1][0], f), mix(pts[k][1], pts[k + 1][1], f), 3.4, C.orange, C.white, 1.2); }
+    };
+    // the strain signal with its turning points and the cycles just counted
+    const scope = (L, top, W, H, secs) => {
+      const R = L + W, mid = top + H / 2, X = x => R - 12 - (s.x - x) / secs * (W - 12), Y = v => mid - v / 1.35 * H / 2;
+      g.save(); g.beginPath(); g.rect(L, top, W, H); g.clip(); line(g, [[L, mid], [R, mid]], C.line, 1);
+      for (const f of s.fly) { const a = X(f.a.x), b = X(f.b.x), o = clamp(1.4 - f.age); if (o <= 0) continue; g.globalAlpha = o * .5; g.fillStyle = C.orange; g.fillRect(a, Math.min(Y(f.a.v), Y(f.b.v)), b - a, Math.abs(Y(f.a.v) - Y(f.b.v))); g.globalAlpha = 1; }
+      line(g, s.sig.filter(q => X(q.x) > L - 10).map(q => [X(q.x), Y(q.v)]), C.teal, 2.2);
+      for (const q of s.tp) { const x = X(q.x); if (x > L) circ(g, x, Y(q.v), 3.8 + (1 - clamp((s.x - q.x) / .5)) * 4, C.rust, C.white, 1.2); }
+      g.restore(); circ(g, X(now.x), Y(now.v), 5, C.orange, C.white, 2);
+    };
+    const status = (x, y, W) => { box(g, x, y, W, 26, 13, failed ? C.rust : C.ok); text(g, failed ? 'FAIL' : 'SAFE', x + W / 2, y + 18, 13.5, C.white, 800, 'center'); };
     if (compact) {
-      const x = 318, y = 184; box(g, x, y, 54, 92, 8, C.white, C.line); const f = 84 * d; box(g, x + 4, y + 88 - f, 46, f, 5, dc);
-      text(g, `${Math.round(d * 100)}%`, x + 27, y - 8, 15, dc, 800, 'center');
-      return;
+      const [gx, gy] = rig(14, 26, 96, 252);
+      box(g, 130, 22, 256, 92, 8, C.white, C.line); scope(134, 26, 248, 84, 6);
+      box(g, 130, 140, 256, 90, 6, '#fff', C.line); poly(g, [[226, 160], [206, 114], [246, 114]], 'rgba(49,93,100,.16)');
+      wire([[gx, gy], [120, gy], [120, 212], [172, 212], [172, 208]], C.rust, 3, .5, !failed);
+      wire([[288, 170], [312, 170]], C.gold, 1, 1.4, blink); wire([[288, 192], [312, 192]], C.teal, 1, 1.4, blink);
+      nano(146, 148, .82); sdmod(312, 156, 56, 48);
+      box(g, 130, 248, 160, 26, 13, C.white, C.line); box(g, 134, 252, Math.max(18, 152 * d), 18, 9, dc); status(300, 248, 86); return;
     }
-    text(g, 'Cycles by size', hx, 244, 14, C.deep, 700); text(g, 'small', hx, 389, 11.5, C.steel); text(g, 'large', hx + hw, 389, 11.5, C.steel, 500, 'right');
-    // the stack: only turning points still waiting for a partner
-    text(g, 'Memory: 60-entry stack', L, 244, 14, C.deep, 700);
-    for (let i = 0; i < STACK; i++) { const c = i % 15, r = Math.floor(i / 15), on = s.stack[i]; box(g, L + c * 17.6, 260 + r * 20, 14, 16, 3, on ? heat(.15 + Math.abs(on.v) * .75) : C.white, on ? null : C.line); }
-    text(g, `${s.stack.length} in use`, L, 360, 13, C.steel, 600); text(g, `${Math.floor(s.n)} cycles counted`, L, 380, 13, C.steel, 600);
-    // damage gauge
-    const gx = 695, gy = 345, gr = 62; text(g, 'Damage, sped up', gx, 244, 14, C.deep, 700, 'center');
-    g.lineCap = 'round'; for (const [to, c] of [[1, '#dfe8ea'], [d, dc]]) { g.beginPath(); g.arc(gx, gy, gr, Math.PI * .85, Math.PI * (.85 + 1.3 * Math.max(to, .004))); g.strokeStyle = c; g.lineWidth = 13; g.stroke(); } g.lineCap = 'butt';
-    text(g, s.dmg >= 1 ? 'Failure' : d.toFixed(2), gx, gy + 9, s.dmg >= 1 ? 21 : 30, dc, 800, 'center'); text(g, 'fails at 1', gx, gy + 32, 12, C.steel, 500, 'center');
-    steps(g, ['Measure strain', 'Find turning points', 'Count cycles', 'Add up damage'], s.dmg >= 1 ? 3 : s.fly.some(f => f.age < .9) ? 2 : s.x - (s.tp[s.tp.length - 1]?.x ?? 0) < .35 ? 1 : 0, 30, 404, 744);
+    text(g, 'Specimen, strain gauge', 28, 34, 14, C.deep, 700);
+    const [gx, gy] = rig(36, 48, 144, 330);
+    // inside the chip: what the program holds in memory
+    poly(g, [[352, 296], [226, 196], [560, 196]], 'rgba(49,93,100,.13)');
+    box(g, 226, 20, 550, 178, 8, C.white, C.line); text(g, 'Inside the chip: filter and turning points', 240, 42, 14, C.deep, 700); scope(236, 54, 296, 134, 7.5);
+    text(g, '60-entry stack', 552, 42, 14, C.deep, 700); text(g, `${s.stack.length} in use`, 762, 42, 12.5, C.steel, 600, 'right');
+    for (let i = 0; i < STACK; i++) { const c = i % 12, r = Math.floor(i / 12), on = s.stack[i]; box(g, 552 + c * 17.6, 56 + r * 19, 14.5, 15, 3, on ? heat(.15 + Math.abs(on.v) * .75) : '#f1f5f6', on ? null : C.line); }
+    text(g, `${Math.floor(s.n)} cycles counted`, 552, 172, 13, C.ink, 600); text(g, 'signal itself is not stored', 552, 188, 11.5, C.steel);
+    // breadboard with both boards
+    box(g, 226, 238, 338, 142, 8, C.white, C.line); g.fillStyle = '#d5dfe2'; for (let i = 0; i < 27; i++) for (const y of [248, 256, 358, 366]) g.fillRect(238 + i * 12, y, 3, 3);
+    wire([[gx, gy], [206, gy], [206, 346], [300, 346], [300, 336]], C.rust, 4, .45, !failed); wire([[gx, gy - 9], [214, gy - 9], [214, 352], [331, 352], [331, 336]], C.deep, 0, 0, false);
+    [[C.gold, 0], [C.orange, 1], [C.teal, 2], [C.steel, 3]].forEach(([c, i]) => wire([[430, 284 + i * 11], [474, 284 + i * 11]], c, 1, 1.1 + i * .15, blink));
+    nano(254, 270, 1); sdmod(474, 268, 74, 66);
+    text(g, 'Arduino Nano, 2 KB RAM', 254, 229, 12.5, C.deep, 700); text(g, 'SD card module', 564, 229, 12.5, C.deep, 700, 'right');
+    // what lands on the card
+    poly(g, [[552, 301], [588, 238], [588, 380]], 'rgba(43,95,168,.12)');
+    box(g, 588, 212, 188, 82, 8, C.white, C.line); text(g, 'RFC.CSV', 600, 231, 12.5, C.deep, 700); text(g, 'cycles by size', 764, 231, 11.5, C.steel, 500, 'right');
+    const max = Math.max(6, ...s.show); s.show.forEach((q, i) => { const H = q / max * 46; box(g, 602 + i * 20.4, 286 - H, 16, H, [2, 2, 0, 0], heat(.15 + i / BINS * .85)); });
+    if (fresh) { const q = ease(fresh.age / .9); circ(g, mix(540, 610 + fresh.i * 20.4, q), mix(300, 280 - s.show[fresh.i] / max * 46, q), 5, C.orange, C.white, 1.5); }
+    box(g, 588, 302, 188, 78, 8, C.white, C.line); text(g, 'REP.TXT', 600, 321, 12.5, C.deep, 700); text(g, `Damage ${Math.min(1, s.dmg).toFixed(2)}`, 600, 346, 14, dc, 800); status(706, 326, 60);
+    box(g, 600, 359, 164, 10, 5, '#e3eaec'); box(g, 600, 359, Math.max(10, 164 * d), 10, 5, dc);
+    steps(g, ['Strain gauge', 'Filter', 'Rainflow on chip', 'Log to SD card'], failed ? 3 : fresh ? (fresh.age < .45 ? 2 : 3) : s.x - (s.tp[s.tp.length - 1]?.x ?? 0) < .35 ? 1 : 0, 30, 404, 744);
   },
 };
 
@@ -365,7 +409,67 @@ const inspect = {
   },
 };
 
-const SCENES = { bending, fatigue, copper, spring, inspect };
+/* ---------- 6. gripper data: results of the real models (sampled points from the project's result files) ---------- */
+const pairs = s => s.split(',').map(p => p.split(' ').map(Number));
+const E_RANDOM = pairs('121 126,126 116,126 128,128 129,128 130,129 128,132 137,134 130,134 134,134 136,135 138,135 141,136 136,137 133,138 134,138 136,138 138,138 149,139 137,140 135,141 138,141 142,142 139,142 144,142 151,143 135,143 137,143 144,143 145,144 141,144 143,145 145,145 146,146 137,146 148,147 142,147 146,147 146,147 147,147 155,148 143,148 147,148 148,148 148,148 148,148 150,148 152,148 153,148 155,149 144,149 147,149 153,149 155,149 156,149 157,150 138,150 150,150 153,150 154,150 154,151 147,151 147,151 148,151 156,152 149,152 150,153 155,153 155,154 152,154 154,155 164,156 149,156 155,156 155,156 160,157 158,158 152,158 158,158 163,158 163,159 153,159 154,159 156,159 156,159 159,159 169,160 152,160 157,160 158,161 157,162 154,162 160,162 161,162 162,162 172,163 161,163 163,164 157,164 160,164 169,165 162,165 168,165 170,166 157,166 158,166 174,167 164,168 170,168 172,169 165,169 172,170 168,170 169,172 166,172 166,172 171,174 164,174 188,175 164,175 168,175 176,176 177,176 183,177 175,177 177,177 180,178 168,178 173,178 185,182 178,182 183,183 188,185 180,186 185,186 186,186 186,186 187,187 190,188 180,188 183,191 184,193 187,194 187,194 189,196 197,200 186,200 187,204 204,221 221,223 234'); // energy in Wh: actual, predicted
+const E_LATER = pairs('132 131,133 135,134 141,135 136,140 138,140 141,144 142,144 147,144 148,145 153,147 143,147 143,147 151,148 149,148 154,148 158,150 148,150 152,150 155,151 149,151 150,151 153,151 155,153 155,153 157,153 160,154 148,155 149,155 152,157 158,157 159,158 146,158 148,158 151,159 153,159 157,160 158,160 163,161 158,161 160,162 162,162 164,163 158,163 159,163 159,163 164,164 160,164 163,165 159,165 161,165 172,166 147,166 159,166 163,166 164,166 167,166 168,166 169,166 170,167 162,167 163,167 164,167 173,167 175,168 155,168 169,168 172,168 190,169 160,170 168,170 169,170 170,170 173,171 165,171 169,171 176,172 154,172 170,173 178,174 170,174 171,174 173,174 175,174 180,174 183,175 172,175 173,175 173,175 178,176 164,176 174,177 164,177 170,177 175,178 171,178 174,179 181,180 173,180 174,180 177,181 178,181 179,181 184,182 175,182 176,182 176,182 178,182 179,183 186,184 170,184 176,184 181,184 182,185 175,186 160,186 176,186 187,188 169,188 179,188 180,188 183,188 184,188 192,189 180,189 180,189 184,190 179,190 197,192 184,192 188,193 177,194 177,194 178,194 193,195 172,195 190,197 181,200 180,200 192,200 193,201 177,201 190,205 187,209 149,211 186,212 194,212 195,213 197,237 165,249 168');
+const SLOW = pairs('10.13 0,10.53 0,10.65 0,11.63 1,10.72 1,11.03 1,11.19 1,10.92 0,10.92 1,11.46 1,11.46 1,10.64 0,11.26 1,10.44 0,11.85 1,10.8 0,11.06 0,11.79 1,11.26 1,10.84 1,10.71 0,10.82 0,10.88 0,11.94 1,11.16 0,10.89 0,10.48 0,10.75 0,11.29 1,10.96 0,11.29 0,11.51 0,10.86 1,11.23 0,12.09 1,11.37 1'); // 36 cycles of one gripper: seconds, warned in advance
+const FAULT = [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,18,0,7,0,0,0,0,0,0,0,0,0,0,0,0,4,1,1,0,0,0,0,0,0,0,0,1,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94,94]; // fault probability in percent, highest of every 8 cycles
+const analytics = {
+  hint: 'Move across the drawing to step through the four results', note: 'Points and lines are samples from the real model results.',
+  T: 22,
+  draw(g, w, h, t, u, compact, s) {
+    const p = t % this.T, st = u == null || compact ? Math.min(3, Math.floor(p / 5.5)) : Math.min(3, Math.floor(u * 4));
+    if (s.st !== st) { s.st = st; s.at = t; }
+    const q = clamp((t - s.at) / 3.6), cx = compact ? 0 : 132, cy = 176;
+    back(g, w, h);
+    if (!compact) { // the gripper that makes the data: scroll plate, three jaws, a part
+      const grip = .5 + .5 * Math.cos(t * 2.1), a0 = -Math.PI / 2;
+      text(g, 'Gripper at work', 30, 38, 14, C.deep, 700);
+      circ(g, cx, cy, 98, C.sky, C.deep, 2.5); circ(g, cx, cy, 88, C.white, C.line, 1.2);
+      g.beginPath(); for (let i = 0; i <= 260; i++) { const f = i / 260 * TAU * 3.4, r = 30 + i / 260 * 54; g.lineTo(cx + Math.cos(f + grip * 1.4) * r, cy + Math.sin(f + grip * 1.4) * r); } g.strokeStyle = '#9fc1c0'; g.lineWidth = 4; g.stroke();
+      circ(g, cx, cy, 27, heat(.35 + (1 - grip) * .3), C.deep, 1.5);
+      for (let i = 0; i < 3; i++) { g.save(); g.translate(cx, cy); g.rotate(a0 + i * TAU / 3); const r = 28 + grip * 20; box(g, 26, -7, 68, 14, 2, '#dbe6e8', C.steel); box(g, r + 6, -14, 34, 28, 4, C.teal, C.deep, 1.5); box(g, r, -10, 9, 20, 2, C.orange, C.deep); g.restore(); }
+      const n = Math.floor(t * 2.1 / TAU) % SLOW.length, slow = SLOW[n][0] > 11;
+      box(g, 26, 292, 212, 88, 8, C.white, C.line); text(g, `Unit GR-05, cycle ${1003 + n}`, 40, 315, 12.5, C.steel, 600);
+      text(g, `${SLOW[n][0].toFixed(2)} s`, 40, 347, 26, slow ? C.rust : C.deep, 800); text(g, slow ? 'slower than 11 s' : 'on time', 40, 368, 12.5, slow ? C.rust : C.ok, 600);
+      line(g, [[242, 176], [272, 176]], C.steel, 2); circ(g, 242 + (t * 1.2 % 1) * 30, 176, 4, C.orange);
+    }
+    const L = compact ? 42 : 322, R = compact ? 386 : 762, T = compact ? 62 : 84, B = compact ? 262 : 352, x0 = compact ? 14 : 280;
+    if (!compact) box(g, 276, 20, 500, 372, 8, C.white, C.line);
+    const head = (a, b) => { text(g, a, x0 + (compact ? 0 : 14), compact ? 24 : 46, compact ? 15 : 15, C.deep, 700); text(g, b, x0 + (compact ? 0 : 14), compact ? 44 : 66, compact ? 13 : 13, C.rust, 600); };
+    line(g, [[L, T], [L, B], [R, B]], C.deep, 1.5);
+    if (st < 2) {
+      head(st ? 'Energy model on later, unseen cycles' : 'Energy model on random cycles', st ? 'R² 0.50: wear and drift make these harder' : 'R² 0.92: predictions sit close to the line');
+      const X = v => L + (v - 110) / 145 * (R - L), Y = v => B - (v - 110) / 145 * (B - T);
+      dash(g, [5, 5], () => line(g, [[X(112), Y(112)], [X(248), Y(248)]], C.steel, 1.5));
+      E_RANDOM.forEach((a, i) => {
+        const b = E_LATER[i], m = ease(clamp(q * 2.2 - i / 260)), f = st ? 1 : ease(clamp(q * 2.4 - i / 130));
+        if (f <= 0) return; const v = st ? [mix(a[0], b[0], m), mix(a[1], b[1], m)] : a, off = Math.abs(v[0] - v[1]);
+        g.globalAlpha = .8 * f; circ(g, X(v[0]), Y(v[1]) - (1 - f) * 24, compact ? 3 : 4, off > 14 ? C.rust : off > 8 ? C.orange : C.teal); g.globalAlpha = 1;
+      });
+      text(g, 'actual energy per cycle', R, B + (compact ? 20 : 22), 12, C.steel, 500, 'right');
+      if (!compact) { text(g, '110 Wh', L, B + 22, 12, C.steel); g.save(); g.translate(L - 12, T); g.rotate(-Math.PI / 2); text(g, 'predicted', 0, 0, 12, C.steel, 500, 'right'); g.restore(); }
+    } else if (st === 2) {
+      head('Slowdowns, warned before the cycle starts', 'Slow means longer than 11 s');
+      const bw = (R - L - 6) / SLOW.length, Y = v => B - (v - 9.4) / 2.9 * (B - T);
+      SLOW.forEach(([v, warn], i) => { const f = ease(clamp(q * 3 - i / 18)); if (!f) return; const x = L + 5 + i * bw, top = mix(B, Y(v), f); box(g, x, top, bw - 2.5, B - top, [2, 2, 0, 0], v > 11 ? C.orange : '#a9c8c6'); if (warn && f > .6) poly(g, [[x + bw / 2 - 1, top - 4], [x + bw / 2 - 6, top - 12], [x + bw / 2 + 4, top - 12]], C.rust); });
+      dash(g, [6, 4], () => line(g, [[L, Y(11)], [R, Y(11)]], C.deep, 1.5)); 
+      const ly = B + (compact ? 20 : 22); box(g, L, ly - 9, 10, 10, 2, C.orange); text(g, 'slow', L + 15, ly, 12, C.ink); poly(g, [[L + 66, ly], [L + 61, ly - 8], [L + 71, ly - 8]], C.rust); text(g, 'model warned', L + 77, ly, 12, C.ink); text(g, '36 cycles', R, ly, 12, C.steel, 500, 'right');
+    } else {
+      head('Fault detection on a gripper it never saw', 'Fault starts at cycle 709, confirmed at 738');
+      const X = c => L + c / 967 * (R - L), Y = v => B - v / 100 * (B - T), n = Math.max(2, Math.round(q * FAULT.length));
+      g.fillStyle = 'rgba(250,134,43,.14)'; if (n * 8 > 709) g.fillRect(X(709), T, X(Math.min(967, n * 8)) - X(709), B - T);
+      line(g, FAULT.slice(0, n).map((v, i) => [X(i * 8), Y(v)]), C.teal, 2.6); circ(g, X(Math.min(967, (n - 1) * 8)), Y(FAULT[n - 1]), 5, C.orange, C.white, 2);
+      if (n * 8 > 709) { dash(g, [5, 4], () => line(g, [[X(709), T], [X(709), B]], C.rust, 1.6)); text(g, 'pad wear begins', X(709) - 8, T + 14, 12, C.rust, 600, 'right'); }
+      if (n * 8 > 745) { circ(g, X(738), Y(94), 9, C.ok, C.white, 2); line(g, [[X(738) - 4, Y(94)], [X(738) - 1, Y(94) + 3.5], [X(738) + 4.5, Y(94) - 3.5]], C.white, 2); }
+      text(g, 'probability of a fault', L + 8, T + (compact ? 34 : 14), 12, C.steel); text(g, 'cycle 967', R, B + (compact ? 20 : 22), 12, C.steel, 500, 'right'); text(g, 'cycle 1', L, B + (compact ? 20 : 22), 12, C.steel);
+    }
+    if (!compact) steps(g, ['Energy model', 'Later cycles', 'Slowdowns', 'Faults'], st, 32, 404, 744);
+  },
+};
+
+const SCENES = { bending, fatigue, copper, spring, inspect, analytics };
 
 /* ---------- the runner: one clock for every scene, only the ones on screen are drawn ---------- */
 const live = new Set(); let raf = 0, last = 0;

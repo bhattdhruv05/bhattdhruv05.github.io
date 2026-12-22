@@ -338,7 +338,16 @@ html.mouse .h-desk{display:inline}html.mouse .h-touch{display:none}
 .talk span+span{color:var(--rust);transition-delay:.12s}
 .js .contact-in:not(.in) .talk span{transform:translateY(40%) rotate(4deg);opacity:0}
 .lead{position:relative;z-index:1;max-width:46ch;margin:0 auto 30px;font-size:clamp(15px,1.3vw,18px);color:var(--grey)}
-.links{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+/* one main way to write, then four equal cards: always 4 or 2 in a row, never one left alone */
+.mail{position:relative;z-index:1;display:inline-block;padding:18px 40px 20px;border-radius:20px;background:var(--deep);color:#fff;text-decoration:none;box-shadow:var(--shadow-m);transition:background-color .35s,transform .45s var(--ease)}
+.mail span{display:block;font-size:13px;color:#c9dcdc}.mail b{display:block;margin-top:3px;font-size:clamp(17px,1.9vw,25px);font-weight:700;letter-spacing:-.02em}
+.mail:hover{background:var(--rust)}.mail:hover span{color:#fff}
+.ways{position:relative;z-index:1;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:760px;margin:16px auto 0}
+.way{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center;padding:14px 16px;border-radius:14px;background:#fff;color:var(--deep);text-align:left;text-decoration:none;box-shadow:var(--shadow-s);transition:background-color .35s,color .35s,transform .45s var(--ease)}
+.way svg{grid-row:1/3;width:26px;height:26px;color:var(--rust);transition:color .35s}
+.way b{font-size:15px;line-height:1.25}.way span{font-size:12px;color:var(--grey);transition:color .35s;overflow-wrap:anywhere}
+.way:hover{background:var(--deep);color:#fff;transform:translateY(-4px)}.way:hover span{color:#c9dcdc}.way:hover svg{color:var(--orange)}
+@media (max-width:760px){.ways{grid-template-columns:repeat(2,1fr);max-width:420px}.mail{padding:16px 26px 18px}}
 .btn{display:inline-block;text-decoration:none;padding:13px 24px;border-radius:980px;background:var(--deep);color:#fff;font-weight:600;font-size:14px;box-shadow:var(--shadow-s);border:1px solid var(--deep);
   transition:background-color .35s var(--ease2),color .35s,border-color .35s,box-shadow .45s var(--ease),transform .45s var(--ease)}
 .btn.ghost{background:#fff;color:var(--deep)}
@@ -495,3 +504,37 @@ body,.ov{background-image:radial-gradient(circle,var(--bg) 1.5px,#c3ceda 1.8px,#
 @keyframes codeType{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 /* pegboard tools swing on their peg */
 .d-tool{transition:transform .5s cubic-bezier(.3,1.8,.5,1)}.d-tool:hover{transform:rotate(-9deg)}
+
+/* proof of work: the switch on a sheet, its picture grid, the full-size view and the link on a print */
+.ov-view{grid-column:1/-1;justify-self:start;display:flex;gap:4px;padding:4px;border-radius:40px;background:#fff;box-shadow:var(--shadow-s)}
+.ov-view button{border:0;border-radius:40px;padding:9px 18px;background:none;font-size:14px;font-weight:600;font-family:inherit;color:var(--deep);cursor:pointer;transition:background-color .3s,color .3s}
+.ov-view button[aria-pressed=true]{background:var(--deep);color:#fff}
+.ov-anim,.ov-proof{grid-column:1/-1}.ov-anim .ov-hint{margin:10px 0 2px}
+.ov-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ov-gal .ov-pics figure{background:#fff}.ov-pics figure:first-child{grid-column:1/-1}.ov-pics figure:last-child:nth-child(even){grid-column:1/-1}
+.ov-pics button{display:block;width:100%;padding:0;border:0;background:#fff;cursor:zoom-in}
+.ov-pics img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain}.ov-pics figure:first-child img,.ov-pics figure:last-child:nth-child(even) img{aspect-ratio:16/9}
+.ov-pics figcaption{padding:10px 14px 12px;font-size:13px;color:var(--steel);border-top:1px solid #e6ecee}
+.ov-sub{grid-column:1/-1;margin:22px 0 0;font-size:clamp(18px,1.7vw,24px);letter-spacing:-.02em;color:var(--deep)}
+.big{width:min(1400px,96vw);max-width:none;max-height:96vh;padding:0;border:0;border-radius:12px;background:#fff;overflow:hidden}
+.big::backdrop{background:rgba(16,40,44,.82)}
+.big img{display:block;width:100%;height:calc(92vh - 70px);object-fit:contain}
+.big div{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid #e6ecee}.big p{flex:1;margin:0;font-size:14px;color:var(--deep);text-align:center}
+.big button{border:1px solid var(--deep);border-radius:30px;padding:8px 15px;background:#fff;color:var(--deep);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}.big button:hover{background:var(--deep);color:#fff}
+body .p-proof{display:inline-block;margin-top:5px;font-size:11.5px;font-weight:600;color:var(--rust);text-decoration:underline;text-underline-offset:3px}.p-proof:hover{color:var(--deep)}
+/* the list under the prints */
+.proof{margin-top:clamp(30px,4vw,56px)}.proof h3{margin:0;font-size:clamp(20px,1.9vw,27px);letter-spacing:-.02em;color:var(--deep)}.proof>p{margin:4px 0 14px;font-size:14px;color:var(--steel)}
+.proof ul{list-style:none;margin:0;padding:0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:var(--shadow-s)}.proof li+li{border-top:1px solid #e6ecee}
+.proof li>*{display:grid;grid-template-columns:1.2fr 1.2fr 110px;gap:4px 20px;align-items:center;width:100%;padding:13px 20px;border:0;background:none;text-align:left;font-family:inherit;transition:background-color .3s}
+.proof button{cursor:pointer}.proof button:hover{background:#eef5f4}
+.proof b{font-size:14.5px;color:var(--deep)}.proof span{font-size:13.5px;color:var(--steel)}.proof em{font-style:normal;text-align:right;font-size:13.5px;font-weight:600;color:var(--steel)}.proof button em{color:var(--rust)}
+@media (max-width:760px){.proof li>*{grid-template-columns:1fr auto;padding:12px 16px}.proof span{grid-row:2;grid-column:1/-1}}
+/* the record on a sheet: figures with their source */
+.ov-rec{margin:14px 0 0;border-radius:10px;background:#fff;box-shadow:var(--shadow-s)}.ov-rec div{display:grid;grid-template-columns:minmax(110px,.42fr) 1fr;gap:16px;padding:13px 18px}.ov-rec div+div{border-top:1px solid #e6ecee}
+.ov-rec dt{font-size:13px;color:var(--steel)}.ov-rec dd{margin:0;font-size:14.5px;font-weight:600;color:var(--deep)}.ov-proof .ov-hint{margin:10px 0 2px}
+.ov-pics.one{grid-template-columns:1fr}.ov-pics button{position:relative;overflow:hidden}.ov-gal .ov-pics.one img{object-fit:cover}
+.scan{position:absolute;inset:0 21% 0 22%;pointer-events:none;animation:scan 3.6s ease-in-out infinite alternate}.scan::after{content:"";position:absolute;inset:0 0 auto;height:2px;background:#ffe6cb;box-shadow:0 0 7px 2px #ffad62,0 9px 20px 7px #fa862b80}
+@keyframes scan{from{transform:translateY(22%)}to{transform:translateY(78%)}}
+/* the gripper print shows the robot cell and its data in turn */
+.p-img .p-also{animation:pAlso 18s ease-in-out infinite}@keyframes pAlso{0%,48%,100%{opacity:0}54%,94%{opacity:1}}
+@media (max-width:760px){.stk:nth-child(2),.stk:nth-child(5),.stk:nth-child(6){display:none}}
