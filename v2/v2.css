@@ -121,7 +121,6 @@ html.mouse .h-desk{display:inline}html.mouse .h-touch{display:none}
 @keyframes armB{0%,100%{transform:rotate(0)}40%,60%{transform:rotate(-22deg)}}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes wave{0%,100%{transform:rotate(0)}50%{transform:rotate(-18deg)}}
-@keyframes point{0%,100%{transform:rotate(0)}50%{transform:rotate(8deg)}}
 .stage.paused *{animation-play-state:paused!important}
 
 /* cover builds itself */

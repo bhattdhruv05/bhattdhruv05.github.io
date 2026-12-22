@@ -77,11 +77,13 @@ const FIG = {
     <g class="arm-a"><path fill="none" stroke-width="5.5" d="M23 47L14 26"/><circle cx="14" cy="26" r="4.4" stroke="none"/>
     <g class="arm-b"><path fill="none" stroke-width="4.5" d="M14 26L33 16"/><circle cx="33" cy="16" r="3.4" stroke="none"/>
     <path fill="none" stroke-width="2.2" d="M33 19v6M30 25h6M30 25v4M36 25v4"/></g></g><circle cx="23" cy="47" r="4.6" stroke="none"/>`, '0 0 46 60'),
-  // measuring with a giant caliper
-  caliper: P(`${human({ neck: [45, 21], hip: [45, 60], skin: '#8f5b3d', top: 'var(--cream)', legs: '#7fa5a6', shoes: 'var(--orange)',
-      far: [[34.5, 28], [24, 42], [29, 55]], near: [[55.5, 28], [66, 42], [61, 55]], farLeg: [[40.300, 62], [38.500, 88], [36, 112]], nearLeg: [[49.700, 62], [52, 88], [55, 112]],
-      extra: `<g><rect x="2" y="54" width="86" height="6.500" rx="1" fill="#e9eef0"/><path stroke="var(--deep)" stroke-width=".9" d="M${Array.from({ length: 15 }, (_, i) => `${32 + i * 3.6} 54v${i % 5 ? 2.2 : 3.8}`).join('M')}"/>
-        <path fill="#e9eef0" d="M2 60h9v20l-3.500 5L2 74zM5 54.500V44l6 7v3.500z"/><path fill="var(--orange)" d="M15 51.500h12.500V63H24v11l-5.500 11V63H15zM15 52V44l-3.200 7z"/><rect x="17" y="53.500" width="8.500" height="5" rx=".8" fill="var(--deep)"/></g>` })}`, '0 0 90 118'),
+  // putting a gearbox together: the gear goes onto the shaft of an open housing
+  gearbox: P(`<g stroke="none"><path fill="#7f999c" d="M56 80h5v38h-5zM93 80h5v38h-5z"/><path fill="#7f999c" d="M58 98h38v3.500H58z"/><path fill="#cfdcdd" d="M46 75h56v5.500H46z"/>
+      <path fill="#e9eef0" d="M71.500 40h5v20h-5z"/><path fill="#a9bdbf" d="M54 71h44v4H54z"/><path fill="#c3d1d3" d="M57 56h38v15H57z"/><path fill="var(--deep)" d="M60 58.500h32v10H60z"/><path fill="var(--gold)" d="M79 60h11v7H79z"/><path stroke="#8a6416" stroke-width="1.100" d="M81.500 60v7M84.500 60v7M87.500 60v7"/><path fill="#e9eef0" d="M72.500 58.500h3v10h-3z"/>
+      <circle cx="59" cy="73" r="1" fill="var(--deep)"/><circle cx="93" cy="73" r="1" fill="var(--deep)"/></g>
+    ${human({ neck: [29, 22], hip: [26, 60], turn: 1, tilt: 12, skin: '#8f5b3d', top: 'var(--cream)', legs: '#7fa5a6', shoes: 'var(--orange)',
+      far: [[31, 30], [42, 44], [61, 36]], near: [[28, 30], [33, 48], [55, 46]], farLeg: [[27, 62], [34, 87], [35, 112]], nearLeg: [[25, 62], [26, 88], [20, 112]],
+      held: `<path fill="var(--orange)" d="${gearPath(74, 40, 14.5, 12, 3.2)}"/><circle cx="74" cy="40" r="7" fill="#c9601a"/><circle cx="74" cy="40" r="3.200" fill="var(--deep)"/>` })}`, '12 4 92 114'),
   // at a desk, working on a laptop
   laptop: P(`<g stroke="none"><path fill="var(--steel)" d="M32 82h5v28h-5z"/><path fill="var(--deep)" d="M22 118q2-8 12.500-8T47 118zM20 78h30q2 0 2 2.500T49 83H21q-3 0-3-2.500T20 78z"/><path fill="var(--steel)" d="M104 64h4v54h-4zM70 64h4v54h-4z"/></g>
     ${human({ neck: [40, 34], hip: [34, 72], turn: 1, tilt: 6, skin: '#c98d63', top: 'var(--rust)', legs: 'var(--deep)', shoes: 'var(--orange)',
@@ -115,7 +117,7 @@ const FIGS = [
   ['B', 'pair', 'var(--cream)', 126, 59.5, 23.4, 24.2],
   ['C', 'robot', 'var(--cream)', 64, 90, 18, 20],
   ['D', 'present', 'var(--deep)', 185.5, 57.5, 23.4, 26.5],
-  ['E', 'caliper', 'var(--cream)', 124.4, 133, 21.4, 28],
+  ['E', 'gearbox', 'var(--cream)', 123.4, 132.6, 23, 28.5],
   ['F', 'laptop', 'var(--deep)', 61.5, 113.4, 21.8, 22.6],
   ['G', 'hi', 'var(--cream)', 38, 163.3, 20.4, 24.4],
   ['I', 'gear', 'var(--cream)', 245, 116, 16, 16],
