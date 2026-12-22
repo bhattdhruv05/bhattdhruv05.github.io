@@ -30,10 +30,11 @@ const dash = (g, on, fn) => { g.save(); g.setLineDash(on); fn(); g.restore(); };
 const back = (g, w, h) => { g.fillStyle = C.bg; g.fillRect(0, 0, w, h); g.beginPath(); for (let x = 20; x < w; x += 20) { g.moveTo(x, 0); g.lineTo(x, h); } for (let y = 20; y < h; y += 20) { g.moveTo(0, y); g.lineTo(w, y); } g.strokeStyle = C.grid; g.lineWidth = .6; g.stroke(); };
 // numbered steps along the bottom of a sheet scene
 function steps(g, names, on, x, y, w) {
-  const sw = w / names.length;
+  const sw = w / names.length, lit = g.canvas.lit ||= names.map((_, i) => +(i === on)); // the highlight fades from one step to the next
   names.forEach((n, i) => {
-    const act = i === on, done = i < on, cx = x + i * sw;
-    box(g, cx, y, sw - 8, 30, 15, act ? C.deep : C.white, act ? C.deep : C.line);
+    lit[i] += ((i === on) - lit[i]) * .16;
+    const act = lit[i] > .5, done = i < on, cx = x + i * sw;
+    box(g, cx, y, sw - 8, 30, 15, C.white, C.line); g.globalAlpha = lit[i]; box(g, cx, y, sw - 8, 30, 15, C.deep, C.deep); g.globalAlpha = 1;
     circ(g, cx + 15, y + 15, 9, act ? C.rust : done ? C.teal : '#e6edef');
     text(g, i + 1, cx + 15, y + 19, 11, act || done ? C.white : C.steel, 700, 'center');
     text(g, n, cx + 30, y + 19.5, 12.5, act ? C.white : C.ink, 600);
@@ -140,11 +141,11 @@ const bending = {
 const BINS = 8, STACK = 60;
 const fatigue = {
   hint: 'Move across the drawing to change the load', note: 'A simplified drawing of the setup. The rainflow count really runs here; loads are illustrative and damage is sped up.',
-  init(s) { s.x = 0; s.sig = []; s.tp = []; s.stack = []; s.bins = Array(BINS).fill(0); s.show = Array(BINS).fill(0); s.dmg = 0; s.n = 0; s.fly = []; s.amp = 1; s.dir = 0; s.ext = null; s.flash = 0; },
+  init(s) { s.x = 0; s.sig = []; s.tp = []; s.stack = []; s.bins = Array(BINS).fill(0); s.show = Array(BINS).fill(0); s.dmg = 0; s.n = 0; s.fly = []; s.amp = 1; s.dir = 0; s.ext = null; s.flash = 0; s.clock = 0; s.sd = 0; s.card = []; },
   signal: (x, amp) => amp * (.44 * Math.sin(x * 1.7) + .3 * Math.sin(x * 2.9 + 1.1) + .2 * Math.sin(x * .53 + .4) + .12 * Math.sin(x * 6.1)),
   close(s, a, b, weight) { // one counted cycle between two turning points
     const range = Math.abs(a.v - b.v), i = clamp(Math.floor(range / 2.1 * BINS), 0, BINS - 1);
-    s.fly.push({ a, b, i, weight, age: 0 }); s.n += weight; s.dmg += weight * Math.pow(range / 1.5, 5) * .07; // S-N slope 5, sped up so the loop stays short
+    s.fly.push({ a, b, age: 0 }); s.card.push({ i, weight }); s.n += weight; s.dmg += weight * Math.pow(range / 1.5, 5) * .07; // S-N slope 5, sped up so the loop stays short
   },
   push(s, p) {
     s.tp.push(p); s.stack.push(p); const k = s.stack; // three-point rainflow, leftovers at the start count as halves
@@ -155,6 +156,7 @@ const fatigue = {
     }
     if (k.length > STACK) k.shift();
   },
+  stage: s => Math.floor(s.clock / 1.8) % 4,
   step(s, dt, u) {
     s.amp = mix(s.amp, u == null ? 1 : mix(.55, 1.3, u), .06);
     const n = Math.max(1, Math.round(dt / .008));
@@ -167,17 +169,23 @@ const fatigue = {
     }
     while (s.sig.length && s.sig[0].x < s.x - 14) s.sig.shift();
     while (s.tp.length && s.tp[0].x < s.x - 14) s.tp.shift();
-    for (const f of s.fly) { f.age += dt; if (f.age > .9 && !f.done) { f.done = 1; s.bins[f.i] += f.weight; } }
+    for (const f of s.fly) f.age += dt;
     s.fly = s.fly.filter(f => f.age < 2.2);
+    // the four steps are shown one after the other at a steady pace; the counted cycles wait in the chip until the fourth, then go to the card together
+    const was = this.stage(s); s.clock += dt; const stage = this.stage(s);
+    if (stage === 3 && was !== 3) s.card.forEach((c, i) => { c.go = -i * .1; });
+    for (const c of s.card) if (c.go != null && (c.go += dt / .8) >= 1) { s.bins[c.i] += c.weight; c.out = 1; }
+    s.card = s.card.filter(c => !c.out);
+    s.sd += ((stage === 3) - s.sd) * Math.min(1, dt * 7);
     s.bins.forEach((b, i) => { s.show[i] += (b - s.show[i]) * .15; });
   },
   draw(g, w, h, t, u, compact, s, dt) {
     if (!s.sig) { this.init(s); for (let i = 0; i < 260; i++) this.step(s, .033, null); }
     if (s.dmg < 1) this.step(s, dt, u);
-    else if ((s.flash += dt) > 2) { this.init(s); for (let i = 0; i < 90; i++) this.step(s, .033, u); s.dmg = s.n = 0; s.bins.fill(0); s.show.fill(0); s.fly = []; }
+    else if ((s.flash += dt) > 2) { this.init(s); for (let i = 0; i < 90; i++) this.step(s, .033, u); s.dmg = s.n = 0; s.bins.fill(0); s.show.fill(0); s.fly = []; s.card = []; s.clock = 0; s.sd = 0; }
     back(g, w, h);
     const now = s.sig[s.sig.length - 1], pull = now.v, d = clamp(s.dmg), dc = d > .8 ? C.rust : d > .5 ? C.orange : C.teal, failed = s.dmg >= 1;
-    const fresh = s.fly.find(f => f.age < .9), blink = !!fresh; // a cycle has just been counted and is being written to the card
+    const sd = failed ? 0 : s.sd, writing = sd > .05; // 0..1: how much the card is being written to
     /* the test rig: a specimen in grips, pulled and pushed by the load, with the strain gauge on it */
     const rig = (x, y, W, H) => {
       const m = x + W / 2, mv = pull * H * .022, gy = y + H * .5, tp = y + H * .2, bt = y + H * .74 + mv, sw = W * .1;
@@ -198,24 +206,25 @@ const fatigue = {
       g.save(); g.translate(x + 88 * k, y + 35 * k); g.rotate(Math.PI / 4); for (let i = -3; i <= 3; i++) for (const q of [0, 1, 2, 3]) { g.save(); g.rotate(q * Math.PI / 2); g.fillStyle = '#cdd6d8'; g.fillRect(i * 4.4 * k - 1.2 * k, -20 * k, 2.4 * k, 6 * k); g.restore(); } box(g, -16 * k, -16 * k, 32 * k, 32 * k, 2, '#152427'); circ(g, -10 * k, -10 * k, 2 * k, '#5b7276'); g.restore();
       box(g, x + 42 * k, y + 28 * k, 15 * k, 14 * k, 2, '#dfe6e8', C.steel); circ(g, x + 49.5 * k, y + 35 * k, 4 * k, C.deep); // reset button
       for (let i = 0; i < 3; i++) for (const q of [28, 42]) circ(g, x + (150 + i * 9) * k, y + q * k, 2.6 * k, C.gold);
-      [[122, '#56e39f', 1], [122, C.orange, Math.sin(t * 40) > 0], [122, '#ffd166', blink]].forEach(([q, c, on], i) => { const X = x + q * k, Y = y + (23 + i * 11) * k; if (on) { g.globalAlpha = .35; circ(g, X, Y, 6 * k, c); g.globalAlpha = 1; } box(g, X - 3.5 * k, Y - 2 * k, 7 * k, 4 * k, 1, on ? c : '#41848b'); });
+      [['#56e39f', 1], [C.orange, .6 + .4 * Math.sin(t * 3)], ['#ffd166', sd]].forEach(([c, on], i) => { const X = x + 122 * k, Y = y + (23 + i * 11) * k; box(g, X - 3.5 * k, Y - 2 * k, 7 * k, 4 * k, 1, '#41848b'); g.globalAlpha = on * .35; circ(g, X, Y, 6 * k, c); g.globalAlpha = on; box(g, X - 3.5 * k, Y - 2 * k, 7 * k, 4 * k, 1, c); g.globalAlpha = 1; });
     };
     const sdmod = (x, y, W, H) => {
       box(g, x, y, W, H, 4, '#2b5fa8', C.deep, 1.4); box(g, x + W * .18, y + H * .22, W * .72, H * .56, 3, '#cfd8db', C.steel);
       box(g, x + W * .42, y + H * .3, W * .72, H * .4, 3, C.deep); text(g, 'SD', x + W * .8, y + H * .5 + 4.5, compact ? 11 : 13, C.white, 700, 'center');
       for (let i = 0; i < 6; i++) circ(g, x + 5, y + H * .14 + i * H * .144, 2.4, C.gold);
-      if (blink) { g.globalAlpha = .4; circ(g, x + W * .3, y + 7, 7, '#ffd166'); g.globalAlpha = 1; } circ(g, x + W * .3, y + 7, 3, blink ? '#ffd166' : '#5d86bd');
+      circ(g, x + W * .3, y + 7, 3, '#5d86bd'); g.globalAlpha = sd * .4; circ(g, x + W * .3, y + 7, 7, '#ffd166'); g.globalAlpha = sd; circ(g, x + W * .3, y + 7, 3, '#ffd166'); g.globalAlpha = 1;
     };
     const wire = (pts, c, n, speed, on) => { // a rounded lead with signal pulses running along it
       g.beginPath(); g.moveTo(...pts[0]); for (let i = 1; i < pts.length - 1; i++) g.arcTo(...pts[i], ...pts[i + 1], 9); g.lineTo(...pts[pts.length - 1]); g.strokeStyle = c; g.lineWidth = compact ? 2.4 : 2.8; g.stroke();
-      if (!on) return; const len = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1])), sum = len.reduce((a, q) => a + q, 0);
+      if (!on) return; g.globalAlpha = +on; const len = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1])), sum = len.reduce((a, q) => a + q, 0);
       for (let i = 0; i < n; i++) { let q = ((t * speed + i / n) % 1) * sum, k = 0; while (k < len.length - 1 && q > len[k]) q -= len[k++]; const f = q / len[k]; circ(g, mix(pts[k][0], pts[k + 1][0], f), mix(pts[k][1], pts[k + 1][1], f), 3.4, C.orange, C.white, 1.2); }
+      g.globalAlpha = 1;
     };
     // the strain signal with its turning points and the cycles just counted
     const scope = (L, top, W, H, secs) => {
       const R = L + W, mid = top + H / 2, X = x => R - 12 - (s.x - x) / secs * (W - 12), Y = v => mid - v / 1.35 * H / 2;
       g.save(); g.beginPath(); g.rect(L, top, W, H); g.clip(); line(g, [[L, mid], [R, mid]], C.line, 1);
-      for (const f of s.fly) { const a = X(f.a.x), b = X(f.b.x), o = clamp(1.4 - f.age); if (o <= 0) continue; g.globalAlpha = o * .5; g.fillStyle = C.orange; g.fillRect(a, Math.min(Y(f.a.v), Y(f.b.v)), b - a, Math.abs(Y(f.a.v) - Y(f.b.v))); g.globalAlpha = 1; }
+      for (const f of s.fly) { const a = X(f.a.x), b = X(f.b.x), o = ease(clamp(f.age / .35)) * ease(clamp((2.2 - f.age) / 1)); if (o <= 0) continue; g.globalAlpha = o * .5; g.fillStyle = C.orange; g.fillRect(a, Math.min(Y(f.a.v), Y(f.b.v)), b - a, Math.abs(Y(f.a.v) - Y(f.b.v))); g.globalAlpha = 1; }
       line(g, s.sig.filter(q => X(q.x) > L - 10).map(q => [X(q.x), Y(q.v)]), C.teal, 2.2);
       for (const q of s.tp) { const x = X(q.x); if (x > L) circ(g, x, Y(q.v), 3.8 + (1 - clamp((s.x - q.x) / .5)) * 4, C.rust, C.white, 1.2); }
       g.restore(); circ(g, X(now.x), Y(now.v), 5, C.orange, C.white, 2);
@@ -226,7 +235,7 @@ const fatigue = {
       box(g, 130, 22, 256, 92, 8, C.white, C.line); scope(134, 26, 248, 84, 6);
       box(g, 130, 140, 256, 90, 6, '#fff', C.line); poly(g, [[226, 160], [206, 114], [246, 114]], 'rgba(49,93,100,.16)');
       wire([[gx, gy], [120, gy], [120, 212], [172, 212], [172, 208]], C.rust, 3, .5, !failed);
-      wire([[288, 170], [312, 170]], C.gold, 1, 1.4, blink); wire([[288, 192], [312, 192]], C.teal, 1, 1.4, blink);
+      wire([[288, 170], [312, 170]], C.gold, 1, 1.4, writing && sd); wire([[288, 192], [312, 192]], C.teal, 1, 1.4, writing && sd);
       nano(146, 148, .82); sdmod(312, 156, 56, 48);
       box(g, 130, 248, 160, 26, 13, C.white, C.line); box(g, 134, 252, Math.max(18, 152 * d), 18, 9, dc); status(300, 248, 86); return;
     }
@@ -241,17 +250,17 @@ const fatigue = {
     // breadboard with both boards
     box(g, 226, 238, 338, 142, 8, C.white, C.line); g.fillStyle = '#d5dfe2'; for (let i = 0; i < 27; i++) for (const y of [248, 256, 358, 366]) g.fillRect(238 + i * 12, y, 3, 3);
     wire([[gx, gy], [206, gy], [206, 346], [300, 346], [300, 336]], C.rust, 4, .45, !failed); wire([[gx, gy - 9], [214, gy - 9], [214, 352], [331, 352], [331, 336]], C.deep, 0, 0, false);
-    [[C.gold, 0], [C.orange, 1], [C.teal, 2], [C.steel, 3]].forEach(([c, i]) => wire([[430, 284 + i * 11], [474, 284 + i * 11]], c, 1, 1.1 + i * .15, blink));
+    [[C.gold, 0], [C.orange, 1], [C.teal, 2], [C.steel, 3]].forEach(([c, i]) => wire([[430, 284 + i * 11], [474, 284 + i * 11]], c, 1, 1.1 + i * .15, writing && sd));
     nano(254, 270, 1); sdmod(474, 268, 74, 66);
     text(g, 'Arduino Nano, 2 KB RAM', 254, 229, 12.5, C.deep, 700); text(g, 'SD card module', 564, 229, 12.5, C.deep, 700, 'right');
     // what lands on the card
     poly(g, [[552, 301], [588, 238], [588, 380]], 'rgba(43,95,168,.12)');
     box(g, 588, 212, 188, 82, 8, C.white, C.line); text(g, 'RFC.CSV', 600, 231, 12.5, C.deep, 700); text(g, 'cycles by size', 764, 231, 11.5, C.steel, 500, 'right');
     const max = Math.max(6, ...s.show); s.show.forEach((q, i) => { const H = q / max * 46; box(g, 602 + i * 20.4, 286 - H, 16, H, [2, 2, 0, 0], heat(.15 + i / BINS * .85)); });
-    if (fresh) { const q = ease(fresh.age / .9); circ(g, mix(540, 610 + fresh.i * 20.4, q), mix(300, 280 - s.show[fresh.i] / max * 46, q), 5, C.orange, C.white, 1.5); }
+    for (const c of s.card) if (c.go > 0) { const q = ease(c.go); circ(g, mix(540, 610 + c.i * 20.4, q), mix(300, 280 - s.show[c.i] / max * 46, q), 5, C.orange, C.white, 1.5); }
     box(g, 588, 302, 188, 78, 8, C.white, C.line); text(g, 'REP.TXT', 600, 321, 12.5, C.deep, 700); text(g, `Damage ${Math.min(1, s.dmg).toFixed(2)}`, 600, 346, 14, dc, 800); status(706, 326, 60);
     box(g, 600, 359, 164, 10, 5, '#e3eaec'); box(g, 600, 359, Math.max(10, 164 * d), 10, 5, dc);
-    steps(g, ['Strain gauge', 'Filter', 'Rainflow on chip', 'Log to SD card'], failed ? 3 : fresh ? (fresh.age < .45 ? 2 : 3) : s.x - (s.tp[s.tp.length - 1]?.x ?? 0) < .35 ? 1 : 0, 30, 404, 744);
+    steps(g, ['Strain gauge', 'Filter', 'Rainflow on chip', 'Log to SD card'], this.stage(s), 30, 404, 744);
   },
 };
 
@@ -370,8 +379,8 @@ const VIEWS = ['Top', 'Rear', 'Left', 'Right'];
 const inspect = {
   draw(g, w, h, t, u, compact) {
     back(g, w, h);
-    const T = 3.8, idx = Math.floor(t / T), p = (t % T) / T, move = span(p, .72, 1), k = compact ? 1.45 : 1.55, pitch = compact ? 250 : 235, sx = compact ? 200 : 262, y = compact ? 222 : 322;
-    const part = i => PARTS[((idx - i) % PARTS.length + PARTS.length) % PARTS.length], cur = part(0), view = p < .56 ? Math.floor(p / .14) : 4, done = view === 4;
+    const T = 6.4, idx = Math.floor(t / T), p = (t % T) / T, move = span(p, .78, 1), k = compact ? 1.45 : 1.55, pitch = compact ? 250 : 235, sx = compact ? 200 : 262, y = compact ? 222 : 322;
+    const part = i => PARTS[((idx - i) % PARTS.length + PARTS.length) % PARTS.length], cur = part(0), view = p < .48 ? Math.floor(p / .12) : 4, done = p >= .62; // four photos, then the comparison, then the result
     box(g, compact ? -10 : 24, y, compact ? w + 20 : 476, 20, 10, C.teal, C.deep);
     for (let i = 0; i < 16; i++) { const x = (i * 34 + move * pitch + idx * pitch) % 544 - 30; if (x > (compact ? -20 : 32) && x < (compact ? w + 10 : 492)) line(g, [[x, y + 4], [x + 8, y + 16]], 'rgba(255,255,255,.35)', 2); }
     g.save(); g.beginPath(); g.rect(compact ? 0 : 24, 0, compact ? w : 476, h); g.clip();
@@ -379,7 +388,7 @@ const inspect = {
       const q = part(i), x = sx + (i + move) * pitch;
       link(g, x, y, k, { springs: q.springs || [0, 0], bent: q.bent, moulding: q.moulding });
       if (q.moulding) line(g, [[x - 6 * k, y - 34 * k], [x - 2 * k, y - 26 * k], [x - 5 * k, y - 21 * k], [x + 1 * k, y - 12 * k]], C.rust, 2);
-      if (i === 1 || i === 0 && done) { const bad = q.bad != null, o = i ? 1 : clamp((p - .56) / .06); g.globalAlpha = o; const c = bad ? C.rust : C.ok, lw = bad ? 72 : 42; box(g, x - lw / 2, y - 44 * k - 34, lw, 24, 12, c); text(g, bad ? 'NOT OK' : 'OK', x, y - 44 * k - 17, 13, C.white, 800, 'center'); g.globalAlpha = 1; }
+      if (i === 1 || i === 0 && done) { const bad = q.bad != null, o = i ? 1 : clamp((p - .62) / .05); g.globalAlpha = o; const c = bad ? C.rust : C.ok, lw = bad ? 72 : 42; box(g, x - lw / 2, y - 44 * k - 34, lw, 24, 12, c); text(g, bad ? 'NOT OK' : 'OK', x, y - 44 * k - 17, 13, C.white, 800, 'center'); g.globalAlpha = 1; }
     }
     // cameras: above, behind (drawn smaller), left and right
     const lens = [sx, y - 22 * k], cams = [[sx, compact ? 34 : 124, 1], [sx + 78 * (k / 1.5), compact ? 52 : 142, .72], [sx - (compact ? 150 : 170), compact ? 82 : 178, .9], [sx + (compact ? 150 : 170), compact ? 82 : 178, .9]];
@@ -391,21 +400,21 @@ const inspect = {
     g.restore();
     if (compact) return;
     text(g, 'Four-camera check of terminal links', 30, 42, 15, C.deep, 700);
-    text(g, done ? (cur.bad != null ? `${cur.why}: sorted out` : 'Every feature inside its limits: passed on') : `Checking the ${VIEWS[view].toLowerCase()} view`, 30, 63, 13.5, done ? (cur.bad != null ? C.rust : C.ok) : C.rust, 600);
+    text(g, done ? (cur.bad != null ? `${cur.why}: sorted out` : 'Every feature inside its limits: passed on') : view < 4 ? `Taking the ${VIEWS[view].toLowerCase()} view` : 'Comparing all four views with the limits', 30, 63, 13.5, done ? (cur.bad != null ? C.rust : C.ok) : C.rust, 600);
     // what each camera sees
     VIEWS.forEach((v, i) => {
-      const x = 526 + i % 2 * 126, y2 = 34 + Math.floor(i / 2) * 142, seen = i < view, on = i === view, bad = seen && cur.bad === i;
+      const x = 526 + i % 2 * 126, y2 = 34 + Math.floor(i / 2) * 142, seen = i < view, on = i === view, judged = p >= .5 + i * .03, bad = judged && cur.bad === i;
       box(g, x, y2, 118, 130, 8, C.white, bad ? C.rust : on ? C.orange : C.line, bad || on ? 2.5 : 1); text(g, v, x + 10, y2 + 19, 12.5, C.deep, 700);
       g.globalAlpha = seen || on ? 1 : .25; g.save(); g.translate(x + 59, y2 + 92); if (i === 1) g.scale(-1, 1);
       if (i > 1) { box(g, -17, -46, 34, 46, 3, '#eef2f3', C.steel, 1.3); box(g, -9, -39, 18, 22, 2, '#cfd9dc', C.steel); line(g, cur.bent && i === 3 ? [[-17, -12], [-4, -4], [17, -14]] : [[-17, -10], [17, -10]], cur.bent && i === 3 ? C.rust : '#c8793a', 3); coil(g, 0, -18, .95); if (cur.moulding && i === 2) line(g, [[4, -46], [-1, -36], [5, -28]], C.rust, 2.2); }
       else link(g, 0, 0, .98, { springs: cur.springs || [0, 0], bent: 0 });
       g.restore(); g.globalAlpha = 1;
-      if (on) { const q = p / .14 % 1; line(g, [[x + 6, y2 + 28 + q * 70], [x + 112, y2 + 28 + q * 70]], C.orange, 2); }
-      if (seen) { circ(g, x + 101, y2 + 15, 8, bad ? C.rust : C.ok); bad ? (line(g, [[x + 98, y2 + 12], [x + 104, y2 + 18]], C.white, 2), line(g, [[x + 104, y2 + 12], [x + 98, y2 + 18]], C.white, 2)) : line(g, [[x + 97.5, y2 + 15], [x + 100, y2 + 18], [x + 104.5, y2 + 12]], C.white, 2); }
-      text(g, bad ? cur.why : seen ? 'in limits' : on ? 'checking' : '', x + 59, y2 + 118, 11, bad ? C.rust : C.steel, 600, 'center');
+      if (on) { const q = p / .12 % 1; line(g, [[x + 6, y2 + 28 + q * 70], [x + 112, y2 + 28 + q * 70]], C.orange, 2); }
+      if (judged) { circ(g, x + 101, y2 + 15, 8, bad ? C.rust : C.ok); bad ? (line(g, [[x + 98, y2 + 12], [x + 104, y2 + 18]], C.white, 2), line(g, [[x + 104, y2 + 12], [x + 98, y2 + 18]], C.white, 2)) : line(g, [[x + 97.5, y2 + 15], [x + 100, y2 + 18], [x + 104.5, y2 + 12]], C.white, 2); }
+      text(g, bad ? cur.why : judged ? 'in limits' : seen ? 'photo taken' : on ? 'taking photo' : '', x + 59, y2 + 118, 11, bad ? C.rust : C.steel, 600, 'center');
     });
     text(g, 'Feature checks run against reference images', 526, 338, 12, C.steel);
-    steps(g, ['Position', 'Capture', 'Compare', 'Sort'], done ? 3 : p < .05 ? 0 : (p / .14 % 1) < .5 ? 1 : 2, 30, 404, 744);
+    steps(g, ['Position', 'Capture', 'Compare', 'Sort'], p >= .78 ? 0 : p < .48 ? 1 : done ? 3 : 2, 30, 404, 744);
   },
 };
 
