@@ -523,13 +523,6 @@ body,.ov{background-image:radial-gradient(circle,var(--bg) 1.5px,#c3ceda 1.8px,#
 .big button{border:1px solid var(--deep);border-radius:30px;padding:8px 15px;background:#fff;color:var(--deep);font-size:14px;font-weight:600;font-family:inherit;cursor:pointer}.big button:hover{background:var(--deep);color:#fff}
 /* says that a print opens; a deeper orange than --orange so it stays readable on white */
 .p-more{display:block;width:fit-content;margin:6px 0 0 auto;font-size:12px;font-weight:700;color:#c2540a;transition:color .3s}.print:hover .p-more{text-decoration:underline;text-underline-offset:3px}.p-more:hover{color:var(--deep)}
-/* the list under the prints */
-.proof{margin-top:clamp(30px,4vw,56px)}.proof h3{margin:0;font-size:clamp(20px,1.9vw,27px);letter-spacing:-.02em;color:var(--deep)}.proof>p{margin:4px 0 14px;font-size:14px;color:var(--steel)}
-.proof ul{list-style:none;margin:0;padding:0;border-radius:14px;overflow:hidden;background:#fff;box-shadow:var(--shadow-s)}.proof li+li{border-top:1px solid #e6ecee}
-.proof li>*{display:grid;grid-template-columns:1.2fr 1.2fr 110px;gap:4px 20px;align-items:center;width:100%;padding:13px 20px;border:0;background:none;text-align:left;font-family:inherit;transition:background-color .3s}
-.proof button{cursor:pointer}.proof button:hover{background:#eef5f4}
-.proof b{font-size:14.5px;color:var(--deep)}.proof span{font-size:13.5px;color:var(--steel)}.proof em{font-style:normal;text-align:right;font-size:13.5px;font-weight:600;color:var(--steel)}.proof button em{color:var(--rust)}
-@media (max-width:760px){.proof li>*{grid-template-columns:1fr auto;padding:12px 16px}.proof span{grid-row:2;grid-column:1/-1}}
 /* the record on a sheet: figures with their source */
 .ov-rec{margin:14px 0 0;border-radius:10px;background:#fff;box-shadow:var(--shadow-s)}.ov-rec div{display:grid;grid-template-columns:minmax(110px,.42fr) 1fr;gap:16px;padding:13px 18px}.ov-rec div+div{border-top:1px solid #e6ecee}
 .ov-rec dt{font-size:13px;color:var(--steel)}.ov-rec dd{margin:0;font-size:14.5px;font-weight:600;color:var(--deep)}.ov-proof .ov-hint{margin:10px 0 2px}
@@ -539,3 +532,5 @@ body,.ov{background-image:radial-gradient(circle,var(--bg) 1.5px,#c3ceda 1.8px,#
 /* the gripper print shows the robot cell and its data in turn */
 .p-img .p-also{animation:pAlso 18s ease-in-out infinite}@keyframes pAlso{0%,48%,100%{opacity:0}54%,94%{opacity:1}}
 @media (max-width:760px){.stk:nth-child(2),.stk:nth-child(5),.stk:nth-child(6){display:none}}
+/* a paper page: the sheet shows its top, the enlarged view scrolls it at reading size */
+.ov-gal .ov-pics.page img{object-position:top;aspect-ratio:4/3}.big span{display:block;outline:0}.big.page{width:min(980px,96vw)}.big.page span{max-height:calc(92vh - 70px);overflow:auto;overscroll-behavior:contain}.big.page img{height:auto}@media(max-width:760px){.big.page img{width:200%;max-width:none}}
