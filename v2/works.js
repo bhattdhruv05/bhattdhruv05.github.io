@@ -178,8 +178,8 @@ desk.innerHTML = `<svg viewBox="0 0 1200 530" role="img" aria-label="My engineer
   <rect x="930" y="226" width="240" height="10" rx="2" fill="var(--teal)"/><path d="M950 236l14 20M1150 236l-14 20" stroke="var(--teal)" stroke-width="5"/>
   <rect x="948" y="160" width="16" height="66" fill="var(--rust)"/><rect x="966" y="170" width="14" height="56" fill="var(--deep)"/><rect x="982" y="150" width="18" height="76" fill="var(--gold)"/>
   <rect x="1011" y="182" width="11" height="44" rx="1" fill="var(--steel)" transform="rotate(-14 1011 226)"/>
-  <g class="d-plant"><path d="M1110 226h40l-6-34h-28z" fill="var(--rust)"/>
-    <path d="M1130 192c-2-20-14-30-28-34 6 14 14 26 28 34zM1130 192c2-22 12-36 26-42-2 16-10 32-26 42zM1130 192c-1-18 2-32 2-46 4 14 4 30-2 46z" fill="var(--teal)"/></g>
+  <g class="d-plant"><path d="M1121 226h40l-6-34h-28z" fill="var(--rust)"/>
+    <path d="M1141 192c-2-20-14-30-28-34 6 14 14 26 28 34zM1141 192c2-22 12-36 26-42-2 16-10 32-26 42zM1141 192c-1-18 2-32 2-46 4 14 4 30-2 46z" fill="var(--teal)"/></g>
 </g>
 <!-- desk lamp -->
 <g transform="translate(-28 0)">

@@ -1,9 +1,9 @@
 /* Three small original robots.
-   Axel (cover): a small humanoid that jumps from letter to letter along "mechanical" and climbs the tall ones.
+   Android (cover): silver and teal with a glowing visor. It walks along "mechanical", using the letters as stepping stones, and waves.
    Pivot (cover, kept as the alternative, see HERO): an inverted pendulum on one wheel. It leans because it accelerates,
    the wheel turns exactly as far as it rolls, and the letters of the title hop over its head.
-   Bolt (bench shelf): a boxy tin robot that waves when the mouse is over it.
-   The cover robots have a "brain": a generator that yields until-conditions, so its routine reads top to bottom. */
+   Pip (bench shelf): a small round robot with two big rounded square eyes. It looks around, blinks, and is glad to see you.
+   Each has a "brain": a generator that yields until-conditions, so its routine reads top to bottom. */
 (() => {
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
@@ -76,7 +76,7 @@ function animate(watch, step) {
 }
 
 /* =====================================================================  PIVOT  */
-const HERO = 'climber'; // the robot on the cover: 'climber' (Axel, on the letters) or 'pivot' (the first one, on one wheel)
+const HERO = 'android'; // the robot on the cover: 'android' (walks on the letters) or 'pivot' (the first one, on one wheel)
 const stage = $('#stage'), block = HERO === 'pivot' && stage && $('.s-year', stage)?.parentElement;
 if (block) {
   const svg = document.createElementNS(NS, 'svg');
@@ -228,82 +228,87 @@ if (block) {
   });
 }
 
-/* =====================================================================  AXEL  */
-const line = HERO === 'climber' && stage && [...stage.querySelectorAll('.s-row')].find(r => /^mechanical/.test(r.textContent));
+/* =====================================================================  ANDROID  */
+const line = HERO === 'android' && stage && [...stage.querySelectorAll('.s-row')].find(r => /^mechanical/.test(r.textContent));
 if (line) {
-  const letters = [...line.children].slice(0, 10); // the word "mechanical"
+  const letters = [...line.children].slice(0, 9); // m to a: it walks on them like stepping stones
   line.classList.add('dodge');
   const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '-40 -80 80 100'); svg.setAttribute('class', 'axel off'); svg.setAttribute('aria-hidden', 'true');
-  const DARK = 'var(--deep)', SHELL = '#f4f8f8', LINE = `stroke="${DARK}" stroke-width="1.300" stroke-linejoin="round"`;
-  const armG = s => `<g class="arm ${s}"><path class="lo" fill="${SHELL}" ${LINE}/><path class="up" fill="var(--teal)" ${LINE}/><circle class="el" r="1.700" fill="var(--orange)"/><g class="hand"><path d="M-1.400-2.200H2.600Q5.400-1.800 5.400 0T2.600 2.200H-1.400Z" fill="${DARK}"/><path d="M.600 1.600l2 2.200" stroke="${DARK}" stroke-width="1.700" stroke-linecap="round"/></g></g>`;
-  const legG = s => `<g class="leg ${s}"><path class="lo" fill="${SHELL}" ${LINE}/><path class="up" fill="var(--teal)" ${LINE}/><circle class="el" r="1.800" fill="var(--orange)"/><path class="foot" d="M-3.600-3.800H1.800Q6.600-3 7 0H-3.900Z" fill="${DARK}"/></g>`;
-  svg.innerHTML = `<g class="body">${legG('l')}${legG('r')}${armG('l')}${armG('r')}
+  svg.setAttribute('viewBox', '-60 -115 120 140'); svg.setAttribute('class', 'android off'); svg.setAttribute('aria-hidden', 'true');
+  const INK = '#1d3b41', EDGE = `stroke="${INK}" stroke-width=".9" stroke-linejoin="round"`, GLOW = '#7ff6e6';
+  const grad = (id, stops, more = '') => `<linearGradient id="an-${id}" ${more}>${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+  const armG = s => `<g class="arm ${s}"><path class="lo" fill="url(#an-silver)" ${EDGE}/><path class="up" fill="url(#an-silver)" ${EDGE}/><circle class="jt" r="1.9" fill="${INK}"/>
+    <g class="hand"><path d="M-1.900-.500h3.800l.500 2.200h-4.800z" fill="var(--teal)"/><path class="rest" d="M-2.100 1.700h4.200q.900 2.600.100 5.200-.900 2-2.400 1.700-1.800-.400-2-3.200z" fill="url(#an-silver)" ${EDGE}/>
+    <g class="open"><path d="M-2.200 5.200-3 9.400M-.700 5.600-.900 10.600M.900 5.600 1.200 10.400M2.300 5 3.300 8.800M2.200 3.200 5 5.200" stroke="${INK}" stroke-width="2.300" stroke-linecap="round"/><path d="M-2.500 1.700h5l.400 4.500h-5.800z" fill="#e3ecee" ${EDGE}/><path d="M-2.200 5.200-3 9.400M-.700 5.600-.900 10.600M.900 5.600 1.200 10.400M2.300 5 3.300 8.800M2.200 3.200 5 5.200" stroke="#e3ecee" stroke-width="1.100" stroke-linecap="round"/></g></g>
+    <circle class="cap" r="4.300" fill="url(#an-teal)" ${EDGE}/></g>`;
+  const legG = s => `<g class="leg ${s}"><path class="up" fill="url(#an-silver)" ${EDGE}/><path class="lo" fill="url(#an-silver)" ${EDGE}/><path class="stripe" stroke="var(--teal)" stroke-width="1.500" stroke-linecap="round"/><ellipse class="jt" rx="2.700" ry="3" fill="url(#an-teal)" ${EDGE}/>
+    <path class="foot" d="M-3-1.500Q-3.600 2.200-3.300 4H8Q8 1.400 4.600.400 2.400-.300 2-2.500Z" fill="${INK}"/></g>`;
+  const HEAD = 'M0-14.600C4.400-14.600 6-11.600 5.900-7.600 5.800-4 4.500-1.300 2.600.200 1.500 1-1.500 1-2.600.200-4.500-1.300-5.800-4-5.900-7.600-6-11.600-4.400-14.600 0-14.600Z';
+  svg.innerHTML = `<defs>${grad('silver', [[0, '#fff'], [.42, '#dfe8ea'], [1, '#8fa5ab']])}${grad('chest', [[0, '#f6fafa'], [.5, '#dbe5e7'], [1, '#93a9af']], 'x2="1" y2=".55"')}${grad('teal', [[0, '#5fa3a7'], [1, '#1f5259']], 'x2=".6" y2="1"')}${grad('glass', [[0, '#0c1f24'], [1, '#1f4b52']], 'x2="0" y2="1"')}
+      <radialGradient id="an-halo"><stop offset="0" stop-color="${GLOW}" stop-opacity=".75"/><stop offset="1" stop-color="${GLOW}" stop-opacity="0"/></radialGradient><clipPath id="an-skull"><path d="${HEAD}"/></clipPath></defs>
+    <g class="body">${legG('l')}${legG('r')}${armG('l')}${armG('r')}
     <g class="trunk"><g class="wide">
-      <path d="M-5-31H5L4.200-24.500Q0-22.500-4.200-24.500Z" fill="${DARK}"/><path d="M-4.200-36H4.200L4.800-30H-4.800Z" fill="var(--steel)"/><path d="M-4.300-33.900H4.300M-4.500-31.900H4.500" stroke="${DARK}" stroke-width=".8"/>
-      <path d="M-7-51.500H7Q10.200-51 10-47L7.600-37Q7-35 5-35H-5Q-7-35-7.600-37L-10-47Q-10.200-51-7-51.500Z" fill="${SHELL}" ${LINE}/>
-      <path d="M7-51Q9.700-50.500 9.400-47L7.100-37.300Q6.500-35.600 5-35.600H1.500Q5-42 4.500-51Z" fill="#c9d8d8"/></g>
-      <g class="chest"><circle r="3" fill="${DARK}"/><circle class="core" r="1.700" fill="var(--orange)"/></g>
-      <path d="M-5.500-38.500h4" class="tagline" stroke="var(--teal)" stroke-width="1.200" stroke-linecap="round"/></g>
-    <g class="head"><path d="M-1.900 0V6.500H1.900V0Z" fill="${DARK}"/>
-      <path d="M0-14.500Q8-14.500 8-6.500 7.800 1.500 0 2.300-7.800 1.500-8-6.500-8-14.500 0-14.500Z" fill="${SHELL}" ${LINE}/><path d="M-3.500-13.300Q0-14.800 3.500-13.300" fill="none" stroke="var(--orange)" stroke-width="1.700" stroke-linecap="round"/>
-      <g class="ears"><circle class="e1" cy="-6" r="2.100" fill="var(--teal)" ${LINE}/><circle class="e2" cy="-6" r="2.100" fill="var(--teal)" ${LINE}/></g>
-      <g class="visor"><rect x="-5.800" y="-10.400" width="11.600" height="7.800" rx="3.800" fill="#12292d"/><g class="eyes"><rect class="e" x="-3.400" y="-8.400" width="1.900" height="3.800" rx=".95"/><rect class="e" x="1.500" y="-8.400" width="1.900" height="3.800" rx=".95"/><path class="smile" d="M-4.100-5.500q1.600-2.600 3.200 0M.9-5.500q1.600-2.600 3.200 0"/></g></g></g>
-    </g><rect class="touch" x="-17" y="-72" width="34" height="76" fill="transparent"/>`;
+      <path d="M-5.300-14H5.300L5.700-6H-5.700Z" fill="${INK}"/><path d="M-4.700-11.400H4.700M-4.900-8.800H4.900" stroke="var(--teal)" stroke-width="1"/>
+      <path d="M-6.500-7.400H6.500Q7-3 5 .800 2.600 2.800 0 2.800T-5 .800Q-7-3-6.500-7.400Z" fill="url(#an-silver)" ${EDGE}/><path d="M-3.600-7.200 0-1 3.600-7.200Z" fill="url(#an-teal)"/>
+      <path d="M-4.200-37.200Q-10-36.600-10.400-31.500-10.300-22-5.900-13.200H5.900Q10.300-22 10.400-31.500 10-36.600 4.200-37.200Z" fill="url(#an-chest)" ${EDGE}/>
+      <path d="M-10.300-29.500Q-9.800-21-5.900-13.200H-3.200Q-6.900-21-7.200-29.500ZM10.300-29.500Q9.800-21 5.900-13.200H3.200Q6.900-21 7.200-29.500Z" fill="url(#an-teal)"/>
+      <path d="M-4.200-37.200Q0-33 4.200-37.200" fill="${INK}"/></g>
+      <g class="core"><path d="M0-31.500V-19" stroke="${GLOW}" stroke-width="4" stroke-linecap="round" opacity=".3"/><path d="M0-31V-19.500" stroke="#1f5259" stroke-width="2.200" stroke-linecap="round"/><path class="pulse" d="M0-30.700V-19.800" stroke="${GLOW}" stroke-width="1.100" stroke-linecap="round"/></g></g>
+    <g class="head"><path d="M-2.100-2V5H2.100V-2Z" fill="${INK}"/><path d="${HEAD}" fill="url(#an-chest)" ${EDGE}/>
+      <g clip-path="url(#an-skull)"><path class="crest" d="M0-15V-9.500" stroke="url(#an-teal)" stroke-width="2.600"/><circle class="ear" cy="-6.800" r="2.300" fill="url(#an-teal)" ${EDGE}/>
+        <g class="visor"><path d="M-7-10.300Q0-11.700 7-10.300V-6.300Q3.500-5 0-5T-7-6.300Z" fill="url(#an-glass)"/><path class="beam" d="M-3.600-7.900Q0-8.600 3.600-7.900" fill="none" stroke="${GLOW}" stroke-width="1.700" stroke-linecap="round"/></g></g>
+      <ellipse class="halo" cy="-8" rx="9" ry="5" fill="url(#an-halo)"/></g>
+    </g><rect class="touch" x="-16" y="-104" width="32" height="106" fill="transparent"/>`;
   line.appendChild(svg);
-  const q = s => $(s, svg), body = q('.body'), trunk = q('.trunk'), wide = q('.wide'), chest = q('.chest'), head = q('.head'), visor = q('.visor'), eyes = q('.eyes'), e1 = q('.e1'), e2 = q('.e2'), core = q('.core'), tag = q('.tagline');
-  const part = s => ({ g: q(s), up: q(`${s} .up`), lo: q(`${s} .lo`), el: q(`${s} .el`), end: q(`${s} .hand`) || q(`${s} .foot`) });
-  const arms = [[-1, part('.arm.l')], [1, part('.arm.r')]].map(([s, p]) => ({ s, ...p, x: spring(190, 19), y: spring(190, 19, -28) }));
-  const legs = [[-1, part('.leg.l')], [1, part('.leg.r')]].map(([s, p]) => ({ s, ...p, x: spring(260, 24, s * 4.5), y: spring(260, 24) }));
+  const q = s => $(s, svg), body = q('.body'), trunk = q('.trunk'), wide = q('.wide'), core = q('.core'), pulse = q('.pulse'), head = q('.head'), visor = q('.visor'), beam = q('.beam'), halo = q('.halo'), ear = q('.ear'), crest = q('.crest');
+  const part = s => Object.fromEntries([['g', ''], ['up', ' .up'], ['lo', ' .lo'], ['jt', ' .jt'], ['cap', ' .cap'], ['stripe', ' .stripe'], ['end', ' .hand,' + s + ' .foot']].map(([k, c]) => [k, q(s + c)]));
+  const arms = [[-1, '.arm.l'], [1, '.arm.r']].map(([s, c]) => ({ s, ...part(c), a: spring(90, 17, s * 6), b: spring(90, 15, s * 3) }));
+  const legs = [[-1, '.leg.l'], [1, '.leg.r']].map(([s, c]) => ({ s, ...part(c), at: 0 }));
   // a tapered limb between two joints
   const limb = (x1, y1, x2, y2, a, b) => { const d = Math.hypot(x2 - x1, y2 - y1) || 1, ux = (x2 - x1) / d, uy = (y2 - y1) / d; return `M${f(x1 - uy * a)} ${f(y1 + ux * a)}A${a} ${a} 0 0 1 ${f(x1 + uy * a)} ${f(y1 - ux * a)}L${f(x2 + uy * b)} ${f(y2 - ux * b)}A${b} ${b} 0 0 1 ${f(x2 - uy * b)} ${f(y2 + ux * b)}Z`; };
-  // two bones from joint to target; bend picks the side the elbow or knee goes to
-  function reach(p, x1, y1, x2, y2, len, bend, w) {
-    let dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy) || 1; const m = len * 2 - .05;
-    if (d > m) { x2 = x1 + dx * m / d; y2 = y1 + dy * m / d; dx = x2 - x1; dy = y2 - y1; d = m; }
-    const h = Math.sqrt(Math.max(0, len * len - d * d / 4)) * bend, ex = x1 + dx / 2 + dy / d * h, ey = y1 + dy / 2 - dx / d * h;
-    p.up.setAttribute('d', limb(x1, y1, ex, ey, w[0], w[1])); p.lo.setAttribute('d', limb(ex, ey, x2, y2, w[1], w[2])); T(p.el, `translate(${f(ex)} ${f(ey)})`);
-    return [x2, y2, Math.atan2(y2 - ey, x2 - ex) * 180 / Math.PI];
-  }
-  const HIP = 26, BONE = 11.6, ARM = 9.6, HANG = 60;
+  const HIP = 49, BONE = 23.2, NECK = 38; // hip height, one leg bone, neck above the hip
+
   // where each letter is and how high its top sits, in robot units, measured from the real glyphs
   let k = 1, spots = [];
   const pen = document.createElement('canvas').getContext('2d');
   function measure() {
-    k = svg.clientWidth / 80 || 1; const cs = getComputedStyle(line); pen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    spots = letters.map(el => { const m = pen.measureText(el.textContent), h = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent; return { x: (el.offsetLeft + el.offsetWidth / 2) / k, y: (el.offsetTop + (el.offsetHeight - h) / 2 + m.fontBoundingBoxAscent - m.actualBoundingBoxAscent) / k }; });
+    k = svg.clientWidth / 120 || 1; const cs = getComputedStyle(line); pen.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    spots = letters.map(el => {
+      const c = el.textContent, m = pen.measureText(c), top = pen.measureText(c === 'h' ? 'n' : c).actualBoundingBoxAscent, h = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent; // on the h it steps on the arch, not on the stem
+      return { x: (el.offsetLeft + el.offsetWidth / 2 + (c === 'h' ? m.width * .08 : 0)) / k, y: (el.offsetTop + (el.offsetHeight - h) / 2 + m.fontBoundingBoxAscent - top) / k };
+    });
   }
   measure(); addEventListener('resize', () => requestAnimationFrame(measure)); document.fonts?.ready.then(measure);
+  const along = z => { const i = clamp(Math.floor(z), 0, letters.length - 2), u = z - i; return spots[i].x + (spots[i + 1].x - spots[i].x) * u; };
 
-  const press = letters.map(() => spring(240, 13));
-  const S = { i: 0, from: 0, u: 1, fall: 1, hang: 0, side: 1, turn: 0, look: null, glad: 0, pose: '', low: 0, sit: 0 };
-  const turn = spring(80, 17), gx = spring(120, 19), gy = spring(120, 19), pelvis = spring(260, 22), tip = spring(120, 14);
-  let t = 0, next = 2, shut = 0, leap = .5;
-  const TALL = [3, 9]; // h and l: too high to jump on, so it climbs them
-  function* hop(to) {
-    const dir = Math.sign(to - S.i); S.look = null; S.glad = 0; S.pose = ''; S.turn = dir; yield .16;
-    S.low = 8; S.pose = 'back'; yield .2;
-    S.low = 0; S.pose = 'fly'; S.from = S.i; S.i = to; S.side = -dir; S.u = 0; S.climb = TALL.includes(to); yield () => S.u >= 1;
-    if (S.climb) { press[to].v += 60; S.pose = 'hold'; yield .55; S.pull = 1; yield () => S.hang <= 0; S.pull = 0; }
-    press[to].v += 95; pelvis.v += 60; S.pose = ''; yield .22;
+  const press = letters.map(() => spring(240, 15));
+  const S = { i: 0, z: 0, step: null, fall: 1, turn: 0, look: null, pose: '', bow: 0, crouch: 0 };
+  const turn = spring(60, 15), gx = spring(90, 18), gy = spring(90, 18), hip = spring(420, 38, HIP), lean = spring(90, 17), glow = spring(60, 14);
+  let t = 0, next = 3, shut = 0, lead = 0;
+  // one foot after the other: the first and last step are half steps, so it starts and stops smoothly
+  function* walk(to) {
+    const from = S.i, n = Math.abs(to - from), d = Math.sign(to - from); S.look = null; S.pose = 'walk'; S.turn = d; yield .45;
+    for (let j = 1; j <= n + 1; j++) {
+      const l = legs[lead ^= 1], b = from + d * Math.min(j, n);
+      S.step = { l, a: l.at, b, z: S.z, d: d * (j === 1 || j > n ? .5 : 1), e: j === 1 ? 1 : j > n ? 2 : 0, u: 0, d0: j === 1 || j > n ? .62 : .56 };
+      yield () => S.step.u >= 1;
+      l.at = b; S.step = null; press[b].v += 42;
+    }
+    S.i = to; S.z = to; S.pose = ''; yield .15; S.turn = 0; yield .7;
   }
-  function* wave() { S.turn = 0; S.look = null; yield .35; S.glad = 1; S.pose = 'wave'; yield 1.8; S.pose = ''; S.glad = 0; yield .5; }
+  function* wave() { S.turn = 0; S.look = { x: .1, y: .1 }; S.pose = 'wave'; yield 2.5; S.pose = ''; S.look = null; yield .6; }
   function* brain() {
-    yield () => S.fall <= 0; yield .5; yield* wave();
+    yield () => S.fall <= 0; yield .9; S.crouch = 0; yield .8; yield* wave(); yield .8;
     for (;;) {
-      while (S.i < 9) {
-        yield* hop(S.i + 1);
-        if (S.i === 3) { S.turn = .3; S.look = { x: .3, y: -1 }; S.pose = 'shade'; yield 1.5; S.pose = ''; }             // looks out from the h
-        else if (S.i === 6) { S.turn = .5; S.look = { x: .4, y: 1 }; yield .8; }
-      }
-      S.turn = 0; yield .5; S.sit = 1; yield 1.2; S.glad = 1; S.pose = 'wave'; yield 1.8; S.pose = ''; S.glad = 0; yield 3.4; S.sit = 0; yield .7; // rests on the l
-      while (S.i > 0) { yield* hop(S.i - 1); if (S.i === 4) { S.turn = 0; yield 1.3; } }
-      S.look = { x: -.8, y: .8 }; yield 1.2; yield* wave(); yield 1.5;
+      yield* walk(4); S.look = { x: .7, y: -.7 }; yield 1.4; S.look = { x: -.6, y: .8 }; yield 1.3; S.look = null; yield 1.6;
+      yield* walk(8); yield .4; yield* wave(); yield 3.5;
+      yield* walk(3); S.look = { x: -.2, y: 1 }; yield 1.5; S.look = null; yield 1.6;
+      yield* walk(0); yield .4; yield* wave(); yield 3.5;
     }
   }
   const mind = runner(brain);
-  function* poked() { S.sit = 0; S.turn = 0; S.look = { x: 0, y: 0 }; S.glad = 1; S.pose = 'cheer'; for (let n = 0; n < 2; n++) { S.low = 6; yield .14; S.low = -3; S.from = S.i; S.climb = 0; S.u = 0; yield () => S.u >= 1; S.low = 0; press[S.i].v += 90; pelvis.v += 60; yield .12; } yield .7; S.pose = ''; S.glad = 0; }
-  q('.touch').addEventListener('pointerdown', () => { if (S.u >= 1 && S.hang <= 0 && S.fall <= 0) mind.swap(poked()); });
+  function* poked() { S.turn = 0; S.look = { x: 0, y: .6 }; S.bow = 1; yield .7; S.bow = 0; yield .3; yield* wave(); }
+  q('.touch').addEventListener('pointerdown', () => { if (!S.step && S.fall <= 0 && !S.crouch) mind.swap(poked()); });
 
   let ready = 0, order = null;
   animate(stage, (dt, paint) => {
@@ -311,117 +316,133 @@ if (line) {
     if ((ready += dt) < 1.5) return;
     if (svg.classList.contains('off')) { measure(); svg.classList.remove('off'); }
     t += dt; mind.step(dt);
-    if (S.fall > 0 && (S.fall -= dt / .55) <= 0) { press[0].v += 150; pelvis.v += 120; }
-    const a = spots[S.from], b = spots[S.i], air = S.u < 1 || S.fall > 0;
-    if (S.u < 1) { S.u = Math.min(1, S.u + dt / leap); if (S.u >= 1 && S.climb) S.hang = 1; }
-    if (S.pull) S.hang = Math.max(0, S.hang - dt / .85);
-    const h = S.climb && (S.u < 1 || S.hang > 0) ? (S.u < 1 ? S.u : S.hang < 1 ? smooth(S.hang) : 1) : 0, drop = h * HANG; // how far the feet are below the top of a letter it climbs
-    const edge = S.climb ? (S.u < 1 ? S.u : Math.min(1, S.hang * 1.6)) * 9 * S.side : 0;
-    const x = a.x + (b.x - a.x) * S.u + edge, y = a.y + (b.y - a.y) * S.u + drop - Math.sin(S.u * Math.PI) * (S.from === S.i ? 20 : S.climb ? 26 : 17) - Math.max(0, S.fall) ** 2 * 75;
-    press.forEach((p, i) => p.to(!air && i === S.i ? 2.2 : 0, dt));
-    const yaw = turn.to(S.turn, dt) * 1.15, side = Math.sin(yaw), front = Math.cos(yaw), dir = side < 0 ? -1 : 1;
-    const P = clamp(pelvis.to(S.sit ? HIP - 3 : S.low, dt), -3, HIP - 3), ln = tip.to(air && S.from !== S.i ? dir * 9 : S.low > 0 ? dir * 8 * Math.abs(side) : 0, dt);
-    if (paint) S.seen = pointerFrom(svg, innerWidth * .3);
-    const look = S.look || (h ? { x: S.turn * .5, y: -1 } : null) || (!air && S.seen) || { x: S.turn * .7, y: .05 };
-    const lx = gx.to(clamp(look.x, -1, 1), dt), ly = gy.to(clamp(look.y, -1, 1), dt);
-    if ((next -= dt) < 0) { shut = .12; next = rnd(2, 5); } shut -= dt;
-    const py = P + (air || h ? 0 : Math.sin(t * 2.2) * .3), rad = ln * Math.PI / 180, up = (X, Y) => [X - Math.sin(rad) * (Y + HIP), Y + py];
-    for (const m of arms) {
-      const sx = m.s * 10.4 * (front * .82 + .18); let hx = sx + m.s * 2.4 * front + dir * Math.abs(side) * 1.5, hy = -29.5 + py;
-      if (S.sit && S.pose !== 'wave') { hx = m.s * 12; hy = -2; }                                       // hands on the edge
-      if (S.pose === 'back') { hx = sx - dir * 10; hy = -31 + py; }
-      if (S.pose === 'fly') { hx = sx * .4 + dir * (S.climb ? 14 : 15 * (m.s === dir ? -.9 : 1)); hy = S.climb ? -62 : m.s === dir ? -40 : -47; }
-      if (h && (S.pose === 'hold')) { hx = -edge + m.s * 2.6; hy = Math.min(-26, -drop - 1); }          // holds on to the top of the letter
-      if (S.pose === 'wave' && m.s > 0) { hx = sx + 9 + Math.sin(t * 11) * 4; hy = -64 + py; }
-      if (S.pose === 'cheer') { hx = sx + m.s * 6; hy = -66 + py; }
-      if (S.pose === 'shade' && m.s > 0) { hx = 6; hy = -61; }
-      m.sx = sx; m.x.to(hx, dt); m.y.to(hy, dt);
-    }
+    if (S.fall > 0 && (S.fall -= dt / .6) <= 0) { S.fall = 0; S.crouch = 1; press[0].v += 130; }
+    const st = S.step;
+    if (st) { st.u = Math.min(1, st.u + dt / st.d0); const u = st.u; S.z = st.z + st.d * (st.e === 1 ? u * u : st.e === 2 ? 1 - (1 - u) ** 2 : u); }
+    press.forEach((p, i) => p.to(legs.some(l => l.at === i && l !== st?.l) && !S.fall ? 1.3 : 0, dt));
+    const yaw = turn.to(S.turn, dt) * 1.2, side = Math.sin(yaw), front = Math.cos(yaw), dir = side < 0 ? -1 : 1, as = Math.abs(side);
+    const X = along(S.z), Y = spots[S.i].y, drop = S.fall ** 2 * 120;
+    // feet: the standing foot stays on its letter, the other one swings over
+    let low = S.crouch ? HIP - 13 : S.pose === 'walk' ? HIP - 2 : HIP;
     for (const l of legs) {
-      let fx = l.s * 4.5 * (front * .7 + .3), fy = 0;
-      if (S.sit) { fx = l.s * 4.6; fy = 17 + Math.sin(t * 3.2 + l.s) * 2.4; }
-      else if (h) { fx = l.s * 2.5 + dir * 3; fy = (drop > 32 ? -2 : -Math.min(15, drop)) + (l.s > 0 ? -3 : 0) * h + Math.sin(t * 5 + l.s) * 1.5 * h; }
-      else if (air) { fx += S.from === S.i ? 0 : l.s * dir * 8 * Math.sin(S.u * Math.PI); fy = -Math.sin(Math.min(1, S.u + .0) * Math.PI) * 7 - (S.fall > 0 ? 5 : 0); }
-      l.x.to(fx, dt); l.y.to(fy, dt);
+      const off = l.s * (4.4 * (front * .85 + .15)); let x = spots[l.at].x, y = spots[l.at].y + press[l.at].x, r = 0;
+      if (st?.l === l) {
+        const u = st.u, a = spots[st.a], b = spots[st.b], e = smooth(u);
+        x = a.x + (b.x - a.x) * e; y = a.y + (b.y - a.y) * e - Math.sin(u * Math.PI) * 6.5; r = u < .5 ? 34 * Math.sin(u * 2 * Math.PI / 2) * (1 - u) : -16 * Math.sin((u - .5) * Math.PI) * (1 - u) * 2;
+      } else if (st) { const back = clamp((X - x) * dir / 24, 0, 1); r = 30 * back * back; }                 // the heel comes up as the body moves past it
+      const rad = r * Math.PI / 180, tx = 7, ax = tx - (tx * Math.cos(rad) - 4 * Math.sin(rad)) , ay = -(4 * Math.cos(rad) + tx * Math.sin(rad)); // the ankle turns about the toe when the heel lifts
+      l.fx = x - X + off + dir * as * (r > 0 ? ax : 0); l.fy = y - Y + (r > 0 ? ay : -4); l.r = r;
+      const dx = l.fx - off * .8; low = Math.min(low, -l.fy + Math.sqrt(Math.max(400, (BONE * 2 - .3) ** 2 - dx * dx)));
+    }
+    if (S.fall) low = HIP;
+    const H = hip.to(low + (st ? 0 : Math.sin(t * 1.7) * .25), dt), ln = lean.to(S.bow ? 0 : st ? dir * 4 : S.crouch ? 5 : 0, dt), bow = S.bow;
+    if (paint) S.seen = pointerFrom(svg, innerWidth * .3);
+    const look = S.look || (!st && S.seen) || { x: 0, y: .05 };
+    const lx = gx.to(clamp(look.x, -1, 1), dt), ly = gy.to(clamp(S.crouch ? 1 : look.y, -1, 1), dt), gl = glow.to(S.pose === 'wave' ? 1 : 0, dt);
+    if ((next -= dt) < 0) { shut = .14; next = rnd(2.5, 6); } shut -= dt;
+    const swing = (legs[0].fx - legs[1].fx) / 42; // the arms swing against the legs
+    for (const m of arms) {
+      let a = m.s * (7 * front + 1) + as * m.s * swing * 30, b = a - m.s * 5 * front + dir * as * (st ? 24 : 10);
+      if (S.fall || S.crouch) { a = m.s * (S.fall ? 48 : 34); b = m.s * (S.fall ? 30 : 12); }
+      if (S.pose === 'wave' && m.s > 0) { a = 56; b = 172 + Math.sin(t * 7.5) * 15; }
+      if (bow && m.s > 0) { a = 28; b = -62; }
+      m.a.to(a, dt); m.b.to(b, dt);
     }
     if (!paint) return;
 
-    const py0 = press[S.i].x;
-    svg.style.transform = `translate3d(${f((x - 40) * k)}px,${f((y - 80 + (air ? 0 : py0)) * k)}px,0)`;
+    svg.style.transform = `translate3d(${f((X - 60) * k)}px,${f((Y - 115 - drop) * k)}px,0)`;
     letters.forEach((el, i) => { el.style.transform = Math.abs(press[i].x) < .02 && Math.abs(press[i].v) < .1 ? '' : `translateY(${f(press[i].x * k)}px)`; });
     // the arm and leg on the far side go behind the trunk
     const o = side > .25 ? 1 : side < -.25 ? -1 : 0;
-    if (o !== order) { order = o; const far = o > 0 ? 0 : 1, near = 1 - far; body.append(legs[far].g); if (o) body.append(arms[far].g); body.append(legs[near].g, trunk); if (!o) body.append(arms[far].g); body.append(head, arms[near].g); arms[far].g.style.filter = legs[far].g.style.filter = o ? 'brightness(.82)' : ''; arms[near].g.style.filter = legs[near].g.style.filter = ''; }
-    T(trunk, `translate(0 ${f(py)}) rotate(${f(ln)} 0 ${-HIP})`); T(wide, `scale(${f(.66 + .34 * front)} 1)`);
-    T(chest, `translate(${f(side * 5)} -45) scale(${f(Math.max(.3, front))} 1)`); core.style.opacity = f(.72 + .28 * Math.sin(t * 2.4)); tag.style.opacity = front > .6 ? 1 : 0;
-    const [hx, hy] = up(0, -54.5), face = clamp(side * .75 + lx * .45, -1, 1);
-    T(head, `translate(${f(hx + side * 1.2)} ${f(hy)}) rotate(${f(ln * .3 + lx * ly * 5)})`);
-    T(visor, `translate(${f(face * 3.6)} ${f(ly * 2.3)}) scale(${f(1 - Math.abs(face) * .26)} 1)`); T(eyes, `translate(${f(lx * .9)} ${f(ly * .7)})`);
-    // the ear on the near side slides towards the middle of the head, the other one goes out of sight
-    e1.setAttribute('cx', f(-7.6 * Math.cos(face) + Math.max(0, face) * 3)); e1.style.opacity = face < -.35 ? 0 : 1;
-    e2.setAttribute('cx', f(7.6 * Math.cos(face) + Math.min(0, face) * 3)); e2.style.opacity = face > .35 ? 0 : 1;
-    eyes.classList.toggle('glad', S.glad > 0); eyes.classList.toggle('shut', shut > 0);
+    if (o !== order) { order = o; const far = o > 0 ? 0 : 1, near = 1 - far; if (o) body.append(arms[far].g); body.append(legs[far].g, legs[near].g, trunk, head); if (!o) body.append(arms[far].g); body.append(arms[near].g); arms[far].g.style.filter = legs[far].g.style.filter = o ? 'brightness(.8)' : ''; arms[near].g.style.filter = legs[near].g.style.filter = ''; }
+    const rad = ln * Math.PI / 180, up = (x, y) => [x - Math.sin(rad) * y, -H + y * Math.cos(rad)];
+    T(trunk, `translate(0 ${f(-H)}) rotate(${f(ln)})`); T(wide, `scale(${f(.6 + .4 * front)} 1)`);
+    T(core, `translate(${f(side * 5.4)} 0) scale(${f(Math.max(.4, front))} 1)`); core.style.opacity = f(1 - as * .35); pulse.style.opacity = f(.75 + .25 * Math.sin(t * 2));
+    const [hx, hy] = up(side * 1.3, -NECK - 1), fc = clamp(side * .8 + lx * .4, -1, 1);
+    T(head, `translate(${f(hx)} ${f(hy + (bow ? 1 : 0))}) rotate(${f(ln * .3 + lx * ly * 3)})`);
+    T(visor, `translate(${f(fc * 3.4)} ${f(ly * 1.3)})`); T(crest, `translate(${f(fc * 2)} 0)`);
+    T(beam, `translate(${f(lx * .8 - fc * .4)} 0) scale(${f(1 - Math.abs(fc) * .25)} ${shut > 0 ? .25 : 1})`); beam.style.strokeWidth = f(1.7 + gl * .5);
+    T(halo, `translate(${f(fc * 2.6)} ${f(ly * 1.3)})`); halo.style.opacity = f(shut > 0 ? .2 : .55 + gl * .4 + .08 * Math.sin(t * 2));
+    ear.setAttribute('cx', f(-side * 2.6 - fc * .6)); ear.style.opacity = as > .55 ? 1 : 0;
     for (const m of arms) {
-      const [sx, sy] = up(m.sx * .92, -48.5), raised = m.y.x - py < -40, [ex, ey, r] = reach(m, sx, sy, m.x.x, m.y.x, ARM, S.sit && !raised ? -m.s : Math.abs(side) > .4 ? dir : raised ? -m.s : m.s, [3.3, 2.6, 2]);
-      T(m.end, `translate(${f(ex)} ${f(ey)}) rotate(${f(r)}) scale(1 ${m.s})`);
+      const [sx, sy] = up(m.s * 11.2 * (front * .85 + .05), -32.8), a = m.a.x * Math.PI / 180, b = m.b.x * Math.PI / 180, ex = sx + Math.sin(a) * 15.5, ey = sy + Math.cos(a) * 15.5, wx = ex + Math.sin(b) * 13.5, wy = ey + Math.cos(b) * 13.5;
+      m.up.setAttribute('d', limb(sx, sy, ex, ey, 3, 2.3)); m.lo.setAttribute('d', limb(ex, ey, wx, wy, 2.4, 1.7)); T(m.jt, `translate(${f(ex)} ${f(ey)})`); T(m.cap, `translate(${f(sx)} ${f(sy)})`);
+      T(m.end, `translate(${f(wx)} ${f(wy)}) rotate(${f(-m.b.x)}) scale(${m.s > 0 ? -1 : 1} 1)`);
+      m.g.classList.toggle('up', m.b.x * m.s > 120);
     }
     for (const l of legs) {
-      const [ax, ay] = reach(l, l.s * 3.7 * (front * .7 + .3), -HIP + py, l.x.x, l.y.x - 3.4, BONE, Math.abs(side) > .3 ? dir : l.s * .55, [3.9, 3, 2.3]);
-      T(l.end, `translate(${f(ax)} ${f(ay + 3.4)}) scale(${Math.abs(side) < .3 ? .72 * l.s : dir} 1) rotate(${air || h || S.sit ? 16 : 0})`);
+      const x1 = l.s * 3.7 * (front * .85 + .15), y1 = -H + 1; let x2 = l.fx, y2 = l.fy, dx = x2 - x1, dy = y2 - y1, d = Math.hypot(dx, dy);
+      const m = BONE * 2 - .05; if (d > m) { x2 = x1 + dx * m / d; y2 = y1 + dy * m / d; dx = x2 - x1; dy = y2 - y1; d = m; }
+      const h = Math.sqrt(Math.max(0, BONE * BONE - d * d / 4)) * (as > .3 ? dir : l.s * .6), ex = x1 + dx / 2 + dy / d * h, ey = y1 + dy / 2 - dx / d * h;
+      l.up.setAttribute('d', limb(x1, y1, ex, ey, 4.2, 2.9)); l.lo.setAttribute('d', limb(ex, ey, x2, y2, 3, 1.8)); T(l.jt, `translate(${f(ex)} ${f(ey)})`);
+      const w = as > .3 ? 0 : l.s * 1.9; l.stripe.setAttribute('d', `M${f(x1 + (ex - x1) * .3 + w)} ${f(y1 + (ey - y1) * .3)}L${f(x1 + (ex - x1) * .72 + w * .8)} ${f(y1 + (ey - y1) * .72)}`);
+      T(l.end, `translate(${f(x2)} ${f(y2)}) scale(${as < .3 ? .62 * l.s : dir} 1) rotate(${f(S.fall ? 30 : l.r)})`);
     }
   });
 }
 
-/* =====================================================================  BOLT  */
+/* =====================================================================  PIP  */
 const desk = $('#desk'), plant = desk && $('.d-plant', desk);
 if (plant) {
-  const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'bolt'); g.setAttribute('transform', 'translate(1036 226) scale(.99)');
-  const LINE = 'stroke="var(--deep)" stroke-width="1.500" stroke-linejoin="round"', SIDE = '#234a50', FRONT = '#4a858b';
-  const hand = s => `<g class="arm ${s}"><path class="hose" fill="none" stroke="var(--deep)" stroke-width="6.400"/><path class="hose" fill="none" stroke="#b9cccd" stroke-width="4"/><path class="hose" fill="none" stroke="var(--deep)" stroke-width="4.400" stroke-dasharray=".9 2.300"/>
-    <g class="claw"><rect x="-3.600" y="-3" width="7.200" height="4.200" rx="1.200" fill="var(--gold)" ${LINE}/><path d="M-2.600-3.400Q-7.200-6.200-4.400-11.400M2.600-3.400Q7.200-6.200 4.400-11.400" fill="none" stroke="var(--deep)" stroke-width="4.600" stroke-linecap="round"/><path d="M-2.600-3.400Q-7.200-6.200-4.400-11.400M2.600-3.400Q7.200-6.200 4.400-11.400" fill="none" stroke="var(--orange)" stroke-width="2.200" stroke-linecap="round"/></g></g>`;
-  const box = (x, y, w, h, d) => `<path d="M${x + w} ${y}l${d}-${d * .7}v${h}l-${d} ${d * .7}z" fill="${SIDE}" ${LINE}/><path d="M${x} ${y}l${d}-${d * .7}h${w}l-${d} ${d * .7}z" fill="#86b3b6" ${LINE}/><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${FRONT}" ${LINE}/>`;
-  const lamp = x => `<g transform="translate(${x} -61.500)"><circle r="5.600" fill="var(--deep)"/><circle class="glow" r="4.200" fill="#ffd98a"/><circle class="iris" r="1.900" fill="var(--deep)"/><path class="smile" d="M-3 1.300Q0-3.200 3 1.300" fill="none" stroke="var(--deep)" stroke-width="1.900" stroke-linecap="round"/><path class="lid" d="M-4.600 0a4.600 4.600 0 0 1 9.200 0z" fill="${SIDE}"/></g>`;
-  g.innerHTML = `<ellipse cx="2" cy="0" rx="25" ry="2" fill="#102b2f" opacity=".18"/>
-    ${[-14, 3].map((x, i) => `<g class="foot f${i}"><rect x="${x + 2}" y="-15" width="8" height="9" fill="#b9cccd" ${LINE}/><path d="M${x + 2}-12h8M${x + 2}-9.400h8" stroke="var(--deep)" stroke-width=".9"/><path d="M${x - 1.500} 0v-5q0-2.500 2.500-2.500h8.500q3.500 0 3.500 3.500v4z" fill="var(--rust)" ${LINE}/></g>`).join('')}
-    <g class="body">${hand('l')}
-      ${box(-17, -44, 34, 30, 6)}
-      <rect x="-13" y="-40.500" width="26" height="17" rx="1.500" fill="#f4f6f3" ${LINE}/>
-      <g transform="translate(-5.500 -31)"><path d="M-5.500 3a6 6 0 0 1 11 0" fill="none" stroke="var(--steel)" stroke-width="1.300"/><path d="M3.400-2.300A6 6 0 0 1 5.500 3" fill="none" stroke="var(--rust)" stroke-width="1.900"/><path class="needle" d="M0 3.500V-2.300" stroke="var(--deep)" stroke-width="1.300" stroke-linecap="round"/><circle cy="3.500" r="1.300" fill="var(--deep)"/></g>
-      <circle class="b0" cx="5" cy="-36" r="1.900" fill="var(--rust)"/><circle class="b1" cx="10" cy="-36" r="1.900" fill="var(--gold)"/><path d="M3.500-31h8M3.500-28.500h8M3.500-26h8" stroke="var(--deep)" stroke-width="1.200" stroke-linecap="round"/>
-      ${[[-14.5, -17.5], [14.5, -17.5], [-9, -17.5], [9, -17.5]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r=".9" fill="var(--deep)"/>`).join('')}
-      <g class="head"><rect x="-4" y="-49" width="8" height="5.500" fill="#b9cccd" ${LINE}/>
-        <path d="M2-73.500V-76.500" stroke="var(--deep)" stroke-width="1.800"/><circle class="bulb" cx="2" cy="-78.500" r="2.700" fill="var(--orange)" ${LINE}/>
-        <path d="M19.500-64h4v7h-4z" fill="var(--gold)" ${LINE}/>${box(-14.5, -70, 29, 21.5, 5)}<path d="M-14.500-64.500h-3.500v7h3.500z" fill="var(--gold)" ${LINE}/>
-        ${lamp(-6.500)}${lamp(6.500)}<rect x="-7.500" y="-54.200" width="15" height="3.800" rx="1" fill="#f4f6f3" stroke="var(--deep)" stroke-width="1.100"/><path d="M-4.500-54v3.400M-1.500-54v3.400M1.500-54v3.400M4.500-54v3.400" stroke="var(--deep)" stroke-width="1"/></g>
-      ${hand('r')}</g><rect class="touch" x="-32" y="-86" width="66" height="88" fill="transparent"/>`;
+  const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'pip'); g.setAttribute('transform', 'translate(1055 226) scale(.96)');
+  const INK = '#17363b', RIM = '#8a3d0c', ORANGE = 'url(#pp-or)', TEAL = 'url(#pp-te)', W = 18.5, H = 20.5, R = 6.2;
+  const ball = (id, a, b, c) => `<radialGradient id="pp-${id}" cx=".34" cy=".18" r="1"><stop offset="0" stop-color="${a}"/><stop offset=".48" stop-color="${b}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+  // an eye: a rounded square with an iris, two glints, and lids that carry the expression
+  const eyeG = s => `<g class="eye" transform="translate(${s * 12.2} -55.5)"><rect x="${-W / 2 - 1.2}" y="${-H / 2 - 1.2}" width="${W + 2.4}" height="${H + 2.4}" rx="${R + 1.2}" fill="${INK}"/><g clip-path="url(#pp-eye)"><rect x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}" fill="url(#pp-wh)"/>
+      <g class="iris"><rect x="-6.700" y="-7.300" width="13.400" height="14.600" rx="5" fill="#15626a"/><rect x="-5.700" y="-6.300" width="11.400" height="12.800" rx="4.200" fill="url(#pp-ir)"/><rect x="-3.700" y="-4.200" width="7.400" height="8.600" rx="3" fill="#0b1d20"/></g>
+      <g class="glint"><rect x="-5.300" y="-6" width="4.900" height="4.900" rx="1.800" fill="#fff"/><circle cx="3.500" cy="4.200" r="1.300" fill="#fff" opacity=".85"/></g>
+      <rect class="lid" x="-14" y="${-H / 2 - 24}" width="28" height="24" fill="#e87a24" stroke="${RIM}" stroke-width="1.200"/><ellipse class="cheek" cy="${H / 2 + 9}" rx="14" ry="8.500" fill="#f08a35" stroke="${RIM}" stroke-width="1.200"/></g></g>`;
+  const armG = s => `<g class="arm ${s}"><path fill="none" stroke="${INK}" stroke-width="5.400" stroke-linecap="round"/><path fill="none" stroke="#4d8f94" stroke-width="3.400" stroke-linecap="round"/><g class="mitt"><path d="M-3.800-1.500Q-4.200 6.500 0 7T3.800-1.500Q2.500-3.800 0-3.800T-3.800-1.500Z" fill="${ORANGE}" stroke="${RIM}" stroke-width=".9"/><path d="M-3.400.800q-3.400.400-3.200 3 1.800 1.600 4 .400" fill="${ORANGE}" stroke="${RIM}" stroke-width=".9"/></g></g>`;
+  g.innerHTML = `<defs>${ball('or', '#ffc98a', '#fb9038', '#c55a16')}${ball('te', '#83bdbf', '#3a7f85', '#1c484e')}<linearGradient id="pp-wh" x2="0" y2="1"><stop offset="0" stop-color="#cfdcde"/><stop offset=".4" stop-color="#fff"/></linearGradient><linearGradient id="pp-ir" x2="0" y2="1"><stop offset="0" stop-color="#1b6f77"/><stop offset="1" stop-color="#5cc4c0"/></linearGradient><clipPath id="pp-eye"><rect x="${-W / 2}" y="${-H / 2}" width="${W}" height="${H}" rx="${R}"/></clipPath></defs>
+    <ellipse class="shade" rx="21" ry="2.200" fill="#102b2f" opacity=".22"/>
+    <g class="all">${[-7.5, 7.5].map(x => `<path d="M${x}-13v8" stroke="${INK}" stroke-width="5"/><path d="M${x - 7} 0q-.700-7.400 6.800-7.400T${x + 7.300} 0z" fill="${ORANGE}" stroke="${RIM}" stroke-width=".9"/>`).join('')}
+      ${armG('l')}<path d="M-9.500-35.500Q0-38 9.500-35.500 15-30 14.200-19.500 13-9.500 0-9.500T-14.200-19.500Q-15-30-9.500-35.500Z" fill="${TEAL}" stroke="${INK}" stroke-width=".9"/><circle class="heart" cy="-22.500" r="3.400" fill="#ffd98a" stroke="${INK}" stroke-width=".9"/>
+      <g class="head"><rect x="-4.500" y="-39" width="9" height="6" rx="2" fill="${INK}"/><g class="twig"><path d="M0-74.500V-79" stroke="${INK}" stroke-width="1.700"/><circle cy="-80.500" r="2.700" fill="#ffd98a" stroke="${RIM}" stroke-width=".9"/></g>
+        ${[-31, 24.5].map(x => `<rect x="${x}" y="-61.500" width="6.500" height="13" rx="3.200" fill="${TEAL}" stroke="${INK}" stroke-width=".9"/>`).join('')}
+        <rect x="-27" y="-75.500" width="54" height="40.500" rx="15" fill="${ORANGE}" stroke="${RIM}" stroke-width="1"/><path d="M-19.500-70.500q6-2.600 15-2.700" stroke="#fff" stroke-width="2" opacity=".65" stroke-linecap="round" fill="none"/>
+        ${eyeG(-1)}${eyeG(1)}<path class="mouth" fill="#6d2c06" stroke="#6d2c06" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round"/></g>
+      ${armG('r')}</g><rect class="touch" x="-34" y="-84" width="68" height="86" fill="transparent"/>`;
   plant.parentNode.after(g);
-  const q = s => $(s, g), body = q('.body'), head = q('.head'), needle = q('.needle'), bulb = q('.bulb'), feet = [q('.f0'), q('.f1')], irises = [...g.querySelectorAll('.iris')], hit = q('.touch');
-  const arms = [[-1, '.l'], [1, '.r']].map(([s, c]) => ({ s, hose: [...g.querySelectorAll(`.arm${c} .hose`)], claw: q(`.arm${c} .claw`), x: spring(130, 13, s * 25), y: spring(130, 13, -20) }));
-  const gx = spring(110, 18), gy = spring(110, 18), nod = spring(120, 9), rock = spring(120, 11), dial = spring(60, 6, -40);
-  let S = null, t = 0, hello = 0, next = 3, shut = 0, met = 0;
-  const greet = s => { hello = Math.max(hello, s); };
-  hit.addEventListener('pointerenter', () => { met = 1; greet(.6); }); hit.addEventListener('pointerleave', () => { met = 0; greet(.6); });
-  hit.addEventListener('pointerdown', () => { greet(2.6); nod.v += 160; });
-  let first = 1.2;
+  const q = s => $(s, g), all = q('.all'), head = q('.head'), shade = q('.shade'), mouth = q('.mouth'), twig = q('.twig'), heart = q('.heart'), hit = q('.touch');
+  const eyes = [...g.querySelectorAll('.eye')].map((e, i) => ({ s: i ? 1 : -1, g: e, iris: $('.iris', e), glint: $('.glint', e), lid: $('.lid', e), cheek: $('.cheek', e) }));
+  const arms = [[-1, '.l'], [1, '.r']].map(([s, c]) => ({ s, p: [...g.querySelectorAll(`.arm${c}>path`)], mitt: q(`.arm${c} .mitt`), x: spring(140, 14, s * 20), y: spring(140, 14, -14) }));
+  const gx = spring(130, 19), gy = spring(130, 19), tilt = spring(90, 11), hop = spring(210, 13), glad = spring(130, 17), wide = spring(170, 14), lid = spring(420, 38, .05), bob = spring(120, 7);
+  const S = { look: null, joy: 0, wave: 0, wide: 0, tilt: 0 }; let seen = null, t = 0, next = 2, shut = 0, over = 0, y = 0, vy = 0;
+  const jump = v => { if (!y) { vy = v; hop.v -= 1.5; } };
+  function* hello() { S.look = { x: 0, y: 0 }; S.wide = 1; S.tilt = 0; jump(75); yield .5; S.wide = 0; S.joy = S.wave = 1; S.tilt = 6; yield 1.9; yield () => !over; S.wave = 0; yield .5; S.joy = S.tilt = 0; S.look = null; yield 1; }
+  function* cheer() { S.look = { x: 0, y: -.2 }; S.wave = 2; S.joy = 1; for (let i = 0; i < 3; i++) { jump(72); yield .1; yield () => !y; yield .1; } S.wave = 0; yield .7; S.joy = 0; S.look = null; yield () => !over; }
+  function* brain() {
+    for (;;) {
+      yield rnd(2.5, 4); S.look = { x: -.15, y: -1 }; S.tilt = -5; S.wide = .6; yield 1.6; S.wide = 0;      // looks up at the clock
+      S.look = { x: 1, y: .1 }; S.tilt = 7; yield 1.5; S.look = null; S.tilt = 0; yield rnd(3, 5);              // then at the plant
+      S.look = { x: -.9, y: .9 }; S.tilt = -7; yield 1.7; S.look = { x: 0, y: .1 }; S.joy = .7; yield .9; S.joy = S.tilt = 0; S.look = null; // and down at the bench
+    }
+  }
+  const mind = runner(brain); mind.swap((function* () { yield 1.1; yield* hello(); })()); // greets once when the desk first comes into view
+  hit.addEventListener('pointerenter', () => { over = 1; mind.swap(hello()); }); hit.addEventListener('pointerleave', () => { over = 0; });
+  hit.addEventListener('pointerdown', () => { mind.swap(cheer()); });
+  hit.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') over = 0; });
   animate(desk, (dt, paint) => {
-    t += dt; if (first > 0 && (first -= dt) <= 0) greet(2.4); // says hello once when the desk first comes into view
-    if (met) hello = Math.max(hello, .3); hello = Math.max(0, hello - dt);
-    const on = hello > 0;
-    if (paint) S = pointerFrom(g, innerWidth * .3);
-    const lx = gx.to(on ? 0 : S ? S.x : Math.sin(t * .6) * .7, dt), ly = gy.to(on ? 0 : S ? S.y : 0, dt);
-    const nd = nod.to(on ? Math.sin(t * 6) * 4 : lx * 3, dt), rk = rock.to(on ? Math.sin(t * 6) * 2.600 : 0, dt), dl = dial.to(on ? 48 : -40 + Math.sin(t * 1.300) * 14, dt);
-    if ((next -= dt) < 0) { shut = .13; next = rnd(2.2, 5.5); } shut -= dt;
-    for (const a of arms) { const w = on && a.s > 0; a.x.to(w ? 34 + Math.sin(t * 11) * 5.500 : a.s * 25 + (a.s > 0 ? 2 : 0), dt); a.y.to(w ? -60 : -20 + Math.sin(t * 1.800 + a.s) * .5, dt); }
+    t += dt; mind.step(dt); if (paint) seen = pointerFrom(g, innerWidth * .28);
+    if (vy || y) { vy -= 620 * dt; y += vy * dt; if (y <= 0) { y = 0; hop.v -= Math.min(4, -vy / 28); bob.v += 40; vy = 0; } }
+    const l = S.look || seen || { x: Math.sin(t * .5) * .35, y: 0 }, lx = gx.to(l.x, dt), ly = gy.to(l.y, dt);
+    const sq = hop.to(clamp(vy / 700, -.1, .12), dt), jy = clamp(glad.to(S.joy, dt), 0, 1), wd = wide.to(S.wide, dt), tl = tilt.to(S.tilt + lx * 3 + (S.wave ? Math.sin(t * 5.5) * 3 : 0), dt), bb = bob.to(-tl * .8, dt);
+    if ((next -= dt) < 0) { shut = .12; next = Math.random() < .25 ? .28 : rnd(1.8, 4.5); } shut -= dt;
+    const ld = lid.to(shut > 0 ? 1.02 : S.wide ? -.02 : .05 + Math.max(0, ly) * .12 - jy * .04, dt);
+    for (const a of arms) { const w = S.wave === 2 || S.wave && a.s > 0; a.x.to(w ? 38 + Math.sin(t * 12) * (S.wave === 2 ? 1.5 : 4) : 20 + jy * 2, dt); a.y.to(w ? -50 : -14 - jy * 3 - Math.min(10, y * .6) + Math.sin(t * 2 + a.s) * .5, dt); }
     if (!paint) return;
-    T(body, `rotate(${f(rk)} 0 0)`); T(head, `translate(${f(lx * 1.200)} 0) rotate(${f(nd)} 0 -46)`); T(needle, `rotate(${f(dl)} 0 3.500)`);
-    feet.forEach((e, i) => T(e, `translate(0 ${f(Math.min(0, (i ? -1 : 1) * rk * .7))})`));
-    irises.forEach(e => T(e, `translate(${f(lx * 1.900)} ${f(ly * 1.700)})`));
-    bulb.style.fill = on ? (Math.sin(t * 14) > 0 ? '#fff0c9' : 'var(--orange)') : Math.sin(t * 2) > .92 ? '#fff0c9' : 'var(--orange)';
-    g.classList.toggle('glad', on); g.classList.toggle('shut', shut > 0 && !on);
+    T(all, `translate(0 ${f(-y)}) scale(${f(1 - sq * .7)} ${f(1 + sq + Math.sin(t * 2.2) * .006)})`); T(shade, `scale(${f(1 - y / 45)} 1)`);
+    T(head, `translate(${f(lx * 1.6)} ${f(ly * 1.2 - wd * 1.5)}) rotate(${f(tl)} 0 -37)`); T(twig, `rotate(${f(bb)} 0 -74)`); heart.style.fill = jy > .5 ? '#fff0c4' : '';
+    for (const e of eyes) {
+      T(e.g, `translate(${f(e.s * 12.2 + lx * 1.5)} ${f(-55.5 + ly * 1.3)}) scale(${f(1 + wd * .06)} ${f(1 + wd * .09)})`);
+      T(e.iris, `translate(${f(lx * 3.6)} ${f(ly * 3.6 - jy)}) scale(${f(1 + wd * .06 + jy * .06)})`); T(e.glint, `translate(${f(lx * 2.6)} ${f(ly * 2.6 - jy)})`);
+      T(e.lid, `rotate(${f(e.s * (4 - jy * 4) * (1 - clamp(ld, 0, 1)))}) translate(0 ${f(ld * H)})`); T(e.cheek, `translate(0 ${f(-jy * 7)})`);
+    }
+    const mw = 3.6 + jy * 2, my = -40.8 + ly * .8, mx = lx * 1.6; // a small smile that opens when it is glad
+    mouth.setAttribute('d', `M${f(mx - mw)} ${f(my)}Q${f(mx)} ${f(my + 2 + jy * 4.500)} ${f(mx + mw)} ${f(my)}Q${f(mx)} ${f(my + 2 - jy * 1.200)} ${f(mx - mw)} ${f(my)}Z`);
     for (const a of arms) {
-      const sx = a.s > 0 ? 21 : -17, sy = -39, x = a.x.x, y = a.y.x, high = clamp((-y - 20) / 42, 0, 1), cx = sx + a.s * (9 + high * 6), cy = sy + (1 - high) * 1 + high * 7;
-      const p = `M${sx} ${sy}Q${f(cx)} ${f(cy)} ${f(x)} ${f(y)}`; a.hose.forEach(h => h.setAttribute('d', p));
-      T(a.claw, `translate(${f(x)} ${f(y)}) rotate(${f(Math.atan2(y - cy, x - cx) * 180 / Math.PI + 90)})`);
+      const sx = a.s * 12.5, sy = -30.5, x = a.s * a.x.x, yy = a.y.x, up = clamp((-yy - 16) / 34, 0, 1), cx = a.s * (21 + up * 9), cy = sy + 1 + up * 7;
+      a.p.forEach(p => p.setAttribute('d', `M${sx} ${sy}Q${f(cx)} ${f(cy)} ${f(x)} ${f(yy)}`)); T(a.mitt, `translate(${f(x)} ${f(yy)}) rotate(${f(Math.atan2(yy - cy, x - cx) * 180 / Math.PI - 90)}) scale(${-a.s} 1)`);
     }
   });
 }
